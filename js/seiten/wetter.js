@@ -9,7 +9,7 @@ import { uhrzeit } from '../ui/app.js';
 export const TAG_WORT = ['', 'Schlecht', 'Schwach', 'Ordentlich', 'Gut', 'Sehr gut'];
 export const CHANCE_WORT = ['', 'gering', 'mittel', 'gut', 'sehr gut'];
 const r0 = n => (isNum(n) ? Math.round(n) : null);
-const de = (n, d = 0) => (isNum(n) ? Number(n).toLocaleString('de-DE', { maximumFractionDigits: d, useGrouping: false }) : '–');
+const de = (n, d = 0) => (isNum(n) ? (Math.round(n * 10 ** d) / 10 ** d + 0).toLocaleString('de-DE', { maximumFractionDigits: d, useGrouping: false }) : '–');   // + 0: kein „−0“
 export const heute0 = (ms = Date.now()) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 /** Bewertung für einen Tag am Gewässer (Standard: heute). */

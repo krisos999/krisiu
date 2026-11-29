@@ -4,7 +4,8 @@ import VP from '../vorlagen/Planen.js';
 import macheP from '../vorlagen/Planen.logik.js';
 import VE from '../vorlagen/PlanErgebnis.js';
 import VT from '../vorlagen/PlanTag.js';
-import macheT from '../vorlagen/PlanTag.logik.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
+import macheT from '../vorlagen/PlanTag.logik.js';
+import { tagSymbole } from '../ui/symbole.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
@@ -120,7 +121,7 @@ class PlanErgebnis extends DCLogic {
       return { planLink: '#/PlanRuten/' + lake.id + '~' + iso(tage[0]) + '~' + iso(tage[tage.length - 1]), planRand: p ? '#00FF5E' : '#2e2e2e',
         planTitel: p ? 'Dein Plan · ' + p.rods.length + (p.rods.length === 1 ? ' Rute' : ' Ruten') : tage.length === 1 ? 'Ruten für diesen Tag planen' : 'Ruten für den Zeitraum planen',
         planInfo: p ? lake.short + ' · ' + planText(p) : (tage.length === 1 ? dm(tage[0]) : zr) + ' · ' + lake.short + ' · Spots und Köder vorab festlegen' }; };
-    const basis = Object.assign({ titel, unter, zeilen: [], mitBest: false, bestSterne: [], bestSterneAria: '', bestWort: '' }, pl(d.seen[0]));
+    const basis = Object.assign({ titel, unter, zeilen: [], mitBest: false, bestSterne: [], bestSterneAria: '', bestWort: '', mitLegende: false }, pl(d.seen[0]));
     if (!st.erg) return Object.assign(basis, { bestTitel: 'Einen Moment …', lage: 'Die Vorhersage wird geholt.', beruht: '' });
     const alle = st.erg.flatMap(r => r.tage.filter(x => x.b).map(x => Object.assign({ lake: r.lake }, x)));
     if (!alle.length) return Object.assign(basis, { bestTitel: 'Keine Vorhersage', lage: navigator.onLine === false ? 'Ohne Netz gibt es keine Vorhersage. Versuch es gleich noch mal.' : 'Für diese Tage liegt noch keine Vorhersage vor – meist reicht sie etwa zehn Tage voraus.', beruht: '' });
@@ -145,11 +146,12 @@ class PlanErgebnis extends DCLogic {
     const zeilen = tage.map(tag => {
       const jeSee = st.erg.map(r => Object.assign({ lake: r.lake }, r.tage.find(x => x.tag.getTime() === tag.getTime())));
       const gut = jeSee.filter(x => x.b).sort((a, b) => b.b.roh - a.b.roh)[0];
-      if (!gut) return { link: '#/PlanErgebnis/' + d.param, see: d.seen[0].short, titel: wt(tag) + ' · ' + dm(tag), wort: '–', sterne: sterneListe(0), aria: 'keine Vorhersage', info: 'noch keine Vorhersage' };
+      if (!gut) return { link: '#/PlanErgebnis/' + d.param, see: d.seen[0].short, titel: wt(tag) + ' · ' + dm(tag), wort: '–', sterne: sterneListe(0), aria: 'keine Vorhersage', info: 'noch keine Vorhersage', symbole: tagSymbole(null, tag.getTime()) };
       const t = gut.t;
       return {
         link: '#/PlanTag/' + gut.lake.id + '~' + iso(tag), see: gut.lake.short, titel: wt(tag) + ' · ' + dm(tag),
         wort: STERNE_WORT[gut.b.sterne] + (gut.tendenz ? ' · Tendenz' : ''), sterne: sterneListe(gut.b.sterne), aria: gut.b.sterne + ' von 5 Sternen',
+        symbole: tagSymbole(t, tag.getTime()),   // Wetter, Mond der Nacht, starker Wind
         info: [isNum(t.nachtMin) ? 'Nacht ' + minus(zahl(t.nachtMin, 0)) + ' °C' : null, isNum(t.tagMax) && t.tagMax < 0 ? 'Dauerfrost' : isNum(t.wolken) ? (t.wolken >= 70 ? 'bedeckt' : t.wolken <= 25 ? 'klar' : null) : null,
           druckPhrase(t, gut.b), t.wind ? 'Wind ' + t.wind + (isNum(t.windKmh) && t.windKmh < 10 ? ', schwach' : '') : null].filter(Boolean).join(' · ')
       };

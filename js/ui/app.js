@@ -136,4 +136,4 @@ export function dauer(ms) {
   const t = Math.floor(min / 1440), s = Math.round((min % 1440) / 60);
   return `${t} ${t === 1 ? 'Tag' : 'Tage'}${s ? ' ' + s + ' h' : ''}`;
 }
-export const zahl = (n, d = 1) => (n == null || Number.isNaN(n) ? '–' : Number(n).toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: d, minimumFractionDigits: 0 }));
+export const zahl = (n, d = 1) => (n == null || Number.isNaN(n) ? '–' : (Math.round(Number(n) * 10 ** d) / 10 ** d + 0).toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: d, minimumFractionDigits: 0 }));   // + 0: kein „−0“
