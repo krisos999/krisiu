@@ -4,6 +4,7 @@ import VP from '../vorlagen/Planen.js';
 import macheP from '../vorlagen/Planen.logik.js';
 import VE from '../vorlagen/PlanErgebnis.js';
 import VT from '../vorlagen/PlanTag.js';
+import macheT from '../vorlagen/PlanTag.logik.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
@@ -173,7 +174,7 @@ dcSeite(VE, PlanErgebnis, async param => {
 }, { auch: ['planergebnis'] });
 
 /* ---------- Ein Tag ---------- */
-class PlanTag extends DCLogic {
+class PlanTag extends macheT(DCLogic) {
   async componentDidMount() {
     const d = this.props.daten; if (!d) return go('Planen');
     const r = await bewerte(d.lake, [d.tag]).catch(() => null);
@@ -188,7 +189,10 @@ class PlanTag extends DCLogic {
       planInfo: d.plan ? planText(d.plan) : 'Noch kein Plan – Spots und Köder vorab festlegen', sterne: sterneListe(0), sterneAria: '', wort: st.r ? 'Keine Vorhersage' : '…',
       nacht: '–', nachtText: '', tag: '–', druck: '–', druckText: '', wind: '–', windText: '', wolken: '–', wolkenText: '', regen: '–', regenText: '',
       fenster: st.r ? 'Keine Vorhersage' : 'Einen Moment …', fensterText: st.r ? 'Für diesen Tag liegt noch keine Vorhersage vor.' : 'Die Vorhersage wird geholt.', beruht: '',
-      zurueckLink: sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen' };
+      zurueckLink: sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen',
+      // Bewegter Hintergrund nach dem Wetter des Tages (Sonne, Wolken, Regen, Schneeregen, Schnee); ohne Vorhersage bleibt er schwarz
+      wetterBild: el => this.bild(el, x && x.t ? this.wetterArt(x.t) : null), wetterAria: x && x.t ? 'Wetter-Hintergrund: ' + this.wetterName(this.wetterArt(x.t)) : 'Wetter-Hintergrund',
+      mitVorschau: false, vorschauText: '', vorschau: () => {} };
     if (!x || !x.b) return leer;
     const { t, b } = x, f = beissfenster(t, b), dp = b.druckAenderung;
     return Object.assign(leer, {
