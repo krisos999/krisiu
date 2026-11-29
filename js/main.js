@@ -54,8 +54,8 @@ import './seiten/uebergang.js';
 function motto() {
   try { if (sessionStorage.getItem('krisiu-motto')) return; sessionStorage.setItem('krisiu-motto', '1'); } catch (e) { return; }
   const m = document.createElement('div');
-  m.className = 'motto'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Krisiu coacht. Du drillst.');
-  m.innerHTML = '<span class="motto-k">K<i></i></span><p>KRISIU COACHT.<br><em>DU DRILLST.</em></p>';
+  m.className = 'motto'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Wie eine echte Session mit Christoph.');
+  m.innerHTML = '<span class="motto-k">K<i></i></span><p>WIE EINE ECHTE SESSION<br><em>MIT CHRISTOPH.</em></p>';
   const weg = () => { m.classList.add('weg'); setTimeout(() => m.remove(), 450); };
   m.addEventListener('click', weg); setTimeout(weg, 2200);
   document.body.appendChild(m);

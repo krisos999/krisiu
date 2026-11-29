@@ -204,7 +204,7 @@ textarea.feld { height: 96px; padding: 12px 14px; font: 400 16px/1.4 var(--body)
 .motto-k { position: relative; display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; box-sizing: border-box; border-radius: 50%; border: 4px solid #ff1e1e; background: #2e2e2e; font: 700 50px/1 'Barlow Condensed', sans-serif; color: #00FF5E; animation: motto-k .5s cubic-bezier(.2, 1.4, .4, 1) both; }
 .motto-k i { position: absolute; right: 2px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: #ff1e1e; border: 4px solid #000; }
 
-.motto p { margin: 10px 0 0; font: 700 30px/1.15 'Barlow Condensed', sans-serif; letter-spacing: .06em; color: #ece8dc; animation: motto-text .5s .25s ease both; }
+.motto p { margin: 10px 0 0; font: 700 30px/1.15 'Barlow Condensed', sans-serif; font-size: min(30px, 8vw); letter-spacing: .06em; color: #ece8dc; animation: motto-text .5s .25s ease both; }
 .motto em { font-style: normal; color: #00FF5E; }
 @keyframes motto-rein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes motto-k { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
