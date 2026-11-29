@@ -37,8 +37,32 @@ const druckPhrase = (t, b) => {
 const POSITIV = /milde Nacht|Druck fällt|bedeckt|Wind aus (S|SW|W)$|wärmer|leichter Regen|Umschwung/;
 
 /* ---------- Ansitz planen ---------- */
+// Letzte Wahl (See, Ein Tag/Zeitraum, Tage) für diese Sitzung merken: Wer nach „Chancen prüfen“ zurückkommt,
+// findet seine Tage wieder. Tage als Datum, damit es auch nach Mitternacht noch stimmt; Vergangenes fällt weg.
+// Ohne gemerkte Wahl ist kein Tag angeklickt – der Angler wählt selbst.
+const WAHL = 'plan-wahl';
 class Planen extends macheP(DCLogic) {
-  async componentDidMount() { const w = await settings.get('wecker', null); this.setState({ wecker: !!(w && w.an) }); }
+  async componentDidMount() {
+    const w = await settings.get('wecker', null), sel = this.gemerkt();
+    this.setState(Object.assign({ wecker: !!(w && w.an) }, sel ? { sel } : {}));
+  }
+  gemerkt() {
+    let m = null; try { m = JSON.parse(sessionStorage.getItem(WAHL) || 'null'); } catch (e) { /* nichts gemerkt */ }
+    if (!m) return null;
+    const d = this.props.daten, sel = {}, h = heute0().getTime();
+    const g0 = m.see === 'alle' ? d.seen.length : d.seen.findIndex(l => l.id === m.see);
+    if (g0 >= 0 && (g0 < d.seen.length || d.seen.length > 1)) sel.g0 = [g0];
+    if (m.modus === 0 || m.modus === 1) sel.g2 = [m.modus];
+    sel.g3 = (m.tage || []).map(s => Math.round((ausIso(s).getTime() - h) / 864e5)).filter(i => i >= 0 && i < 10);
+    if (sel.g2 && sel.g2[0] === 0 && sel.g3.length > 1) sel.g3 = [Math.min.apply(null, sel.g3)];
+    return sel;
+  }
+  merken() {
+    const d = this.props.daten, see = this.aktuell('g0')[0], tage = this.aktuell('g3').slice().sort((x, y) => x - y);
+    const wahl = { see: see >= d.seen.length ? 'alle' : (d.seen[see] || {}).id, modus: this.aktuell('g2')[0], tage: tage.map(i => iso(plusTag(heute0(), i))) };
+    try { sessionStorage.setItem(WAHL, JSON.stringify(wahl)); } catch (e) { /* egal */ }
+  }
+  wahl(g, i) { super.wahl(g, i); setTimeout(() => this.merken(), 0); }
   aktuellSpezial(g, st) {
     const d = this.props.daten; if (g !== 'g0' || (st.sel && st.sel.g0)) return null;
     return [d.seen.length > 1 ? d.seen.length : 0];
@@ -70,7 +94,7 @@ class Planen extends macheP(DCLogic) {
         if (!gew.length) return this.zeige('Wähl mindestens einen Tag.');
         const s = see >= d.seen.length ? 'alle' : d.seen[see].id;
         const param = [s, 'tn', gew.map(i => iso(tage[i])).join(',')].join('~');
-        sessionStorage.setItem('plan-ergebnis', param);
+        sessionStorage.setItem('plan-ergebnis', param); this.merken();
         go('PlanErgebnis', param);
       }
     };
