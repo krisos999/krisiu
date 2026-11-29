@@ -90,7 +90,7 @@ sterneRechnung(t, v, art) {
 if (!t) return null;
 const n = (x) => typeof x === 'number' && isFinite(x);
 const zahl = (x, d) => String(Math.round(x * Math.pow(10, d)) / Math.pow(10, d) + 0).replace('.', ',').replace('-', '−');
-const z = []; let p = 3;
+const z = []; let p = 2;   // Grundwert 2 (Wunsch des Anglers 29.11.)
 const plus = (name, wert, d, warum) => { z.push({ name, wert, d, warum }); p += d; };
 const dp = n(t.druckVon) && n(t.druckBis) ? t.druckBis - t.druckVon : null;
 if (n(t.nachtMin)) {
@@ -122,11 +122,18 @@ if (k >= 6 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) plus('Wind', w, 0.5, 'Wind 
 else if (k >= 6 && ['N', 'NO', 'O'].indexOf(t.wind) >= 0) plus('Wind', w, -0.5, 'Wind aus Nord bis Ost bringt kalte Luft.');
 else plus('Wind', w, 0, k < 6 ? 'unter 6 km/h zählt die Richtung nicht' : 'Richtung weder gut noch schlecht');
 }
+if (n(t.tagMax)) {   // Temperatur tagsüber (seit 29.11.)
+const w = 'höchstens ' + zahl(t.tagMax, 0) + ' °C';
+if (t.tagMax < 0) plus('Tag', w + ', Dauerfrost', -0.5, 'Auch tagsüber unter null – das Wasser kühlt weiter aus.');
+else if (t.tagMax >= 10 && t.tagMax <= 25) plus('Tag', w + ', mild', 0.5, 'Ein milder Tag wärmt das Wasser, die Fische ziehen mit.');
+else if (t.tagMax > 28) plus('Tag', w + ', große Hitze', -0.5, 'Große Hitze: Sauerstoff wird knapp, die Fische ziehen sich zurück.');
+else plus('Tag', w, 0, t.tagMax > 25 ? 'sehr warm' : 'kühl');
+}
 if (v && n(v.tagMax) && n(t.tagMax)) {
 const d = t.tagMax - v.tagMax, w = (d > 0 ? '+' : d < 0 ? '−' : '±') + zahl(Math.abs(d), 0) + ' Grad zum Vortag';
 if (d >= 2) plus('Erwärmung', w, 0.5, 'Wärmer als gestern – das macht die Fische munterer.');
 else if (d <= -3) plus('Abkühlung', w, -0.5, 'Deutlich kälter als gestern – das macht sie vorsichtig.');
-else plus('Tag', w, 0, 'etwa wie am Vortag');
+else plus('Vortag', w, 0, 'etwa wie am Vortag');
 }
 if (n(t.regen)) {
 const w = zahl(t.regen, 1) + ' mm';
@@ -134,12 +141,15 @@ if (t.regen >= 0.5 && t.regen <= 8) plus('Regen', w + ', leicht', 0.5, 'Leichter
 else if (t.regen > 20) plus('Regen', w + ', sehr viel', -0.5, 'Sehr viel Regen bremst eher.');
 else plus('Regen', t.regen < 0.5 ? 'trocken' : w, 0, t.regen < 0.5 ? 'trocken' : 'zwischen 8 und 20 mm');
 }
+if (v && n(v.nachtMin) && n(t.nachtMin) && t.nachtMin >= 6 && v.nachtMin >= 6) plus('Nächte', 'zwei milde Nächte in Folge', 0.5, 'Schon die zweite milde Nacht – das Wasser bleibt warm, die Fische bleiben dran.');
+if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) plus('Wind', 'frisch, ' + Math.round(t.windKmh) + ' km/h aus ' + t.wind, 0.5, 'Frischer Wind aus Süd bis West bewegt das Wasser und treibt Futter ans Ufer.');
+if (n(t.druckMittel) && t.druckMittel <= 1010) plus('Tiefdruck', Math.round(t.druckMittel) + ' hPa im Mittel', 0.5, 'Unter einem Tief sind Karpfen oft besonders aktiv.');
 if (v && n(v.nachtMin) && n(t.nachtMin) && t.nachtMin - v.nachtMin >= 3 && (t.wolken || 0) >= 60 && ((v.wolken || 100) <= 50 || v.nachtMin < 2))
 plus('Umschwung', 'kalt-klar → mild-trüb', 1, 'Nach Kälte wird es mild und trüb – die Top-Beißphase.');
 const kaltStabil = n(t.nachtMin) && t.nachtMin < 2 && dp != null && dp > -1.5 && (t.druckMittel || 0) >= 1018;
 const mildNass = n(t.nachtMin) && t.nachtMin >= 5 && t.regen >= 0.5;
 if (art === 'weiher') {
-const d = (p - 3) * 0.2;
+const d = (p - 2) * 0.2;
 if (Math.abs(d) > 0.001) plus('Weiher', 'flach, reagiert stärker', d, 'Ein flacher Weiher reagiert auf jedes Wetter um ein Fünftel stärker als ein tiefer See.');
 if (kaltStabil) plus('Kalt und stabil', 'Weiher kühlt aus', -0.5, 'In kalten, stabilen Phasen läuft der flache Weiher schlechter.');
 if (mildNass) plus('Mild und nass', 'Weiher legt zu', 0.5, 'Mild und nass: Der flache Weiher reagiert schnell und gut.');
@@ -156,16 +166,50 @@ const mehr = [], weniger = [];
 const nacht = n(t.nachtMin) ? t.nachtMin : 5;
 if (nacht < 3 && mit({ nachtMin: 3.5 }) > r.sterne) mehr.push('eine Nacht über 3 °C');
 else if (nacht < 6 && mit({ nachtMin: 6.5 }) > r.sterne) mehr.push('eine milde Nacht ab 6 °C');
+if (n(t.tagMax) && !(t.tagMax >= 10 && t.tagMax <= 25) && t.tagMax < 10 && mit({ tagMax: 11 }) > r.sterne) mehr.push('einen milden Tag ab 10 °C');
 if (dp > -1.5 && n(t.druckVon) && mit({ druckBis: von - 2 }) > r.sterne) mehr.push('fallenden Druck');
 else if (dp > -4 && n(t.druckVon) && mit({ druckBis: von - 4.5 }) > r.sterne) mehr.push('deutlich fallenden Druck (eine Front)');
 if (!(t.wolken >= 70) && mit({ wolken: 80 }) > r.sterne) mehr.push('bedeckten Himmel');
 if (!((t.windKmh || 0) >= 6 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) && mit({ wind: 'SW', windKmh: Math.max(10, t.windKmh || 0) }) > r.sterne) mehr.push('Wind aus Süd bis West');
 if (!(t.regen >= 0.5 && t.regen <= 8) && mit({ regen: 2 }) > r.sterne) mehr.push(t.regen > 8 ? 'nur leichten Regen (bis 8 mm)' : 'leichten Regen');
+if (!((t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) && mit({ wind: 'SW', windKmh: Math.max(14, t.windKmh || 0) }) > r.sterne) mehr.push('frischen Wind aus Süd bis West (ab 12 km/h)');
+if (!(t.druckMittel <= 1010) && n(t.druckMittel) && mit({ druckMittel: 1006, druckVon: (t.druckVon || 1010) - (t.druckMittel - 1006), druckBis: (t.druckBis || 1010) - (t.druckMittel - 1006) }) > r.sterne) mehr.push('Tiefdruck (unter 1010 hPa)');
+if (v && n(t.nachtMin) && !(t.nachtMin >= 6 && n(v.nachtMin) && v.nachtMin >= 6) && mit({ nachtMin: Math.max(6.5, t.nachtMin) }) > r.sterne && this.sterneRechnung(Object.assign({}, t, { nachtMin: Math.max(6.5, t.nachtMin) }), Object.assign({}, v, { nachtMin: Math.max(6.5, v.nachtMin || 0) }), art).sterne > r.sterne && mehr.indexOf('eine milde Nacht ab 6 °C') < 0) mehr.push('zwei milde Nächte in Folge');
 if (nacht >= -2 && mit({ nachtMin: -3 }) < r.sterne) weniger.push('Frost unter −2 °C');
 if (dp < 1.5 && n(t.druckVon) && mit({ druckBis: von + 2 }) < r.sterne) weniger.push('steigendem Druck');
 if (!(t.wolken <= 25 && t.druckMittel >= 1022) && mit({ wolken: 10, druckMittel: Math.max(1025, t.druckMittel || 0) }) < r.sterne) weniger.push('klarem Himmel bei Hochdruck');
 if (!((t.windKmh || 0) >= 6 && ['N', 'NO', 'O'].indexOf(t.wind) >= 0) && mit({ wind: 'NO', windKmh: Math.max(10, t.windKmh || 0) }) < r.sterne) weniger.push('Wind aus Nord bis Ost');
 return { mehr: r.sterne < 5 ? mehr : [], weniger: r.sterne > 1 ? weniger : [] };
+}
+/** Was fürs ideale Wetter (5 Sterne) fehlt: Schritt für Schritt die Änderung mit dem größten Gewinn, bis 5 Sterne erreicht sind. */
+sterneIdeal(t, v, art) {
+const n = (x) => typeof x === 'number' && isFinite(x);
+let tt = Object.assign({}, t), vv = v ? Object.assign({}, v) : null;
+const von = n(t.druckVon) ? t.druckVon : 1012;
+const SCHRITTE = [
+['milder Nacht ab 6 °C', () => ({ t: { nachtMin: Math.max(6.5, n(tt.nachtMin) ? tt.nachtMin : 0) } })],
+['zwei milden Nächten in Folge', () => (vv ? { t: { nachtMin: Math.max(6.5, n(tt.nachtMin) ? tt.nachtMin : 0) }, v: { nachtMin: Math.max(6.5, n(vv.nachtMin) ? vv.nachtMin : 0) } } : null)],
+['deutlich fallendem Druck (eine Front)', () => ({ t: { druckVon: von, druckBis: von - 4.5 } })],
+['Tiefdruck unter 1010 hPa', () => ({ t: { druckMittel: 1006 } })],
+['bedecktem Himmel', () => ({ t: { wolken: 85 } })],
+['mildem Tag ab 10 °C', () => (n(tt.tagMax) && tt.tagMax < 10 ? { t: { tagMax: 11 } } : null)],
+['frischem Wind aus Süd bis West', () => ({ t: { wind: 'SW', windKmh: Math.max(14, tt.windKmh || 0) } })],
+['leichtem Regen', () => ({ t: { regen: 2 } })],
+['Erwärmung zum Vortag', () => (vv && n(vv.tagMax) ? { t: { tagMax: vv.tagMax + 2.5 } } : null)]
+];
+const liste = [], benutzt = {};
+let jetzt = this.sterneRechnung(tt, vv, art);
+for (let runde = 0; runde < SCHRITTE.length && jetzt.sterne < 5; runde++) {
+let best = null;
+SCHRITTE.forEach(([name, f]) => {
+if (benutzt[name]) return; const a = f(); if (!a) return;
+const t2 = Object.assign({}, tt, a.t), v2 = a.v ? Object.assign({}, vv, a.v) : vv, r2 = this.sterneRechnung(t2, v2, art);
+if (r2.roh > jetzt.roh + 0.01 && (!best || r2.roh > best.r.roh)) best = { name, t2, v2, r: r2 };
+});
+if (!best) break;
+benutzt[best.name] = true; liste.push(best.name); tt = best.t2; vv = best.v2; jetzt = best.r;
+}
+return jetzt.sterne >= 5 ? liste : [];
 }
 /** Werte für die Karte „Warum x Sterne?“ (Entwurf und App). */
 warumWerte(t, v, art) {
@@ -179,8 +223,9 @@ return {
 mitWarum: true, warumTitel: 'Warum ' + stern(r.sterne) + '?',
 warum: zaehlt.map((x) => ({ name: x.name, wert: x.wert, warum: x.warum, punkte: halb(x.d), farbe: x.d > 0 ? '#00FF5E' : '#ff8a8a' })),
 egalText: egal.length ? 'Zählt heute nicht: ' + egal.map((x) => x.name + ' (' + x.wert + ')').join(' · ') : '',
-summeText: '3 Grundwert ' + zaehlt.map((x) => halb(x.d).replace('+', '+ ').replace('−', '− ')).join(' ') + ' = ' + String(Math.round(r.roh * 10) / 10).replace('.', ','),
+summeText: '2 Grundwert ' + zaehlt.map((x) => halb(x.d).replace('+', '+ ').replace('−', '− ')).join(' ') + ' = ' + String(Math.round(r.roh * 10) / 10).replace('.', ','),
 ergebnisText: '= ' + stern(r.sterne),
+idealKopf: '5 Sterne gäbe es mit:', idealText: r.sterne <= 3 ? (function (l) { return l.length ? (l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]) + '.' : ''; })(this.sterneIdeal(t, v, art)) : '',
 mehrKopf: 'Für ' + stern(Math.min(5, r.sterne + 1)) + ' bräuchte es:', mehrText: mw.mehr.length ? liste(mw.mehr) + '.' : (r.sterne < 5 ? 'mehrere Änderungen zusammen – eine allein reicht nicht.' : ''),
 wenigerKopf: stern(Math.max(1, r.sterne - 1)) + ' wären es bei:', wenigerText: mw.weniger.length ? liste(mw.weniger) + '.' : (r.sterne > 1 ? 'mehreren schlechten Änderungen zusammen.' : '')
 };

@@ -160,7 +160,7 @@ export function tagesWerte(hours, tagStartMs) {
  */
 export function tagesSterne(t, vortag, art = 'baggersee') {
   if (!t) return null;
-  let p = 3;
+  let p = 2;   // Grundwert 2 (Wunsch des Anglers 29.11.): mehr Platz nach oben – 5 Sterne nur bei idealem Wetter
   const gruende = [];
   const dp = isNum(t.druckVon) && isNum(t.druckBis) ? t.druckBis - t.druckVon : null;
   if (isNum(t.nachtMin)) {
@@ -179,12 +179,22 @@ export function tagesSterne(t, vortag, art = 'baggersee') {
     if (['S', 'SW', 'W'].includes(t.wind)) { p += 0.5; gruende.push('Wind aus ' + t.wind); }
     else if (['N', 'NO', 'O'].includes(t.wind)) { p -= 0.5; gruende.push('Wind aus ' + t.wind); }
   }
+  // Temperatur tagsüber (Wunsch des Anglers 29.11.: nicht nur die Nacht zählt)
+  if (isNum(t.tagMax)) {
+    if (t.tagMax < 0) { p -= 0.5; gruende.push('Dauerfrost'); }
+    else if (t.tagMax >= 10 && t.tagMax <= 25) { p += 0.5; gruende.push('milder Tag'); }
+    else if (t.tagMax > 28) { p -= 0.5; gruende.push('große Hitze'); }
+  }
   // Erwärmung gegenüber dem Vortag (Methodik: „Erwärmung“ ist gut)
   if (vortag && isNum(vortag.tagMax) && isNum(t.tagMax)) {
     const dt = t.tagMax - vortag.tagMax;
     if (dt >= 2) { p += 0.5; gruende.push('wärmer als am Vortag'); } else if (dt <= -3) { p -= 0.5; gruende.push('kälter als am Vortag'); }
   }
   if (t.regen >= 0.5 && t.regen <= 8) { p += 0.5; gruende.push('leichter Regen'); } else if (t.regen > 20) { p -= 0.5; gruende.push('sehr viel Regen'); }
+  // Ideal-Wetter (nur an richtig guten Tagen): milde Nächte in Folge, frischer Wind aus Süd bis West, Tiefdruck
+  if (vortag && isNum(vortag.nachtMin) && isNum(t.nachtMin) && t.nachtMin >= 6 && vortag.nachtMin >= 6) { p += 0.5; gruende.push('milde Nächte in Folge'); }
+  if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind)) { p += 0.5; gruende.push('frischer Wind aus ' + t.wind); }
+  if (isNum(t.druckMittel) && t.druckMittel <= 1010) { p += 0.5; gruende.push('Tiefdruck'); }
   let umschwung = false;
   if (vortag && isNum(vortag.nachtMin) && isNum(t.nachtMin) && t.nachtMin - vortag.nachtMin >= 3 && (t.wolken || 0) >= 60 && ((vortag.wolken || 100) <= 50 || vortag.nachtMin < 2)) {
     p += 1; umschwung = true; gruende.unshift('Umschwung kalt-klar → mild-trüb');
@@ -192,7 +202,7 @@ export function tagesSterne(t, vortag, art = 'baggersee') {
   const kaltStabil = isNum(t.nachtMin) && t.nachtMin < 2 && dp != null && dp > -1.5 && (t.druckMittel || 0) >= 1018;
   const mildNass = isNum(t.nachtMin) && t.nachtMin >= 5 && t.regen >= 0.5;
   if (art === 'weiher') {
-    p = 3 + (p - 3) * 1.2;
+    p = 2 + (p - 2) * 1.2;
     if (kaltStabil) p -= 0.5;
     if (mildNass) p += 0.5;
   } else if (kaltStabil) p += 0.5;

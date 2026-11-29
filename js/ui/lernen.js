@@ -1,7 +1,7 @@
 // Krisiu lernt dich: vergleicht Krisius Tages-Sterne mit deinen echten Ansitzen (Bisse je Stunde, Schneider zählen mit)
 // und passt die Gewichte der Faustregeln je See vorsichtig an. Ohne Oberfläche, ohne Netz – rechnet nur mit dem, was da ist.
 //
-// Modell (je See): erwartete Bisse = Stunden × exp(a + K·(Sterne-Rohwert − 3) + Σ β_f · Anteil der Zeit mit Merkmal f)
+// Modell (je See): erwartete Bisse = Stunden × exp(a + K·(Sterne-Rohwert − 2) + Σ β_f · Anteil der Zeit mit Merkmal f)
 // β_f startet bei 0 (= Krisiu allgemein) und bewegt sich nur, wenn deine Ansitze es zeigen (Ridge-Prior, Newton-Schritte).
 // Persönliche Sterne = allgemeiner Rohwert + Σ β_f / K für die Merkmale des Tages, höchstens ±1 Stern je Merkmal.
 
@@ -27,10 +27,16 @@ export const MERKMALE = [
   { key: 'klarHoch', name: 'Klar bei Hochdruck', lage: 'bei klarem Hochdruckwetter', basis: -0.5, test: t => isNum(t.wolken) && t.wolken <= 25 && isNum(t.druckMittel) && t.druckMittel >= 1022 },
   { key: 'windWarm', name: 'Wind aus Süd bis West', lage: 'bei Wind aus Süd bis West', basis: 0.5, test: t => !!t.wind && (t.windKmh || 0) >= 6 && ['S', 'SW', 'W'].includes(t.wind) },
   { key: 'windKalt', name: 'Wind aus Nord bis Ost', lage: 'bei Wind aus Nord bis Ost', basis: -0.5, test: t => !!t.wind && (t.windKmh || 0) >= 6 && ['N', 'NO', 'O'].includes(t.wind) },
+  { key: 'tagMild', name: 'Milder Tag (10–25 °C)', lage: 'an milden Tagen', basis: 0.5, test: t => isNum(t.tagMax) && t.tagMax >= 10 && t.tagMax <= 25 },
+  { key: 'dauerfrost', name: 'Dauerfrost', lage: 'bei Dauerfrost', basis: -0.5, test: t => isNum(t.tagMax) && t.tagMax < 0 },
+  { key: 'hitze', name: 'Große Hitze (über 28 °C)', lage: 'bei großer Hitze', basis: -0.5, test: t => isNum(t.tagMax) && t.tagMax > 28 },
   { key: 'waermer', name: 'Wärmer als am Vortag', lage: 'bei Erwärmung', basis: 0.5, test: (t, v) => !!v && isNum(v.tagMax) && isNum(t.tagMax) && t.tagMax - v.tagMax >= 2 },
   { key: 'kaelter', name: 'Kälter als am Vortag', lage: 'bei Abkühlung', basis: -0.5, test: (t, v) => !!v && isNum(v.tagMax) && isNum(t.tagMax) && t.tagMax - v.tagMax <= -3 },
   { key: 'regen', name: 'Leichter Regen', lage: 'bei leichtem Regen', basis: 0.5, test: t => isNum(t.regen) && t.regen >= 0.5 && t.regen <= 8 },
-  { key: 'kaltStabil', name: 'Kalt und stabil', lage: 'in kalt-stabilen Phasen', basis: null, test: (t, v, b) => !!b.kaltStabil }
+  { key: 'kaltStabil', name: 'Kalt und stabil', lage: 'in kalt-stabilen Phasen', basis: null, test: (t, v, b) => !!b.kaltStabil },
+  { key: 'nachtSerie', name: 'Milde Nächte in Folge', lage: 'nach mehreren milden Nächten', basis: 0.5, test: (t, v) => !!v && isNum(v.nachtMin) && isNum(t.nachtMin) && t.nachtMin >= 6 && v.nachtMin >= 6 },
+  { key: 'windFrisch', name: 'Frischer Wind Süd bis West', lage: 'bei frischem Wind aus Süd bis West', basis: 0.5, test: t => !!t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind) },
+  { key: 'tiefdruck', name: 'Tiefdruck', lage: 'bei Tiefdruck', basis: 0.5, test: t => isNum(t.druckMittel) && t.druckMittel <= 1010 }
 ];
 const N = MERKMALE.length;
 /** Typischer Beitrag „kalt und stabil“: Baggersee +½ (tiefes Wasser läuft), Weiher −½. */
@@ -102,7 +108,7 @@ export function lerne(liste) {
     H = w.map((_, i) => w.map((__, j) => (i === j ? prec[i] : 0)));
     for (const x of L) {
       const z = [1].concat(x.x);
-      const eta = w[0] + K * (x.roh - 3) + x.x.reduce((s, v, i) => s + v * w[i + 1], 0) + Math.log(x.h);
+      const eta = w[0] + K * (x.roh - 2) + x.x.reduce((s, v, i) => s + v * w[i + 1], 0) + Math.log(x.h);
       const mu = Math.exp(Math.min(eta, 30));
       for (let i = 0; i < P; i++) { if (!z[i]) continue; g[i] += z[i] * (x.bisse - mu); for (let j = 0; j < P; j++) if (z[j]) H[i][j] += mu * z[i] * z[j]; }
     }
@@ -142,7 +148,7 @@ export function urteil(sterne, x) {
   if (x.h < MIN_STUNDEN) return 'kurz';
   const gut = x.bisse / x.h >= 1 / 6;               // mindestens ein Biss je 6 Stunden
   if (sterne >= 4) return gut ? 'passt' : x.bisse === 0 ? 'daneben' : 'knapp';
-  if (sterne <= 2) return gut ? 'daneben' : 'passt';
+  if (sterne <= 1) return gut ? 'daneben' : 'passt';   // Grundwert 2 = normaler Tag (seit 29.11.)
   return 'passt';
 }
 

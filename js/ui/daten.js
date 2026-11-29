@@ -3,8 +3,9 @@
 import { lakes, sessions, entries, settings, entriesOfSession } from '../core/repo.js';
 import { sag } from '../core/krisiu-texte.js';
 import { fetchPoint, loadHours } from '../core/weather.js';
-import { sunTimes } from '../core/astro.js';
-import { toLocalIso, isNum, DAY, HOUR } from '../core/util.js';
+import { sunTimes, moonAt } from '../core/astro.js';
+import { tagesWerte, tagesSterne, beissfenster } from './analyse.js';
+import { toLocalIso, isNum, DAY, HOUR, compass } from '../core/util.js';
 
 export const jetzt = () => toLocalIso(new Date());
 
@@ -66,7 +67,7 @@ export async function wetterJetzt(lake, { frisch = false } = {}) {
 /* ---------- Chancen nach Faustregeln (Beißzeiten-Methodik, noch nicht an eigenen Fängen geprüft) ---------- */
 export function chancen(wx) {
   if (!wx) return null;
-  let p = 3; const plus = [], minus = [];
+  let p = 2; const plus = [], minus = [];   // Grundwert 2 wie tagesSterne (29.11.)
   if (isNum(wx.pressure3h)) {
     if (wx.pressure3h <= -0.5) { p += 1; plus.push('Druck fällt'); }
     else if (wx.pressure3h >= 0.8) { p -= 1; minus.push('Druck steigt'); }
@@ -133,6 +134,44 @@ export async function krisiuHinweise(s, lake, wx) {
       if (bis < 0 && bis > -90) out.push({ art: 'happy', schluessel: 'nachDunkel:' + tag, text: sag('hinweis.nachDunkel', {}, anlass), grund: 'deine Regel' });
     }
   }
+  // Vorhersage der nächsten Stunden (gleicher Abruf wie „Chancen heute“, bleibt gemerkt): Regen, Winddreher, Beißfenster, Mond, Morgen
+  if (lake && isNum(lake.lat)) {
+    const t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+    const d = await stundenFuer(lake, t0.getTime() - DAY - 4 * HOUR, t0.getTime() + DAY + HOUR).catch(() => ({ hours: [] }));
+    const H = (d.hours || []).filter(h => isNum(h.t)).sort((a, b) => a.t - b.t), ms = now.getTime();
+    const ix = H.findIndex(h => h.t <= ms && ms < h.t + HOUR);
+    const hh = n => String(n).padStart(2, '0');
+    if (ix >= 0) {
+      const jetztH = H[ix];
+      const regen = H.slice(ix + 1, ix + 4).find(h => isNum(h.precipMm) && h.precipMm >= 0.3);
+      if (regen && !(isNum(jetztH.precipMm) && jetztH.precipMm >= 0.2)) {
+        const min = (regen.t - ms) / 60000;
+        if (min > 0 && min <= 150) out.push({ art: 'sorge', schluessel: 'regenKommt:' + regen.t, text: sag('hinweis.regenKommt', { wann: min <= 40 ? 'gleich' : min <= 90 ? 'in etwa einer Stunde' : 'in etwa zwei Stunden' }, regen.t) });
+      }
+      const spaeter = H[ix + 3], GRUPPE = { N: 'NO', NO: 'NO', O: 'SO', SO: 'SO', S: 'SW', SW: 'SW', W: 'NW', NW: 'NW' };
+      const WORT = { N: 'Nord', NO: 'Nordost', O: 'Ost', SO: 'Südost', S: 'Süd', SW: 'Südwest', W: 'West', NW: 'Nordwest' };
+      if (spaeter && isNum(jetztH.windDeg) && isNum(spaeter.windDeg) && (jetztH.windKmh || 0) >= 8 && (spaeter.windKmh || 0) >= 8) {
+        const a = compass(jetztH.windDeg), b = compass(spaeter.windDeg);
+        if (a && b && GRUPPE[a] !== GRUPPE[b]) out.push({ art: 'daumen', schluessel: 'windDreht:' + tag + ':' + b, text: sag('hinweis.windDreht', { nach: WORT[b], uhr: hh(new Date(spaeter.t).getHours()) }, tag + b) });
+      }
+    }
+    const t = tagesWerte(H, t0.getTime()), v = tagesWerte(H, t0.getTime() - DAY), b = t ? tagesSterne(t, v, lake.art) : null, f = t && b ? beissfenster(t, b) : null;
+    const m = f && /^(\d{1,2}) bis \d{1,2} Uhr/.exec(f.zeit);
+    if (m) {
+      const min = (t0.getTime() + Number(m[1]) * HOUR - ms) / 60000;
+      if (min > 0 && min <= 30) out.push({ art: 'daumen', schluessel: 'fenster:' + tag, text: sag('hinweis.fenster', { min: Math.round(min), zeit: f.zeit.split(' und ')[0] }, anlass) });
+    }
+    if (now.getHours() >= 15) {
+      const mond = moonAt(t0.getTime() + 22 * HOUR);
+      if (mond.illum >= 0.97) out.push({ art: 'happy', schluessel: 'vollmond:' + tag, text: sag('hinweis.vollmond', {}, anlass) });
+      else if (mond.illum <= 0.03) out.push({ art: 'happy', schluessel: 'neumond:' + tag, text: sag('hinweis.neumond', {}, anlass) });
+    }
+    const sonne = sunTimes(now, lake.lat, lake.lon);
+    if (sonne && sonne.sunrise != null) {
+      const min = (sonne.sunrise - ms) / 60000;
+      if (min > 0 && min <= 40) out.push({ art: 'happy', schluessel: 'morgen:' + tag, text: sag('hinweis.morgen', { min: Math.round(min) }, anlass) });
+    }
+  }
   if (wx) {
     if (isNum(wx.pressure3h) && wx.pressure3h <= -0.5) out.push({ art: 'daumen', schluessel: 'druckFaellt:' + halbTag, text: sag('hinweis.druckFaellt', {}, halb), grund: `Wetter jetzt · ${komma(wx.pressure3h)} hPa in 3 h` });
     if (isNum(wx.pressure3h) && wx.pressure3h >= 1) out.push({ art: 'sorge', schluessel: 'druckSteigt:' + halbTag, text: sag('hinweis.druckSteigt', {}, halb), grund: 'Wetter jetzt · Faustregel' });
@@ -143,16 +182,18 @@ export async function krisiuHinweise(s, lake, wx) {
   if (s) {
     const z = await zahlen(s);
     const fehl = z.eintraege.filter(e => e.type === 'fehlbiss');
-    if (fehl.length && Date.now() - fehl[fehl.length - 1].ts < 2 * HOUR) out.push({ art: 'daumen', schluessel: 'fehlbiss:' + fehl[fehl.length - 1].ts, text: sag('hinweis.fehlbiss', {}, fehl[fehl.length - 1].ts), grund: 'dein Fehlbiss um ' + fehl[fehl.length - 1].time.slice(11) });
+    if (fehl.length && Date.now() - fehl[fehl.length - 1].ts < 2 * HOUR && fehl[fehl.length - 1].notes !== 'Schnell-Biss (offen)') out.push({ art: 'daumen', schluessel: 'fehlbiss:' + fehl[fehl.length - 1].ts, ts: fehl[fehl.length - 1].ts, text: sag('hinweis.fehlbiss', {}, fehl[fehl.length - 1].ts), grund: 'dein Fehlbiss um ' + fehl[fehl.length - 1].time.slice(11) });
     const fang = z.eintraege.filter(e => e.type === 'fang');
     if (fang.length && Date.now() - fang[fang.length - 1].ts < HOUR) {
       const art = fang[fang.length - 1].species || '';
       const zum = art ? (/(schleie|brasse|karausche|barbe|forelle|rotfeder)$/i.test(art) ? ' zur ' : ' zum ') + art : '';
-      out.push({ art: 'freut', schluessel: 'fang:' + fang[fang.length - 1].ts, text: sag('hinweis.fang', { zum, art: art || 'Fisch' }, fang[fang.length - 1].ts), grund: 'dein Fang um ' + fang[fang.length - 1].time.slice(11) });
+      out.push({ art: 'freut', schluessel: 'fang:' + fang[fang.length - 1].ts, ts: fang[fang.length - 1].ts, text: sag('hinweis.fang', { zum, art: art || 'Fisch' }, fang[fang.length - 1].ts), grund: 'dein Fang um ' + fang[fang.length - 1].time.slice(11) });
     }
     const ohne = (Date.now() - s.startTs) / HOUR;
     if (!z.bisse && ohne >= 24) out.push({ art: 'unruhig', schluessel: 'ohne24', text: sag('hinweis.ohne24', {}, anlass), grund: 'dein Ansitz · Faustregel' });
     else if (!z.bisse && ohne >= 6) out.push({ art: 'unruhig', schluessel: 'ohne6', text: sag('hinweis.ohne6', {}, anlass), grund: 'dein Ansitz' });
+    else if (!z.bisse && ohne >= 4) out.push({ art: 'unruhig', schluessel: 'koederCheck', text: sag('hinweis.koederCheck', {}, anlass) });
+    if (ohne >= 1.25 && !z.eintraege.some(e => e.type === 'beobachtung')) out.push({ art: 'daumen', schluessel: 'beobachten', text: sag('hinweis.beobachten', {}, anlass) });
   }
   return out;
 }

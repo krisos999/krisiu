@@ -39,9 +39,11 @@ export function faktoren(t, v, b, lakeArt) {
   if (isNum(t.tagMax)) {
     const dt = v && isNum(v.tagMax) ? t.tagMax - v.tagMax : null;
     const notiz = dt == null ? 'höchstens' : Math.abs(dt) < 1 ? 'wie gestern' : de(Math.abs(dt)) + ' Grad ' + (dt > 0 ? 'wärmer' : 'kälter') + ' als gestern';
-    const art = dt == null ? 0 : dt >= 2 ? 1 : dt <= -3 ? -1 : 0;
-    const warum = art > 0 ? 'Wärmer als gestern. Jede Erwärmung macht die Fische munterer, am meisten über Mittag.'
-      : art < 0 ? 'Deutlich kälter als gestern. Abkühlung macht die Fische vorsichtig.' : 'Etwa wie gestern – das ändert wenig.';
+    const temp = t.tagMax < 0 ? -1 : t.tagMax >= 10 && t.tagMax <= 25 ? 1 : t.tagMax > 28 ? -1 : 0;   // Temperatur tagsüber (seit 29.11. eigener Beitrag)
+    const trend = dt == null ? 0 : dt >= 2 ? 1 : dt <= -3 ? -1 : 0;
+    const art = temp + trend > 0 ? 1 : temp + trend < 0 ? -1 : 0;
+    const warum = [temp > 0 ? 'Ein milder Tag wärmt das Wasser, die Fische ziehen mit.' : temp < 0 ? (t.tagMax < 0 ? 'Dauerfrost – auch tagsüber unter null.' : 'Große Hitze: Sauerstoff wird knapp, die Fische ziehen sich zurück.') : null,
+      trend > 0 ? 'Wärmer als gestern – jede Erwärmung macht die Fische munterer, am meisten über Mittag.' : trend < 0 ? 'Deutlich kälter als gestern – Abkühlung macht die Fische vorsichtig.' : null].filter(Boolean).join(' ') || 'Tagsüber kühl und etwa wie gestern – das ändert wenig.';
     out.push({ name: 'Tag', wert: de(t.tagMax) + ' °C', notiz, art, warum });
   }
   if (isNum(t.druckVon) && isNum(t.druckBis)) {
@@ -82,6 +84,10 @@ export function faktoren(t, v, b, lakeArt) {
     out.push({ name: 'Regen', wert: de(mm, mm < 10 ? 1 : 0) + ' mm', notiz, art, warum });
   }
   if (b && b.umschwung) out.push({ name: 'Umschwung', wert: 'mild', notiz: 'nach kalt-klar', art: 1, warum: 'Nach kalten, klaren Tagen wird es mild und trüb – das ist die Top-Beißphase.' });
+  // Ideal-Wetter (seit 29.11.: Grundwert 2, diese bringen den Tag Richtung 5 Sterne)
+  if (v && isNum(v.nachtMin) && isNum(t.nachtMin) && t.nachtMin >= 6 && v.nachtMin >= 6) out.push({ name: 'Nächte', wert: 'mild', notiz: 'zwei in Folge', art: 1, warum: 'Schon die zweite milde Nacht – das Wasser bleibt warm, die Fische bleiben dran.' });
+  if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind)) out.push({ name: 'Wind', wert: 'frisch', notiz: de(t.windKmh) + ' km/h aus ' + t.wind, art: 1, warum: 'Frischer Wind aus Süd bis West bewegt das Wasser und treibt Futter ans Ufer.' });
+  if (isNum(t.druckMittel) && t.druckMittel <= 1010) out.push({ name: 'Tiefdruck', wert: de(t.druckMittel) + ' hPa', notiz: 'im Mittel', art: 1, warum: 'Unter einem Tief sind Karpfen oft besonders aktiv.' });
   return out;
 }
 
@@ -93,7 +99,7 @@ export function stunden(bw, lake) {
   const jetztH = new Date().getHours(), heute = heute0() === tagMs;
   const front = b && b.druckAenderung != null && b.druckAenderung <= -4;
   const ganztags = fenster && /ganztags/.test(fenster.zeit);
-  const bonus = b ? (b.sterne >= 4 ? 1 : b.sterne <= 2 ? -1 : 0) : 0;
+  const bonus = b ? (b.sterne >= 4 ? 1 : b.sterne <= 1 ? -1 : 0) : 0;   // Grundwert 2 = normaler Tag
   return [8, 10, 12, 14, 16, 18, 20, 22].map(u => {
     let stufe = front ? [1, 1, 2, 2, 3, 3, 4, 4][(u - 8) / 2] : ganztags ? (u >= 10 ? 3 : 2) : (u >= 11 && u <= 15 ? 3 : u === 10 ? 2 : 1);
     if (!front && !ganztags && sunset && Math.abs(u - (sunset.getHours() + sunset.getMinutes() / 60)) <= 1) stufe = Math.max(stufe, 2);

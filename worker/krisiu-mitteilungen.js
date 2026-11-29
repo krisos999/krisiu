@@ -509,18 +509,22 @@ function tagesWerte(h, tag0) {
 }
 /** Sterne nach den Faustregeln des Anglers (gleich wie in der App). */
 function sterne(t, vortag, art) {
-  let p = 3; const dp = isNum(t.druckVon) && isNum(t.druckBis) ? t.druckBis - t.druckVon : null;
+  let p = 2; const dp = isNum(t.druckVon) && isNum(t.druckBis) ? t.druckBis - t.druckVon : null;   // Grundwert 2 wie in der App (29.11.)
   if (isNum(t.nachtMin)) { if (t.nachtMin < -2) p -= 1.5; else if (t.nachtMin < 0) p -= 1; else if (t.nachtMin < 3) p -= 0.5; else if (t.nachtMin >= 9) p += 1; else if (t.nachtMin >= 6) p += 0.5; }
   if (dp != null) { if (dp <= -4) p += 1; else if (dp <= -1.5) p += 0.5; else if (dp >= 4) p -= 1; else if (dp >= 1.5) p -= 0.5; }
   if (isNum(t.wolken)) { if (t.wolken >= 70) p += 0.5; else if (t.wolken <= 25 && isNum(t.druckMittel) && t.druckMittel >= 1022) p -= 0.5; }
-  if (t.wind && (t.windKmh || 0) >= 5) { if (['S', 'SW', 'W'].includes(t.wind)) p += 0.5; else if (['N', 'NO', 'O'].includes(t.wind)) p -= 0.5; }
+  if (t.wind && (t.windKmh || 0) >= 6) { if (['S', 'SW', 'W'].includes(t.wind)) p += 0.5; else if (['N', 'NO', 'O'].includes(t.wind)) p -= 0.5; }
+  if (isNum(t.tagMax)) { if (t.tagMax < 0) p -= 0.5; else if (t.tagMax >= 10 && t.tagMax <= 25) p += 0.5; else if (t.tagMax > 28) p -= 0.5; }   // Temperatur tagsüber
   if (vortag && isNum(vortag.tagMax) && isNum(t.tagMax)) { const d = t.tagMax - vortag.tagMax; if (d >= 2) p += 0.5; else if (d <= -3) p -= 0.5; }
   if (t.regen >= 0.5 && t.regen <= 8) p += 0.5; else if (t.regen > 20) p -= 0.5;
+  if (vortag && isNum(vortag.nachtMin) && isNum(t.nachtMin) && t.nachtMin >= 6 && vortag.nachtMin >= 6) p += 0.5;   // Ideal: milde Nächte in Folge
+  if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind)) p += 0.5;   // Ideal: frischer Wind aus Süd bis West
+  if (isNum(t.druckMittel) && t.druckMittel <= 1010) p += 0.5;   // Ideal: Tiefdruck
   let umschwung = false;
   if (vortag && isNum(vortag.nachtMin) && isNum(t.nachtMin) && t.nachtMin - vortag.nachtMin >= 3 && (t.wolken || 0) >= 60 && ((vortag.wolken || 100) <= 50 || vortag.nachtMin < 2)) { p += 1; umschwung = true; }
   const kaltStabil = isNum(t.nachtMin) && t.nachtMin < 2 && dp != null && dp > -1.5 && (t.druckMittel || 0) >= 1018;
   const mildNass = isNum(t.nachtMin) && t.nachtMin >= 5 && t.regen >= 0.5;
-  if (art === 'weiher') { p = 3 + (p - 3) * 1.2; if (kaltStabil) p -= 0.5; if (mildNass) p += 0.5; } else if (kaltStabil) p += 0.5;
+  if (art === 'weiher') { p = 2 + (p - 2) * 1.2; if (kaltStabil) p -= 0.5; if (mildNass) p += 0.5; } else if (kaltStabil) p += 0.5;
   return { n: Math.max(1, Math.min(5, Math.round(p))), roh: p, umschwung };
 }
 /** Mitternacht eines Tages in Deutschland als UTC-ms (Sommer-/Winterzeit beachtet). */
