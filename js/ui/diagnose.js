@@ -195,7 +195,6 @@ export function mountDiagnose(root) {
   root.replaceChildren(
     h('button', { class: 'zurueck', type: 'button', onclick: () => (history.length > 1 ? history.back() : (location.hash = '#/Mehr')) }, '‹ Zurück'),
     h('header', null, h('h1', null, 'Krisiu'), h('p', { class: 'muted' }, 'Technik-Test')),
-    h('p', { class: 'note' }, 'Prüft, ob auf diesem Handy alles läuft: Speicher, Standort, Wetter, Foto und Sicherung. Für das Angeln selbst brauchst du diese Seite nicht.'),
     updateBox,
     msg,
     h('section', { class: 'card' }, h('h2', null, '1 · Zustand'), facts, h('div', { class: 'row' }, installBtn)),

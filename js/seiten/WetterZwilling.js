@@ -171,13 +171,13 @@ class WetterZwilling extends mache(DCLogic) {
         { w: spotText || '–', l: namen.length ? ruten.length + (ruten.length === 1 ? ' Rute' : ' Ruten') : 'Spots nicht eingetragen', stil: "font: 700 20px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase" },
         { w: wasser.length ? zahl(Math.min(...wasser)) + (wasser.length > 1 && Math.min(...wasser) !== Math.max(...wasser) ? '–' + zahl(Math.max(...wasser)) : '') + ' °C' : '–', l: wasser.length ? 'Wasser, eingetragen' : 'Wasser nicht gemessen', stil: "font: 700 24px/1 'Barlow Condensed', sans-serif" }
       ],
-      damalsHinweis: ohneZeit ? 'Für ' + ohneZeit + (ohneZeit === 1 ? ' Fisch fehlen' : ' Fische fehlen') + ' noch Bisszeit, Köder und Spot im Logbuch.' : 'Alle Bisse mit Uhrzeit im Logbuch – mehr in der Auswertung.',
+      damalsHinweis: ohneZeit ? 'Für ' + ohneZeit + (ohneZeit === 1 ? ' Fisch fehlen' : ' Fische fehlen') + ' noch Bisszeit, Köder und Spot im Logbuch.' : '',
       krisiuKopf: pz >= 75 ? '🤩 Krisiu ist zuversichtlich' : pz >= 45 ? '🤞 Krisiu drückt die Daumen' : '🤔 Krisiu ist skeptisch',
       krisiuText: kt,
       beruht: 'Beruht auf: Ansitz ' + wann + ' · Wetterwerte' + (st.quelle ? ' ' + st.quelle : '') + ' · deine Faustregeln',
       rutenLink: d.laeuft ? '#/Ruten' : '#/Planen', rutenText: d.laeuft ? 'Ruten wie am ' + dm(s.startTs) + ' legen' : 'Ansitz planen',
-      weitereText: st.liste.length > 1 ? 'Auch ähnlich: ' + st.liste.slice(1, 4).map(x => zeitraumKurz(x.s) + ' (' + x.v.prozent + ' %)').join(', ') + '. Je mehr du einträgst – Schneider eingeschlossen –, desto genauer findet Krisiu deinen Zwilling.'
-        : 'Im Logbuch steht bisher ein abgeschlossener Ansitz mit Wetter an diesem See. Je mehr du einträgst – Schneider eingeschlossen –, desto genauer findet Krisiu deinen Zwilling. Ab 5 Ansitzen zeigt er dir die drei ähnlichsten.',
+      weitereText: st.liste.length > 1 ? 'Auch ähnlich: ' + st.liste.slice(1, 4).map(x => zeitraumKurz(x.s) + ' (' + x.v.prozent + ' %)').join(', ') + '.'
+        : 'Bisher nur ein Ansitz mit Wetter an diesem See.',
       rechnung: 'Rechnung heute: ' + P.map(R).join(' + ') + ' = ' + pz + ' %' + (P.length < 6 ? ' (fehlende Punkte zählen nicht)' : '') + '. Verglichen wird immer derselbe See.'
     });
   }

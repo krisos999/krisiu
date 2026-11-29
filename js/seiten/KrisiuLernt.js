@@ -72,9 +72,8 @@ class KrisiuLernt extends DCLogic {
     const zuKurz = stand.liste.filter(x => x.h < MIN_STUNDEN).length, ohneWetter = stand.liste.filter(x => x.h >= MIN_STUNDEN && !x.wetter).length;
     const standTitel = !alle ? 'Noch nichts gelernt' : !lernt ? 'Ich schaue erst zu' : !voll ? 'Ich lerne dich kennen' : 'Ich kenne dich';
     const extra = [zuKurz ? zuKurz + ' zu kurz' : null, ohneWetter ? ohneWetter + ' ohne Wetter' : null].filter(Boolean).join(', ');
-    const standText = !alle ? 'Noch kein Ansitz am ' + see + '. Ab drei Ansitzen rechnet Krisiu für dich mit, ab zehn ist es belastbar.'
-      : (n === 1 ? '1 Ansitz zählt' : n + ' Ansitze zählen') + (extra ? ' (' + extra + ')' : '') + '. '
-        + (lernt ? (voll ? 'Belastbar – Krisiu lernt trotzdem weiter.' : 'Krisiu rechnet für dich mit, ab zehn ist es belastbar.') : 'Ab drei rechnet Krisiu für dich mit, ab zehn ist es belastbar.');
+    const standText = !alle ? 'Noch kein Ansitz am ' + see + '.'
+      : (n === 1 ? '1 Ansitz zählt' : n + ' Ansitze zählen') + (extra ? ' (' + extra + ')' : '') + '.';
     // Rückblick: neueste zuerst
     const rueckAlle = stand.rueck.slice().reverse();
     const rueck = rueckAlle.slice(0, 12).map(r => {

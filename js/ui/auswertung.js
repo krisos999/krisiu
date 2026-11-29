@@ -175,8 +175,7 @@ route('kontext', async param => {
       h('p', { class: 'klein' }, 'Quelle: ' + (d.quelle || 'Wetterdienst')));
   })();
   return seite([
-    h('div', { class: 'block', style: 'gap:16px' }, kopfAnsitz(a, () => go('auswertung', s.id), 'Auswertung'), h('h1', {}, 'Kontext'),
-      h('p', { class: 'unter' }, 'Das Wetter vor und nach dem Ansitz.')),
+    h('div', { class: 'block', style: 'gap:16px' }, kopfAnsitz(a, () => go('auswertung', s.id), 'Auswertung'), h('h1', {}, 'Kontext')),
     h('div', { class: 'block eng' }, lbl('Zeitraum davor und danach'), chips([[3, '3 Tage'], [5, '5 Tage']], tage, { onchange: v => go('kontext', s.id + '~' + v) })),
     box
   ]);

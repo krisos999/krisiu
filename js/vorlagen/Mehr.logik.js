@@ -34,7 +34,7 @@ seen: [Object.assign({ kurz: 'ACW', name: 'ACW Großer Weiher', info: 'Weiher ·
 hatLoeschbar: !st.ohneBsn,
 startTitel: 'Eingelesen ✓ – Spots und Tiefen für ACW und VSA', startRand: '#00FF5E', startKnopf: this.stile().grau,
 einlesen: info('In der App öffnet sich hier die Dateiauswahl.'), sichern: info('In der App wird hier die Sicherung als Datei gespeichert.'), csv: info('In der App wird hier die Tabelle gespeichert.'),
-pushInfo: an ? 'An ✓ – Krisiu meldet sich bei Umschwung, Front, am Wochenende, bei Warnungen und abends beim Ansitz. Welche, stellst du im Beißphasen-Wecker ein.' : 'Die Ansitz-Mitteilung mit „Biss!“ und „Sprechen“ geht auch so. Für Beißphasen-Wecker, Front-Warnung und „daheim melden“ braucht Krisiu einen kleinen eigenen Server: einmal bei Cloudflare anlegen und hier die Adresse eintragen.',
+pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.' : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
 server: an ? 'https://krisiu.beispiel.workers.dev' : '', pushAn: an, pushKnopf: an ? 'Neu verbinden' : 'Mitteilungen einschalten',
 pushStil: an ? this.stile().grau : this.stile().rot,
 pushEin: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ pushAn: true }); this.zeige('Mitteilungen sind an ✓'); },

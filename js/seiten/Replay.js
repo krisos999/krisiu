@@ -187,11 +187,9 @@ dcSeite(V, Replay, async id => {
     teilen: comp => videoTeilen(comp),
     map, v, platz, zonen,
     pille: zeitraumKurz(s) + ' · ' + lake.short,
-    unter: (tageN >= 2 ? WORT2(tageN) + ' Tage' : 'Der Ansitz') + ' im Zeitraffer: Wetter, Wind und Bisse – Stunde für Stunde.',
     quelle: map ? (map.source || '').split(' · ')[0] : '',
-    fussnote: 'Echt: stündliche Wetterwerte' + (std.quelle ? ' (' + std.quelle + ')' : '') + ', deine Bisse mit Uhrzeit' + (BISS.length ? ' und Spot' : '') + (WASSER.length ? ' und die Wassertemperatur' : '') + '.'
-      + (ohneZeit ? ' ' + ohneZeit + (karpfen ? ' Karpfen' : ' Fische') + ' ohne Uhrzeit fehlen hier – trag die Bisszeiten nach.' : '')
-      + (bisse.length > BISS.length ? ' ' + (bisse.length - BISS.length) + ' Bisse ohne Spot stehen nur in der Liste.' : '')
+    fussnote: ((ohneZeit ? ' ' + ohneZeit + (karpfen ? ' Karpfen' : ' Fische') + ' ohne Uhrzeit fehlen hier – trag die Bisszeiten nach.' : '')
+      + (bisse.length > BISS.length ? ' ' + (bisse.length - BISS.length) + ' Bisse ohne Spot stehen nur in der Liste.' : '')).trim()
   };
 }, { auch: ['replay'] });
 

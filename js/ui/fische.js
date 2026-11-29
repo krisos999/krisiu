@@ -146,8 +146,7 @@ route('fische', async lakeId => {
   }
   const ohneFoto = (await entries.list()).filter(e => e.lakeId === lake.id && e.type === 'fang' && !e.fishId).length;
   return seite([
-    h('div', { class: 'block', style: 'gap:16px' }, kopf({ zurueck: 'logbuch' }), h('h1', {}, 'Deine Fische'),
-      h('p', { class: 'unter' }, 'Jeder Fisch mit Foto bekommt einen Steckbrief. Fängst du ihn wieder, vergleichst du die Fotos und ordnest ihn zu.')),
+    h('div', { class: 'block', style: 'gap:16px' }, kopf({ zurueck: 'logbuch' }), h('h1', {}, 'Deine Fische')),
     seen.length > 1 ? chips(seen.map(l => [l.id, l.short]), lake.id, { onchange: v => go('fische', v) }) : null,
     h('div', { class: 'liste' }, ...(zeilen.length ? zeilen : [h('div', { class: 'leer' }, 'Vom ' + lake.short + ' gibt es noch keinen Fisch mit Foto.')])),
     ohneFoto ? h('div', { class: 'hinweis' }, h('div', { class: 'kopfzeile' }, k(22), 'Krisiu'), h('p', { style: 'margin:0' }, ohneFoto + (ohneFoto === 1 ? ' Fang hat' : ' Fänge haben') + ' kein Foto oder keinen Steckbrief. Mach beim nächsten Mal ein Foto – dann erkennst du ihn wieder.')) : null

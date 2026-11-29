@@ -125,8 +125,7 @@ class WindSee extends DCLogic {
       staerke,
       krisiuKopf: art > 0 ? 'Krisiu: da würd ich hin' : 'Krisiu überlegt',
       tipp, beruht: 'Beruht auf: Uferform aus deiner Startdatei' + (regel ? ', deiner Wind-Regel für diesen See' : '') + ' und der Vorhersage. Faustregel, keine Garantie.',
-      rutenLink: d.laeuft ? '#/Ruten' : '#/Planen', rutenText: d.laeuft ? 'Ruten ans Windufer legen' : 'Ansitz planen',
-      fussnote: 'Die grüne Linie rechnet Krisiu aus der Uferform: Wo der Wind übers Wasser kommt und aufs Ufer trifft. Ob die Fische dort wirklich stehen, zeigt dir mit der Zeit die Biss-Karte.'
+      rutenLink: d.laeuft ? '#/Ruten' : '#/Planen', rutenText: d.laeuft ? 'Ruten ans Windufer legen' : 'Ansitz planen'
     };
   }
 }

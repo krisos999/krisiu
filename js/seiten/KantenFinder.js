@@ -32,14 +32,15 @@ class KantenFinder extends mache(DCLogic) {
     const gr = g => (K ? K.gruppen.find(x => x.g === g) : null);
     return Object.assign(r, {
       hat: n > 0, seeKurz: d.lake ? d.lake.short : '',
-      unter: n ? 'Alle Kanten, Kuppen und Rinnen, die dein Deeper' + (K.datum ? ' am ' + K.datum : '') + ' gefunden hat. Bereich antippen zum Hinzoomen.'
+      unter: n ? ''
         : 'Für ' + (d.lake ? d.lake.name : 'dieses Gewässer') + ' sind noch keine Kanten aus dem Deeper auf dem Handy. Sie kommen mit deiner Startdatei – lies sie unter „Mehr“ ein.',
       lbl_alle: 'Alle ' + n, lbl_damm: gr('damm') ? (gr('damm').filter || 'Gruppe 1') + ' ' + zahl('damm') : '–', lbl_nord: gr('nord') ? (gr('nord').filter || 'Gruppe 2') : '–',
       karteRef: el => this.karte(el),
       quelle: d.map ? [(d.map.source || '').split(' · ')[0], d.map.layers && d.map.layers.gefaelle ? 'Gefälle aus deinem Deeper' : null].filter(Boolean).join(' · ') : '',
       tippKopf: (K && K.tippKopf) || 'Krisiu-Tipp',
       tipp: (K && K.tipp) || 'Leg eine Rute an die stärkste Kante und eine an eine Kuppe oder Rinne – so lernst du am schnellsten, wo die Fische ziehen.',
-      hinweis: (K && K.hinweis) || 'Gefunden wird nur, wo das Boot gefahren ist; zwischen den Spuren kann mehr liegen. Punkte mit „1× überfahren“ bitte nachloten.'
+      // nur Befunde zeigen, keine allgemeinen Erklärungen (aufgeräumt 29.11.)
+      hinweis: ((K && K.hinweis) || '').split(/(?<=\.)\s+/).filter(x => x && !/^(Gefunden w(urde|ird) nur|Punkte mit „1×)/.test(x)).join(' ')
     });
   }
 }

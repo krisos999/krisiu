@@ -133,7 +133,7 @@ class Beobachtung extends mache(DCLogic) {
     v.bilder = bilder.map((b, i) => ({ url: b.url, alt: b.alt, weg: halt(() => { URL.revokeObjectURL(b.url); this.setState({ bilder: bilder.filter((x, j) => j !== i) }); }) }));
     v.zeit = st.zeit || d.zeit;
     v.hatOrte = d.spots.length > 0;
-    v.kontext = d.lake.lat != null ? 'Luftdruck, Wind, Temperatur, Tageszeit und Mond schreibt die App automatisch dazu.' : 'Das Gewässer hat keine Lage – ohne Wetter, nur Zeit und Text.';
+    v.kontext = d.lake.lat != null ? '' : 'Das Gewässer hat keine Lage – ohne Wetter, nur Zeit und Text.';
     v.speichern = halt(() => this.speichern());
     return v;
   }

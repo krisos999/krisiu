@@ -248,7 +248,7 @@ return Object.assign({
 wetterBild: (el) => this.bild(el, w), wetterAria: 'Wetter-Hintergrund: ' + this.wetterName(w),
 mitVorschau: true, vorschauText: 'Vorschau: ' + this.wetterName(w),
 vorschau: () => this.setState({ vorschau: (jetzt + 1) % ARTEN.length }),
-tipp: VORSCHAU.tipp ? Object.assign({ see: VORSCHAU.see, quelle: 'Aus deiner Startdatei – nur auf deinem Handy.' }, this.tippPunkte(VORSCHAU.tipp, 'Normal')) : null
+tipp: VORSCHAU.tipp ? Object.assign({ see: VORSCHAU.see, quelle: '' }, this.tippPunkte(VORSCHAU.tipp, 'Normal')) : null
 }, this.warumWerte(VORSCHAU.t, VORSCHAU.v, VORSCHAU.art));
 }
 }

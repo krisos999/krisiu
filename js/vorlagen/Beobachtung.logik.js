@@ -26,7 +26,7 @@ foto: info('In der App öffnet sich hier die Kamera.'), screenshot: info('In der
 hatBilder: bilder.length > 0, bilder: bilder.map((b, i) => ({ url: b.url, alt: b.alt || 'Bild', weg: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ bilder: bilder.filter((x, j) => j !== i) }); } })),
 zeit: S.zeit, zeitAendern: (e) => this.setState({ zeit: e.target.value }),
 hatOrte: S.orte.length > 0, orte: ['kein Spot'].concat(S.orte).map((t, i) => ({ text: t, p: i - 1 === ort, s: i - 1 === ort ? chipAn : chipAus, k: () => this.setState({ ort: i - 1 }) })),
-kontext: 'Luftdruck, Wind, Temperatur, Tageszeit und Mond schreibt die App automatisch dazu.',
+kontext: '',
 speichern: (e) => { if (e && e.preventDefault) e.preventDefault(); this.zeige('Gemerkt – mit Wetter und Uhrzeit.'); },
 toastAn: !!st.toast, toastText: st.toast || ''
 }, this.extra(st));

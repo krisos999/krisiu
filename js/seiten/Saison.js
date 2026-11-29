@@ -43,12 +43,12 @@ dcSeite(VK, SaisonKalender, async () => {
         info: wetterKurz(s.weather) || 'Wetter fehlt noch', link: '#/Auswertung/' + s.id };
     });
   const krisiu = (see, l) => {
-    if (!l.length) return see !== 'alle' ? `Am ${see} hast du dieses Jahr noch keinen Ansitz eingetragen. Der erste Tag dort füllt das erste Kästchen.` : 'Dieses Jahr ist noch kein Ansitz eingetragen. Jeder Ansitz füllt ein Kästchen, auch Schneider.';
+    if (!l.length) return see !== 'alle' ? `Am ${see} hast du dieses Jahr noch keinen Ansitz eingetragen.` : 'Dieses Jahr ist noch kein Ansitz eingetragen.';
     const best = l.slice().sort((a, b) => b.fische - a.fische)[0];
     const n = l.length;
     const anfang = n === 1 ? 'Erst ein Ansitz' : n < 5 ? 'Erst ' + WORT[n] + ' Ansitze' : n + ' Ansitze';
     const bestT = best.fische ? (n === 1 ? ' – mit ' : ' – der beste mit ') + best.fische + (best.karpfen ? ' Karpfen' : best.fische === 1 ? ' Fisch' : ' Fischen') + '.' : ' – noch ohne Fisch.';
-    return anfang + bestT + ' Jeder Ansitz füllt ein Kästchen, auch Schneider.' + (n < 5 ? ' Ab nächstem Jahr siehst du, welche Monate wieder so laufen.' : '');
+    return anfang + bestT;
   };
   return { jahr, D: { echt }, krisiu };
 }, { auch: ['saison', 'saisonkalender'] });
@@ -124,7 +124,7 @@ class Schneider extends macheS(DCLogic) {
       zuWenig: modus === 'echt' && n < 5, zuWenigTitel: 'Noch zu wenig für ein Muster',
       fortschritt: [0, 1, 2, 3, 4].map(i => (i >= n ? '#2e2e2e' : L.slice().sort((a, b) => a.s.startTs - b.s.startTs)[i].z.fische ? '#00FF5E' : '#a39f93')),
       fortschrittAria: Math.min(n, 5) + ' von 5 Ansitzen',
-      zuWenigText: n ? `${n} von 5 Ansitzen${teile.length ? ': ' + teile.join(', ') : ''}. Ab 5 zeigt Krisiu Muster, ab 10 werden sie belastbar.` : 'Noch kein Ansitz gespeichert. Ab 5 zeigt Krisiu Muster, ab 10 werden sie belastbar.',
+      zuWenigText: n ? `${n} von 5 Ansitzen${teile.length ? ': ' + teile.join(', ') : ''}.` : 'Noch kein Ansitz gespeichert – ab 5 zeigt Krisiu Muster.',
       mitVergleich: !!v, vergl: v ? v.zeilen : [], echtKrisiu: v ? v.krisiu : null,
       fKopf: F ? zeitraumKurz(F.s) : '', fZahl: F ? fischText(F) : '', sKopf: S ? zeitraumKurz(S.s) : ''
     };

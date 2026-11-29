@@ -80,10 +80,11 @@ dcSeite(VF, Fische, async param => {
     for (const e of alle.filter(e => e.lakeId === l.id && e.type === 'fang' && !e.fishId)) if (!(await photosOf(e.id)).length) rest++;
     if (teile.length === 1 && !rest) {
       const t = teile[0];
-      ohne[l.id] = `Die ${t.n} ${t.karpfen ? 'Karpfen' : t.n === 1 ? 'Fisch' : 'Fische'} vom ${zeitraumKurz(t.s)} haben kein Foto und kein Gewicht. Für die gibt's leider keinen Steckbrief.`;
+      ohne[l.id] = t.n === 1 ? `Der ${t.karpfen ? 'Karpfen' : 'Fisch'} vom ${zeitraumKurz(t.s)} hat kein Foto und kein Gewicht – dafür gibt's keinen Steckbrief.`
+        : `Die ${t.n} ${t.karpfen ? 'Karpfen' : 'Fische'} vom ${zeitraumKurz(t.s)} haben kein Foto und kein Gewicht – dafür gibt's keinen Steckbrief.`;
     } else {
       const n = teile.reduce((m, t) => m + t.n, 0) + rest;
-      if (n) ohne[l.id] = `${n} ${n === 1 ? 'Fisch hat' : 'Fische haben'} kein Foto. Für die gibt's leider keinen Steckbrief – beim nächsten Mal ein Foto machen.`;
+      if (n) ohne[l.id] = `${n} ${n === 1 ? 'Fisch hat' : 'Fische haben'} kein Foto – dafür gibt's keinen Steckbrief.`;
     }
   }
   return { seen, fische, ohne, start: param || (fische[0] ? fische[0].f.lakeId : null) };

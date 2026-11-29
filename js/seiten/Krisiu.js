@@ -193,7 +193,7 @@ dcSeite(VL, Chats, async () => {
       zeile: c ? letzteZeile(c) : (z.fische ? fischText(z) : 'Schneider') + ' · noch kein Chat', laeuft: !!laeuft, rechts: laeuft ? null : c ? null : 'Starten' });
   }
   const allg = chats.filter(c => c.art === 'allgemein').map(c => ({ link: '#/KrisiuChat/' + c.id, rand: '#2e2e2e', titel: 'Allgemein · ' + new Date(c.updated).getDate() + '.' + (new Date(c.updated).getMonth() + 1) + '.', zeile: letzteZeile(c), laeuft: false, rechts: null }));
-  if (!allg.length) allg.push({ link: '#/KrisiuChatNeu/allgemein', rand: '#2e2e2e', titel: 'Noch kein allgemeiner Chat', zeile: 'Planung, Köder, Montagen – ohne Ansitz', laeuft: false, rechts: 'Starten' });
+  if (!allg.length) allg.push({ link: '#/KrisiuChatNeu/allgemein', rand: '#2e2e2e', titel: 'Noch kein allgemeiner Chat', zeile: 'Planung, Köder, Montagen', laeuft: false, rechts: 'Starten' });
   if (!ansitze.length) ansitze.push({ link: '#/KrisiuChatNeu/allgemein', rand: '#2e2e2e', titel: 'Noch kein Ansitz', zeile: 'Sobald du einen startest, bekommt er seinen Chat', laeuft: false, rechts: null });
   return { ansitze, allgemein: allg };
 }, { auch: ['krisiuchats'] });

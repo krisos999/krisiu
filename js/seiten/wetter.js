@@ -83,11 +83,11 @@ export function faktoren(t, v, b, lakeArt) {
       : art < 0 ? 'Sehr viel Regen kühlt und trübt stark – eher hinderlich.' : mm < 0.5 ? 'Kein Regen. Leichter, milder Regen hätte noch geholfen.' : 'Kräftiger Regen – weder gut noch schlecht.';
     out.push({ name: 'Regen', wert: de(mm, mm < 10 ? 1 : 0) + ' mm', notiz, art, warum });
   }
-  if (b && b.umschwung) out.push({ name: 'Umschwung', wert: 'mild', notiz: 'nach kalt-klar', art: 1, warum: 'Nach kalten, klaren Tagen wird es mild und trüb – das ist die Top-Beißphase.' });
+  if (b && b.umschwung) out.push({ name: 'Wetter', wert: 'mild', notiz: 'Umschwung nach kalt-klar', art: 1, warum: 'Nach kalten, klaren Tagen wird es mild und trüb – das ist die Top-Beißphase.' });
   // Ideal-Wetter (seit 29.11.: Grundwert 2, diese bringen den Tag Richtung 5 Sterne)
   if (v && isNum(v.nachtMin) && isNum(t.nachtMin) && t.nachtMin >= 6 && v.nachtMin >= 6) out.push({ name: 'Nächte', wert: 'mild', notiz: 'zwei in Folge', art: 1, warum: 'Schon die zweite milde Nacht – das Wasser bleibt warm, die Fische bleiben dran.' });
-  if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind)) out.push({ name: 'Wind', wert: 'frisch', notiz: de(t.windKmh) + ' km/h aus ' + t.wind, art: 1, warum: 'Frischer Wind aus Süd bis West bewegt das Wasser und treibt Futter ans Ufer.' });
-  if (isNum(t.druckMittel) && t.druckMittel <= 1010) out.push({ name: 'Tiefdruck', wert: de(t.druckMittel) + ' hPa', notiz: 'im Mittel', art: 1, warum: 'Unter einem Tief sind Karpfen oft besonders aktiv.' });
+  if (t.wind && (t.windKmh || 0) >= 12 && ['S', 'SW', 'W'].includes(t.wind)) out.push({ name: 'Brise', wert: 'frisch', notiz: de(t.windKmh) + ' km/h aus ' + t.wind, art: 1, warum: 'Frischer Wind aus Süd bis West bewegt das Wasser und treibt Futter ans Ufer.' });
+  if (isNum(t.druckMittel) && t.druckMittel <= 1010) out.push({ name: 'Tief', wert: de(t.druckMittel) + ' hPa', notiz: 'im Mittel', art: 1, warum: 'Unter einem Tief sind Karpfen oft besonders aktiv.' });
   return out;
 }
 

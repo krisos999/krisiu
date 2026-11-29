@@ -201,7 +201,7 @@ class PlanTag extends macheT(DCLogic) {
     const warum = this.warumWerte(t, x.v || null, d.lake.art);
     const rechnung = this.sterneRechnung(t, x.v || null, d.lake.art);
     const wahl = platzTippWahl(d.lake, t, b);
-    const tipp = wahl ? Object.assign({ see: d.lake.short, quelle: 'Aus deiner Startdatei – nur auf deinem Handy.' }, this.tippPunkte(wahl.text, { kalt: 'Kalt und stabil', mild: 'Mild', normal: 'Normal' }[wahl.art]))
+    const tipp = wahl ? Object.assign({ see: d.lake.short, quelle: '' }, this.tippPunkte(wahl.text, { kalt: 'Kalt und stabil', mild: 'Mild', normal: 'Normal' }[wahl.art]))
       : { see: d.lake.short, titel: 'Noch keine Platz-Regeln', punkte: ['Die kommen mit deiner Startdatei oder sobald genug Fänge da sind.'], quelle: '' };
     if (wahl && wahl.wind) tipp.punkte = tipp.punkte.concat([wahl.wind]);
     return Object.assign(leer, rechnung && rechnung.sterne === b.sterne ? warum : { mitWarum: false }, { tipp }, {

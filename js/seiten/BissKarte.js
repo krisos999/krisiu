@@ -225,7 +225,6 @@ class BissKarte extends DCLogic {
         tippKopf: 'Tipp für heute (' + [datumKurz(new Date()).slice(3), luft, wx && wx.windDir].filter(Boolean).join(', ') + ')',
         tippText: tipp ? tipp + (heuteSpots.length ? ' Schalte oben „Heute“ ein, dann siehst du ' + (heuteSpots.length === 1 ? 'den Platz' : 'die Plätze') + ' auf der Karte.' : '') : (d.lake && d.lake.lat == null ? 'Für einen Tipp braucht das Gewässer seine Lage.' : 'Der Tipp kommt, sobald das Wetter für heute da ist.'),
         tippLink: d.laeuft ? '#/Ruten' : '#/Planen', tippKnopf: d.laeuft ? 'Ruten so legen' : 'Ansitz planen',
-        fussnote: [L.quelle, 'Wind beim Biss: stündliche Wetterwerte.', 'Jeder Biss landet auf dem Spot, den du beim Einrichten seiner Rute festgelegt hast.'].filter(Boolean).join(' '),
         karteAria: 'Biss-Karte ' + (d.lake ? d.lake.short : '') + ' mit ' + sel.length + ' Bissen ' + (ansicht === 'waerme' ? 'als Wärmekarte' : 'als Punkte'),
         karteRef: el => this.karte(el, w)
       });

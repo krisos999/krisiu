@@ -67,8 +67,8 @@ class Mehr extends macheM(DCLogic) {
       einlesen: halt(() => dateiEinlesen(t => this.neu(t))),
       sichern: halt(async () => { const b = await sicher(() => exportData({ photos: true })); if (b) await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json')); }),
       csv: halt(async () => { const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true })); await sicher(() => handOut('krisiu-eintraege-' + jetzt().slice(0, 10) + '.csv', c, 'text/csv')); }),
-      pushInfo: an ? 'An ✓ – Krisiu meldet sich bei Umschwung, Front, am Wochenende, bei Warnungen und abends beim Ansitz. Welche, stellst du im Beißphasen-Wecker ein.'
-        : 'Die Ansitz-Mitteilung mit „Biss!“ und „Sprechen“ geht auch so – Krisiu fragt beim Angeln-Starten einmal, ob er darf. Für Beißphasen-Wecker, Front-Warnung und „daheim melden“ braucht er einen kleinen eigenen Server: einmal bei Cloudflare anlegen (Anleitung im Projekt) und hier die Adresse eintragen.',
+      pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.'
+        : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
       server: d.server || '', pushAn: an, pushKnopf: an ? 'Neu verbinden' : 'Mitteilungen einschalten', pushStil: an ? S.grau : S.rot,
       pushEin: halt(async () => {
         const feld = document.getElementById('server'), url = (feld ? feld.value : '').trim();
