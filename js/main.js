@@ -43,12 +43,14 @@ import './seiten/WetterZwilling.js';
 import './seiten/WindSee.js';
 import './seiten/KantenFinder.js';
 import './seiten/Replay.js';
+import './seiten/KrisiuLernt.js';
 import './seiten/DeeperImport.js';
 import './seiten/Krisiu.js';
 import './seiten/Spiel.js';
 import './seiten/Mitteilungen.js';
 import './seiten/Mehr.js';
 import './seiten/uebergang.js';
+import { schnellLesen, schnellZiel, schnellDanach } from './ui/schnellstart.js';
 
 /** Beim Öffnen der App kurz das Motto zeigen (einmal je App-Start; Tippen blendet es sofort aus). */
 function motto() {
@@ -62,7 +64,8 @@ function motto() {
 }
 
 async function start() {
-  motto();
+  const schnell = schnellLesen();   // Schnellstart vom App-Symbol: ohne Motto direkt zur Seite
+  if (!schnell) motto();
   const root = document.getElementById('app');
   try {
     await openDb();
@@ -71,8 +74,10 @@ async function start() {
     return;
   }
   try { const S = await import('./core/seen.js'); await S.seenEinbauen(); await S.kartenEinbauen(); } catch (e) { /* App läuft auch ohne; nächster Start versucht es wieder */ }
+  const rest = schnell ? await schnellZiel(schnell).catch(() => null) : null;
   window.addEventListener('hashchange', show);
   await show();
+  if (rest) schnellDanach(rest).catch(() => {});
   import('./ui/laeuft.js').then(m => m.ansitzAnzeige()).catch(() => {});
   registerServiceWorker().then(checkForUpdate).then(async () => {
     // Service Worker wissen lassen, wo er die Texte der Mitteilungen abholt (z. B. nach einem Update)

@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.21.4';
+const VERSION = '0.22.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -21,6 +21,10 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './icons/schnell-angeln.png',
+  './icons/schnell-chancen.png',
+  './icons/schnell-fang.png',
+  './icons/schnell-fehlbiss.png',
   './js/main.js',
   './js/core/astro.js',
   './js/core/backup.js',
@@ -59,6 +63,7 @@ const SHELL = [
   './js/seiten/KantenFinder.js',
   './js/seiten/Kontext.js',
   './js/seiten/Krisiu.js',
+  './js/seiten/KrisiuLernt.js',
   './js/seiten/Logbuch.js',
   './js/seiten/Main.js',
   './js/seiten/Mehr.js',
@@ -97,8 +102,11 @@ const SHELL = [
   './js/ui/halten.js',
   './js/ui/karte.js',
   './js/ui/laeuft.js',
+  './js/ui/lernen.js',
+  './js/ui/lernstand.js',
   './js/ui/planen.js',
   './js/ui/rutentipp.js',
+  './js/ui/schnellstart.js',
   './js/ui/start.js',
   './js/ui/zoom.js',
   './js/vorlagen/Ansitz.js',
@@ -143,6 +151,7 @@ const SHELL = [
   './js/vorlagen/KrisiuChatNeu.js',
   './js/vorlagen/KrisiuChatNeu.logik.js',
   './js/vorlagen/KrisiuChats.js',
+  './js/vorlagen/KrisiuLernt.js',
   './js/vorlagen/Logbuch.js',
   './js/vorlagen/Logbuch.logik.js',
   './js/vorlagen/Main.js',

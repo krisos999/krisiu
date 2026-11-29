@@ -45,7 +45,7 @@ class Auswertung extends DCLogic {
         (bisse.length > 1 ? ' zwischen ' + tagUhr(bisse[0].ts) + ' und ' + tagUhr(bisse[bisse.length - 1].ts) + ' Uhr' : ' um ' + tagUhr(bisse[0].ts) + ' Uhr')
       : s.timed ? 'In diesem Ansitz ist kein Biss mit Uhrzeit eingetragen.' : 'Nachgetragen ohne Uhrzeiten – deshalb kein Muster nach Tageszeit oder Wetter.';
     return {
-      id: s.id, bissParam: s.lakeId + '~' + s.id,
+      id: s.id, bissParam: s.lakeId + '~' + s.id, lernParam: s.lakeId + '~a~' + s.id,
       beobLink: '#/Beobachtungen/a~' + s.id, beobText: (n => (n ? n + ' notiert' : 'noch keine'))(z.eintraege.filter(e => e.type === 'beobachtung').length),
       kopf: 'Ansitz · ' + zeitraumKurz(s),
       hinweis: ohneZeit ? `${ohneZeit} ${ohneZeit === 1 ? 'Fisch hat' : 'Fische haben'} noch keine Uhrzeit. Trag die Bisszeiten nach – dann rechnet die Auswertung mit allen.` : null,

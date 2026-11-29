@@ -44,6 +44,8 @@ class Ansitz extends DCLogic {
     this.erl = () => this.mitteilung(); window.addEventListener('krisiu-erlaubnis', this.erl);
     const t = sessionStorage.getItem('krisiu-toast');
     if (t) { sessionStorage.removeItem('krisiu-toast'); this.zeige(t); }
+    // Schnellstart „Fehlbiss“ vom App-Symbol: gleich die Rutenfrage zeigen
+    try { if (sessionStorage.getItem('krisiu-schnell') === 'fehlbiss') { sessionStorage.removeItem('krisiu-schnell'); this.setState({ schritt: 'rute' }); } } catch (e) { /* ohne Speicher: normaler Ansitz */ }
   }
   /** Die stille Ansitz-Mitteilung mit „Biss!“ und „Sprechen“ aktuell halten. */
   async mitteilung() {

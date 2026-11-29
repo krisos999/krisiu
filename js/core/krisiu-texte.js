@@ -712,6 +712,78 @@ export const TEXTE = {
   "Gern! Jetzt hol dir einen.",
   "Immer gern. Bleib dran!",
   "Kein Ding. Los, die Ruten warten."
+ ],
+ "lernen.leer": [
+  "Am {see} hab ich dich noch nie angeln sehen. Nimm mich mal mit, dann fang ich an zu lernen.",
+  "Vom {see} weiß ich bei dir noch gar nix. Ein Ansitz, und ich hör auf zu raten.",
+  "Am {see} bin ich noch ahnungslos. Das ändert sich mit deinem ersten Ansitz dort.",
+  "Für den {see} hab ich nur meine Faustregeln. Wie es bei dir läuft, zeigt erst dein erster Ansitz.",
+  "Am {see} noch kein Ansitz – da lern ich nix. Ich bin geduldig, die Karpfen hoffentlich auch.",
+  "Der {see} ist für mich noch ein weißes Blatt. Füll es mit einem Ansitz.",
+  "Am {see} kenn ich bisher nur das Wetter, net dich. Geh hin, ich schau zu.",
+  "Ohne Ansitz am {see} kann ich nur allgemein schätzen. Persönlich wird’s erst mit dir am Wasser.",
+  "Am {see} warst du mit mir noch net. Ich lern gern – aber net aus dem Nichts.",
+  "Vom {see} hab ich bei dir noch keinen Biss gesehen. Auch keinen Schneider. Also: nix."
+ ],
+ "lernen.zuschauen": [
+  "Am {see} schau ich dir erst zu. Ein, zwei Ansitze sind zu wenig, um an meinen Sternen zu drehen.",
+  "Am {see} merk ich mir alles, aber ich dreh noch an nix. Ein Glückstag macht noch kein Muster.",
+  "Ich schau am {see} noch zu. Wenn ich jetzt schon umbaue, lern ich bloß den Zufall.",
+  "Am {see} bin ich noch Lehrling. Ab dem dritten richtigen Ansitz rechne ich für dich mit.",
+  "Noch zu wenig vom {see}, um schlauer zu sein als meine Faustregeln. Aber ich hab alles notiert.",
+  "Am {see} gilt vorerst: meine Sterne, deine Erfahrung. Zusammen rechnen wir ab dem dritten Ansitz.",
+  "Am {see} sammel ich noch. Was ich bis jetzt seh, ist eher Kaffeesatz als Muster.",
+  "Am {see} hör ich noch zu und halt die Klappe. Fällt mir schwer, ehrlich.",
+  "Vom {see} hab ich noch zu wenig von dir. Ansitze unter drei Stunden zähl ich net mit.",
+  "Am {see} bleib ich vorerst bei meinen Faustregeln. Lernen ja, umbauen noch net."
+ ],
+ "lernen.lernen": [
+  "Am {see} liegst du bisher ziemlich auf meiner Linie. Meine Faustregeln passen zu dir – noch.",
+  "Am {see} rechne ich jetzt für dich mit. Große Überraschungen hast du mir bisher net geliefert.",
+  "Ich lern am {see} mit jedem Ansitz. Bis jetzt bestätigst du eher, was ich eh dachte.",
+  "Am {see} passt du bisher gut zu meinen Regeln. Langweilig für mich, gut für deine Planung.",
+  "Am {see} hab ich nachgerechnet: Kein Wetter tanzt bei dir richtig aus der Reihe.",
+  "Am {see} lern ich fleißig mit. Noch dreh ich nur an kleinen Schrauben.",
+  "Am {see} stimmen meine Sterne und deine Bisse bisher grob überein. Ich bleib dran.",
+  "Am {see} gilt: Je mehr du angelst, desto mehr bin ich dein Krisiu und net bloß irgendeiner.",
+  "Am {see} seh ich noch keine Ausreißer. Bring mir mal einen Tag, der alles auf den Kopf stellt.",
+  "Am {see} wird mein Bild von dir schärfer. Noch kein Aha – aber das kommt."
+ ],
+ "lernen.besser": [
+  "Am {see} beißt es bei dir {bei} besser, als ich dachte. Das rechne ich ab jetzt mit ein.",
+  "Aha: Am {see} läuft es bei dir {bei} besser als in meinen Faustregeln. Notiert.",
+  "Am {see} hast du mich überrascht – {bei} beißt es bei dir besser als gedacht.",
+  "Am {see} gilt bei dir: {bei} lieber hin als daheimbleiben. Hab ich von dir gelernt.",
+  "Am {see} hab ich das unterschätzt: {bei} läuft es bei dir besser. Ich zieh nach.",
+  "Am {see} zeigst du mir, dass es {bei} besser beißt als in meinen Regeln. Respekt.",
+  "Am {see} hab ich dazugelernt: {bei} klappt es bei dir besser, als ich gedacht hätt.",
+  "Am {see} merk ich mir: {bei} mehr Sterne für dich. Deine Ansitze haben mich überredet.",
+  "Am {see} ist es bei dir {bei} besser, als ich dachte. Noch Tendenz, aber eine gute.",
+  "Am {see} wird’s bei dir {bei} lebendiger, als meine Regeln sagen. Ich pass mich an."
+ ],
+ "lernen.schlechter": [
+  "Am {see} läuft es bei dir {bei} schlechter, als ich dachte. Das zieh ich ab jetzt ab.",
+  "Am {see} hab ich gelernt: {bei} wird’s bei dir zäh. Zäher, als meine Regeln sagen.",
+  "Am {see} bremst es bei dir {bei} mehr als gedacht. Ich bin da jetzt vorsichtiger.",
+  "Am {see} gilt bei dir: {bei} lieber Boilies rollen als Ruten auslegen. Fast.",
+  "Am {see} war ich {bei} zu optimistisch für dich. Passiert mir net nochmal. Hoffentlich.",
+  "Am {see} beißt es bei dir {bei} schlechter als erwartet. Kein Urteil über dich, nur übers Wetter.",
+  "Am {see} merk ich mir: {bei} weniger Sterne für dich. Deine Ansitze haben mich überzeugt.",
+  "Am {see} ist es bei dir {bei} mauer, als ich dachte. Noch Tendenz – aber ich hab’s im Blick.",
+  "Am {see} hab ich dazugelernt: {bei} läuft bei dir weniger. Ich sag’s dir lieber vorher.",
+  "Am {see} hab ich {bei} bisher zu viel versprochen. Ab jetzt rechne ich ehrlicher."
+ ],
+ "lernen.kennen": [
+  "Am {see} kenn ich dich inzwischen ganz gut. Meine Sterne dort sind jetzt deine Sterne.",
+  "Am {see} hab ich genug von dir gesehen, um mir sicher zu sein. Sicher – net allwissend.",
+  "Am {see} rechne ich mit deinen Ansitzen, net mehr nur mit Faustregeln. Das hast du dir erangelt.",
+  "Am {see} weiß ich, was bei dir zählt. Den Rest erzählen dir die Karpfen.",
+  "Am {see} sind wir eingespielt. Ich sag dir die Chancen, du machst den Drill.",
+  "Am {see} hab ich genug Ansitze von dir, um ehrlich zu sein: Meine Sterne sind jetzt maßgeschneidert.",
+  "Am {see} kenn ich deine guten und deine zähen Tage. Ich lern trotzdem weiter.",
+  "Am {see} bin ich kein Lehrling mehr. Eher Stammgast mit Notizbuch.",
+  "Am {see} lern ich nur noch in kleinen Schritten. Das Grobe sitzt.",
+  "Am {see} hab ich dich durchschaut. Im guten Sinn."
  ]
 };
 

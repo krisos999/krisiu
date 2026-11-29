@@ -6,6 +6,8 @@ import { isNum } from '../core/util.js';
 import { lakes, sessions } from '../core/repo.js';
 import { uhrzeit, datumLang, go } from '../ui/app.js';
 import { alleSeen, laufenderAnsitz, beendeteAnsitze, zahlen } from '../ui/daten.js';
+import { lernStand, heuteFuerDich } from '../ui/lernstand.js';
+import { AB_PERSOENLICH } from '../ui/lernen.js';
 import { tagesBewertung, faktoren, stunden, fensterText, vergleich, TAG_WORT, CHANCE_WORT } from './wetter.js';
 import { sternFarben } from './Ansitz.js';
 import { fischText } from './Main.js';
@@ -46,6 +48,7 @@ class ChancenHeute extends DCLogic {
   componentDidMount() {
     const { lake } = this.props.daten;
     if (!lake) return;
+    lernStand(lake).then(stand => this.setState({ stand })).catch(() => {});
     tagesBewertung(lake).then(async bw => {
       if (!bw.t && navigator.onLine === false) return go('KeinNetz');
       this.setState({ bw, zw: await besterZwilling(lake, bw).catch(() => null) });
@@ -88,9 +91,22 @@ class ChancenHeute extends DCLogic {
       }),
       zeile1: h ? h.u + ' Uhr' + (h.jetzt ? ' · jetzt' : '') + ' · Chance ' + CHANCE_WORT[h.stufe] + (h.extra ? ' · ' + h.extra : '') : '',
       zeile2: h && h.h ? [isNum(h.h.tempC) ? Math.round(h.h.tempC) + ' °C' : null, h.h.windDeg != null ? 'Wind ' + kompass(h.h.windDeg) + ' ' + Math.round(h.h.windKmh || 0) + ' km/h' : null, isNum(h.h.pressureHpa) ? Math.round(h.h.pressureHpa) + ' hPa' : null].filter(Boolean).join(' · ') : '',
-      zwilling: st.zw || null
+      zwilling: st.zw || null,
+      lern: lernZeile(st.stand, bw)
     };
   }
+}
+/** Zeile „Krisiu lernt dich“: Lernstand am See oder deine persönlichen Sterne für heute. */
+function lernZeile(stand, bw) {
+  if (!stand || !stand.lake) return null;
+  const see = stand.lake.short || stand.lake.name, param = stand.lake.id + '~c';
+  if (stand.n < AB_PERSOENLICH) {
+    const k = AB_PERSOENLICH - stand.n, text = 'Am ' + see + ': noch ' + k + (k === 1 ? ' Ansitz' : ' Ansitze') + ', dann rechnet Krisiu für dich mit';
+    return { param, text, aria: 'Krisiu lernt dich: noch ' + k + (k === 1 ? ' Ansitz' : ' Ansitze') + ' am ' + see + ', dann rechnet Krisiu für dich mit' };
+  }
+  const h = heuteFuerDich(stand, bw);
+  const text = !h ? 'Am ' + see + ': Krisiu rechnet für dich mit' : h.gleich ? 'Für dich am ' + see + ': auch ' + h.pers + (h.pers === 1 ? ' Stern' : ' Sterne') : 'Für dich am ' + see + ': ' + h.pers + ' statt ' + h.allg + ' Sterne';
+  return { param, text, aria: 'Krisiu lernt dich. ' + text };
 }
 const RICHTUNG = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
 const kompass = deg => RICHTUNG[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
