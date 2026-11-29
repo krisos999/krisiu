@@ -24,7 +24,7 @@ export async function seenEinbauen() {
 }
 
 /** Stand der eingebauten Luftbilder. Erhöhen, wenn karten/seen.json bessere Bilder bringt – dann holt jedes Gerät sie einmal nach. */
-export const BILD_STAND = 3;   // 3: Uferlinie ACW mit der Spitze des Westarms (28.11.)
+export const BILD_STAND = 4;   // 4: schärfere Luftbilder (ACW 0,58 m, VSA 0,5 m je Pixel, 29.11.) · 3: Uferlinie ACW mit der Spitze des Westarms (28.11.)
 const unserBild = m => /^Luftbild © HVBG Hessen/.test(m.source || '');
 
 /** Einmal je Gerät und Bild-Stand: Luftbild und Ufer für die eingebauten Gewässer.

@@ -4,7 +4,7 @@ class Component extends DCLogic {
 // Beispiel im Entwurf (ACW, Ansitz läuft). Die App setzt See, Ansitz, Spots und Zeit ein, hört zu (Diktat) und speichert mit Wetter.
 start() { return { kurz: 'ACW', wann: 'Heute · Ansitz läuft', pille: 'Ansitz läuft', zurueckLink: 'Ansitz.dc.html', listeLink: 'Beobachtungen.dc.html', listeText: 'Alle Beobachtungen · 3',
 satz: 'Was siehst du? Ich merk’s mir – mit Uhrzeit und Wetter.', zeit: '2026-11-28T16:40', orte: ['Rinne', 'Spot Ost', 'Kuppe', 'tiefes Loch'],
-text: 'Drei Springer kurz hintereinander am Damm, Richtung Insel.', bilder: [{ url: '/_blob/4b147b8f0ed45c7bcc29edec3ec359cb', alt: 'Screenshot' }] }; }
+text: 'Drei Springer kurz hintereinander am Damm, Richtung Insel.', bilder: [{ url: '/_blob/9af36610baebc0ceb4746e5858a2767c', alt: 'Screenshot' }] }; }
 artenNamen() { return ['Karpfen springen', 'Fressblasen', 'Karpfen gesehen', 'Vögel', 'Wasser', 'Wetter', 'Andere Angler', 'Sonstiges']; }
 renderVals() {
 const st = this.state || {}, S = this.start(), A = this.artenNamen();
