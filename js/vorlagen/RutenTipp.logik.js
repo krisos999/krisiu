@@ -10,13 +10,13 @@ const st = this.state || {}, T = this.tipp(), n = Math.min(st.n || T.n || 2, Mat
 const ruten = T.ruten.slice(0, n);
 const chipAn = "width: 44px; height: 40px; padding: 0; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; cursor: pointer";
 const chipAus = chipAn.replace('border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000', 'border: 1px solid #444444; background-color: #141414; color: #ece8dc');
-const pin = "position: absolute; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; background: #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; pointer-events: none; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.6)";
+const pin = (an) => 'position: absolute; width: 0; height: 0; pointer-events: none; z-index: ' + (an ? 2 : 1), punkt = (an) => 'position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; background: ' + (an ? '#00FF5E; box-shadow: 0 0 0 3px rgba(0, 255, 94, 0.35)' : '#ece8dc'), zahl = (an) => "position: absolute; left: 5px; bottom: 3px; font: 700 15px/1 'Barlow Condensed', sans-serif; color: " + (an ? '#00FF5E' : '#ece8dc') + '; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 2px #000000; white-space: nowrap';
 return Object.assign({
 kurz: T.kurz, wann: T.wann, pille: T.pille, zurueckLink: T.zurueckLink, satz: T.satz, lageText: T.lageText,
 zahlen: [1, 2, 3, 4].filter((z) => z <= Math.max(2, T.ruten.length)).map((z) => ({ text: String(z), p: z === n, s: z === n ? chipAn : chipAus, k: () => this.setState({ n: z }) })),
 mitWind: !!T.mitWind, windText: 'Wind ' + (T.wind || ''), pfeilStil: 'flex: none; transform: rotate(' + (((T.windGrad || 0) + 180) % 360) + 'deg)',
 platzStil: T.platz ? 'position: absolute; left: ' + T.platz.x + 'px; top: ' + T.platz.y + 'px; width: 14px; height: 14px; margin: -7px 0 0 -7px; box-sizing: border-box; border-radius: 50%; background: #ece8dc; border: 2px solid #000000; pointer-events: none' : 'display: none',
-pins: ruten.map((r) => ({ nr: r.nr, s: pin + '; left: ' + r.x + 'px; top: ' + r.y + 'px' })),
+pins: ruten.map((r) => ({ nr: r.nr, s: pin(true) + '; left: ' + r.x + 'px; top: ' + r.y + 'px', punkt: punkt(true), zahl: zahl(true) })),
 hatStellen: !T.ohneStellen && ruten.length > 0, ohneStellen: !!T.ohneStellen || !ruten.length, leerText: T.leerText, leerLink: T.leerLink,
 karten: ruten.map((r, i) => ({ nr: r.nr, name: r.name, rechts: r.rechts, gruende: r.gruende, hatWarn: !!r.warn, warn: r.warn, hatLink: !!T.linkText, linkText: 'Rute ' + r.nr + ' ' + T.linkText, link: '#', klick: (e) => this.einrichten(e, r, i) })),
 hatRegel: !!T.regelText, regelKopf: T.regelKopf, regelText: T.regelText, beruht: T.beruht,

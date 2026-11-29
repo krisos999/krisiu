@@ -18,6 +18,10 @@ function stil() {
 .vollkarte { position: fixed; inset: 0; z-index: 9000; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: contain; }
 .vollkarte .vk-welt { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .vollkarte .vk-welt * { pointer-events: none; }
+.vollkarte .vk-welt [data-pin] { scale: var(--pin, 1); }
+.vollkarte .vk-welt [data-linie] { border-top-width: calc(2px * var(--pin, 1)) !important; }
+.vollkarte.vk-tippbar { cursor: crosshair; }
+.vollkarte .vk-wahl { margin-right: auto; }
 .vollkarte .vk-leiste { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); left: max(10px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; z-index: 2; pointer-events: none; }
 .vollkarte .vk-leiste > * { pointer-events: auto; }
 .vollkarte .vk-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 12px; box-sizing: border-box; border-radius: 22px; border: 1px solid #444; background: rgba(0,0,0,.78); color: #ece8dc; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
@@ -95,13 +99,16 @@ function oeffnen(r) {
   const box = document.createElement('div'); box.className = 'vollkarte'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Karte im Vollbild');
   const leiste = document.createElement('div'); leiste.className = 'vk-leiste';
   const unten = document.createElement('div'); unten.className = 'vk-unten';
-  const tipp = document.createElement('div'); tipp.className = 'vk-tipp'; tipp.textContent = 'Zwei Finger: zoomen · ein Finger: schieben · doppelt tippen: ganzer See';
+  // Seiten mit data-vollbild-tippen (Spot, Ruten planen): im Vollbild Punkte setzen und Rute/Modus wählen
+  const tippbar = r.hasAttribute('data-vollbild-tippen'), seite = r.closest('[data-seite]') || document;
+  if (tippbar) box.classList.add('vk-tippbar');
+  const tipp = document.createElement('div'); tipp.className = 'vk-tipp'; tipp.textContent = tippbar ? 'Tippen: setzen · zwei Finger: zoomen · ein Finger: schieben' : 'Zwei Finger: zoomen · ein Finger: schieben · doppelt tippen: ganzer See';
   box.append(leiste, unten, tipp);
   const z = { s: 1, tx: 0, ty: 0 };
   let teil = null, fit = 1;
   let quer = true;
 
-  const zeigen = () => { if (teil) teil.welt.style.transform = `translate(${z.tx}px, ${z.ty}px) scale(${z.s})`; };
+  const zeigen = () => { if (teil) { teil.welt.style.transform = `translate(${z.tx}px, ${z.ty}px) scale(${z.s})`; teil.welt.style.setProperty('--pin', String(1 / z.s)); } };
   const grenzen = () => {
     const f = teil.flaeche, VW = box.clientWidth, VH = box.clientHeight;
     z.s = Math.max(fit, Math.min(fit * MAX * 2, z.s));
@@ -134,6 +141,18 @@ function oeffnen(r) {
       });
       leiste.append(a);
     }
+    const wahl = tippbar ? seite.querySelector('[data-vk-wahl]') : null;
+    if (wahl) {
+      const a = document.createElement('div'); a.className = 'vk-ansicht vk-wahl'; a.setAttribute('role', 'group'); a.setAttribute('aria-label', wahl.getAttribute('aria-label') || 'Auswahl');
+      [...wahl.querySelectorAll('button')].forEach((b, i) => {
+        const k = document.createElement('button'); k.type = 'button'; k.textContent = b.textContent.trim();
+        if (b.getAttribute('aria-label')) k.setAttribute('aria-label', b.getAttribute('aria-label'));
+        k.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
+        k.addEventListener('click', () => { const orig = seite.querySelectorAll('[data-vk-wahl] button')[i]; if (orig) orig.click(); setTimeout(() => aufbauen(true), 80); });
+        a.append(k);
+      });
+      leiste.prepend(a);
+    }
     const drehen = document.createElement('button'); drehen.type = 'button'; drehen.className = 'vk-knopf'; drehen.textContent = quer ? 'Hochkant' : 'Quer';
     drehen.setAttribute('aria-label', quer ? 'Karte hochkant zeigen' : 'Karte quer zeigen');
     drehen.addEventListener('click', () => { quer = !quer; ausrichten(); aufbauen(false); });
@@ -158,7 +177,7 @@ function oeffnen(r) {
     if (ev.touches.length === 2) { const m = mitte(ev.touches[0], ev.touches[1]); g = { art: 2, m0: m, d0: abst(ev.touches[0], ev.touches[1]), z0: Object.assign({}, z) }; }
     else if (ev.touches.length === 1) {
       const t = ev.touches[0], jetzt = Date.now();
-      if (jetzt - letzterTipp < 300) { letzterTipp = 0; if (Math.abs(z.s - seeStufe()) > 0.05 * z.s) ganz(); else zoomUm(t.clientX, t.clientY, z.s * 2.5); g = null; return; }
+      if (jetzt - letzterTipp < 300) { letzterTipp = 0; ruhe(); clearTimeout(warte); if (Math.abs(z.s - seeStufe()) > 0.05 * z.s) ganz(); else zoomUm(t.clientX, t.clientY, z.s * 2.5); g = null; return; }
       letzterTipp = jetzt; g = { art: 1, p0: { x: t.clientX, y: t.clientY }, z0: Object.assign({}, z) };
     }
     tipp.style.opacity = '0';
@@ -166,18 +185,41 @@ function oeffnen(r) {
   box.addEventListener('touchmove', ev => {
     if (!g) return; ev.preventDefault();
     if (g.art === 2 && ev.touches.length === 2) {
+      ruhe();
       const m = mitte(ev.touches[0], ev.touches[1]), s = g.z0.s * abst(ev.touches[0], ev.touches[1]) / g.d0;
       const cx = (g.m0.x - g.z0.tx) / g.z0.s, cy = (g.m0.y - g.z0.ty) / g.z0.s;     // Weltpunkt unter der Anfangsmitte
       z.s = s; grenzen(); z.tx = m.x - z.s * cx; z.ty = m.y - z.s * cy; grenzen(); zeigen();
     } else if (g.art === 1 && ev.touches.length === 1) {
-      const t = ev.touches[0]; z.tx = g.z0.tx + t.clientX - g.p0.x; z.ty = g.z0.ty + t.clientY - g.p0.y; grenzen(); zeigen();
+      const t = ev.touches[0]; if (Math.hypot(t.clientX - g.p0.x, t.clientY - g.p0.y) > 6) ruhe(); z.tx = g.z0.tx + t.clientX - g.p0.x; z.ty = g.z0.ty + t.clientY - g.p0.y; grenzen(); zeigen();
     }
   }, { passive: false });
   box.addEventListener('touchend', ev => { if (ev.touches.length === 0) g = null; else if (ev.touches.length === 1 && g && g.art === 2) { const t = ev.touches[0]; g = { art: 1, p0: { x: t.clientX, y: t.clientY }, z0: Object.assign({}, z) }; } }, { passive: true });
   const seeStufe = () => { const e = teil.see, VW = box.clientWidth, VH = box.clientHeight; return Math.max(fit, Math.min(VW / (e.w * 1.12), VH / (e.h * 1.12))); };
   const zoomUm = (x, y, s) => { const cx = (x - z.tx) / z.s, cy = (y - z.ty) / z.s; z.s = s; grenzen(); z.tx = x - z.s * cx; z.ty = y - z.s * cy; grenzen(); zeigen(); };
   box.addEventListener('wheel', ev => { ev.preventDefault(); zoomUm(ev.clientX, ev.clientY, z.s * Math.exp(-ev.deltaY / 300)); }, { passive: false });
-  box.addEventListener('dblclick', ev => { if (ev.target.closest('button')) return; if (Math.abs(z.s - seeStufe()) > 0.05 * z.s) ganz(); else zoomUm(ev.clientX, ev.clientY, z.s * 2.5); });
+  // Einfach tippen = Punkt setzen (kurz gewartet, ob ein Doppeltipp kommt). Der Tipp geht an die Karte der Seite –
+  // gleiche Umrechnung, gleiches Einrasten wie dort, nur feiner (Maßstab des Vollbilds).
+  let warte = null, ruhigAb = 0;
+  function ruhe() { ruhigAb = Date.now() + 400; }
+  const zeigeTipp = text => { tipp.textContent = text; tipp.style.opacity = '1'; clearTimeout(zeigeTipp.t); zeigeTipp.t = setTimeout(() => { tipp.style.opacity = '0'; }, 2200); };
+  const setzen = (x, y) => {
+    if (!r.isConnected) return;
+    const wx = (x - z.tx) / z.s, wy = (y - z.ty) / z.s;                         // Weltpunkt = Punkt im Kartenrahmen der Seite
+    if (wx < 0 || wy < 0 || wx > r.clientWidth || wy > r.clientHeight) { zeigeTipp('Außerhalb der Karte – näher am See tippen'); return; }
+    const b = r.getBoundingClientRect(), f = b.width / (r.offsetWidth || 1);
+    const cx = b.left + (r.clientLeft + wx) * f, cy = b.top + (r.clientTop + wy) * f;
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy });
+    Object.defineProperty(e, 'clientX', { value: cx }); Object.defineProperty(e, 'clientY', { value: cy });   // ohne Runden auf ganze Pixel
+    e.massstab = z.s * f;                                                    // Einrasten an Spots in Bildschirm-Pixeln des Vollbilds
+    r.dispatchEvent(e);
+    setTimeout(() => aufbauen(true), 80);
+  };
+  box.addEventListener('click', ev => {
+    if (!tippbar || ev.target.closest('button') || Date.now() < ruhigAb) return;
+    const x = ev.clientX, y = ev.clientY; clearTimeout(warte);
+    warte = setTimeout(() => { warte = null; setzen(x, y); }, 280);
+  });
+  box.addEventListener('dblclick', ev => { clearTimeout(warte); ruhe(); if (ev.target.closest('button')) return; if (Math.abs(z.s - seeStufe()) > 0.05 * z.s) ganz(); else zoomUm(ev.clientX, ev.clientY, z.s * 2.5); });
 
   const neuMessen = () => { if (teil) setTimeout(ganz, 120); };
   const vollAus = () => { if (!document.fullscreenElement) schliessen(); };

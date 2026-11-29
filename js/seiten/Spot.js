@@ -93,9 +93,9 @@ class Spot extends Basis {
     const basisTippen = v.tippen;
     // Ohne gesetzten Punkt keine Beispiel-Lage aus dem Entwurf zeigen
     if (st.kx === undefined) Object.assign(v, { pin: 'display: none', linie: 'display: none' });
-    if (st.px === undefined) Object.assign(v, { punkt: 'display: none', schild: 'display: none', linie: 'display: none', ring: 'display: none' });
+    if (st.px === undefined) Object.assign(v, { platzAnker: 'display: none', punkt: 'display: none', schild: 'display: none', linie: 'display: none', ring: 'display: none' });
     return Object.assign(v, tiefenWerte(d.map), hotWerte(d.map), {
-      kopf: 'Rute ' + d.nr + ' · Spot',
+      kopf: 'Rute ' + d.nr + ' · Spot', pinNr: d.nr,
       zurueckLink: d.zweck === 'fang' ? '#/Rute/' + d.nr + '~fang' : '#/RuteEinrichten/' + d.nr + (d.zweck === 'fehlbiss' ? '~fehlbiss' : ''),
       karteRef: el => this.karteZeichnen(el),
       entfernung: w ? w + ' m' : (d.e.entfernungM || (d.r && d.r.entfernungM)) ? (d.e.entfernungM || d.r.entfernungM) + ' m' : '–',
@@ -106,10 +106,10 @@ class Spot extends Basis {
       tippen: ev => {
         basisTippen(ev);
         if ((this.state || {}).modus === 'platz') { this._getippt = true; return; }
-        // Bekannte Spots rasten ein (14 px)
-        const s2 = this.state, m = this.inM(s2.kx, s2.ky);
+        // Bekannte Spots rasten ein (12 Bildschirm-Pixel, auch gezoomt)
+        const s2 = this.state, m = this.inM(s2.kx, s2.ky), f = ev.massstab || (ev.currentTarget && ev.currentTarget.getBoundingClientRect().width / 342) || 1;   // massstab: Tipp aus dem Vollbild
         const nah = d.spots.filter(x => x.kind !== 'bereich').map(x => ({ x, dpx: Math.hypot((x.x - m.x) * this.v.sc, (x.y - m.y) * this.v.sc) })).sort((a, b) => a.dpx - b.dpx)[0];
-        if (nah && nah.dpx <= 14) this.setState(Object.assign(this.inPx(nah.x, 'k'), { spotName: nah.x.name, spotAuto: true }));
+        if (nah && nah.dpx * f <= 12) this.setState(Object.assign(this.inPx(nah.x, 'k'), { spotName: nah.x.name, spotAuto: true }));
         else if (s2.spotAuto) this.setState({ spotName: '', spotAuto: false });
       },
       meinStandort: ev => { ev.stopPropagation(); this.standortNehmen(false); },

@@ -39,12 +39,12 @@ class PlanRuten extends mache(DCLogic) {
       koeder: (r.koeder || []).map(k => KOEDER.indexOf(k)).filter(i => i >= 0) })) : [{ koeder: [] }, { koeder: [] }];
     return { kurz: d.lake.short, wann: (d.von === d.bis ? WT[tag(d.von).getDay()] + ' ' + kurz(d.von) : kurz(d.von).replace(/\.$/, '') + '–' + kurz(d.bis)), zurueckLink: d.zurueck, hatPlan: !!d.genau, tippLink: '#/RutenTipp/' + d.lake.id + '~' + d.von + '~' + d.bis, ruten };
   }
-  /** Tipp in Bildpunkten → Lage auf der Karte; nahe an einem bekannten Spot rastet er ein. */
-  ort(x, y) {
+  /** Tipp in Bildpunkten → Lage auf der Karte; ganz nah an einem bekannten Spot rastet er ein (12 Bildschirm-Pixel, f = Zoom). */
+  ort(x, y, f = 1) {
     const d = this.props.daten, { sc, x0, y0 } = this.v;
     let P = { x: x0 + x / sc, y: y0 + y / sc }, name = '';
     const nah = d.spots.filter(s => s.kind !== 'bereich').map(s => ({ s, px: Math.hypot((s.x - P.x) * sc, (s.y - P.y) * sc) })).sort((a, b) => a.px - b.px)[0];
-    if (nah && nah.px <= 18) { P = { x: nah.s.x, y: nah.s.y }; name = nah.s.name; }
+    if (nah && nah.px * f <= 12) { P = { x: nah.s.x, y: nah.s.y }; name = nah.s.name; }
     return { x: (P.x - x0) * sc, y: (P.y - y0) * sc, kx: P.x, ky: P.y, name, m: d.platz ? wurfweite(d.platz, P) : null };
   }
   karteZeichnen(el) {

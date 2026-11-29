@@ -41,10 +41,10 @@ const y = Math.max(4, Math.min(394, (e.clientY - b.top) / f - 1));
 if (platzModus) this.setState({ px: x, py: y }); else this.setState({ kx: x, ky: y });
 },
 linie: 'position: absolute; left: ' + P.x + 'px; top: ' + (P.y - 1) + 'px; width: ' + len + 'px; height: 0; border-top: 2px dashed #00FF5E; transform-origin: 0 1px; transform: rotate(' + ang + 'deg); pointer-events: none; opacity: ' + (platzModus ? 0.35 : 1),
-pin: 'position: absolute; left: ' + (K.x - 15) + 'px; top: ' + (K.y - 37) + 'px; width: 30px; height: 38px; pointer-events: none; opacity: ' + (platzModus ? 0.35 : 1),
-ring: platzModus ? 'position: absolute; left: ' + (P.x - 19) + 'px; top: ' + (P.y - 19) + 'px; width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; background: rgba(0, 255, 94, 0.2); border: 1.5px solid rgba(0, 255, 94, 0.7); pointer-events: none' : 'display: none',
-punkt: 'position: absolute; left: ' + (P.x - r) + 'px; top: ' + (P.y - r) + 'px; width: ' + (2 * r) + 'px; height: ' + (2 * r) + 'px; box-sizing: border-box; border-radius: 50%; background: ' + (gruen ? '#00FF5E' : '#ece8dc') + '; border: 2px solid #000000; pointer-events: none',
-schild: 'position: absolute; top: ' + (P.y - 8) + 'px; ' + 'right: ' + (340 - (P.x - 13)) + 'px' + '; font: 600 12px/16px Barlow, sans-serif; white-space: nowrap; color: ' + (gruen ? '#00FF5E' : '#ece8dc') + '; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 2px #000000; pointer-events: none',
+pin: 'position: absolute; left: ' + K.x + 'px; top: ' + K.y + 'px; width: 0; height: 0; pointer-events: none; z-index: 2; opacity: ' + (platzModus ? 0.35 : 1), pinPunkt: 'position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; background: #00FF5E; box-shadow: 0 0 0 3px rgba(0, 255, 94, 0.35)', pinZahl: "position: absolute; left: 5px; bottom: 3px; font: 700 15px/1 'Barlow Condensed', sans-serif; color: #00FF5E; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 2px #000000; white-space: nowrap", pinNr: 1,
+platzAnker: 'position: absolute; left: ' + P.x + 'px; top: ' + P.y + 'px; width: 0; height: 0; pointer-events: none; z-index: 1', ring: platzModus ? 'position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; background: rgba(0, 255, 94, 0.2); border: 1.5px solid rgba(0, 255, 94, 0.7)' : 'display: none',
+punkt: 'position: absolute; left: ' + (-r) + 'px; top: ' + (-r) + 'px; width: ' + (2 * r) + 'px; height: ' + (2 * r) + 'px; box-sizing: border-box; border-radius: 50%; background: ' + (gruen ? '#00FF5E' : '#ece8dc') + '; border: 2px solid #000000',
+schild: 'position: absolute; top: -8px; right: 13px; font: 600 12px/16px Barlow, sans-serif; white-space: nowrap; color: ' + (gruen ? '#00FF5E' : '#ece8dc') + '; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 2px #000000',
 schildText: gruen ? 'Angelplatz' : 'Du',
 entfernung: meter + ' m'
 };

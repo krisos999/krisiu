@@ -103,18 +103,19 @@ export function grundkarte(map, sc, { luft = true, tiefe = false, hot = false, s
   };
   eigene.forEach(sp => {
     const wahl = platz(sp.x * sc, sp.y * sc, sp.name.length * 6.4 + 6, true);
-    teile.push(sv('g', { transform: `translate(${sp.x} ${sp.y}) scale(${k})` },
+    // data-pin: Punkt und Name bleiben beim Zoomen (Seite und Vollbild) gleich groß
+    teile.push(sv('g', { transform: `translate(${sp.x} ${sp.y}) scale(${k})` }, sv('g', { 'data-pin': '' },
       sv('circle', { r: 4.5, fill: '#000', stroke: BONE, 'stroke-width': 2 }),
-      sv('text', schrift(11.5, { x: wahl[0], y: wahl[1], 'text-anchor': wahl[2] }), sp.name)));
+      sv('text', schrift(11.5, { x: wahl[0], y: wahl[1], 'text-anchor': wahl[2] }), sp.name))));
   });
   // Hot Spots: Zeichen immer, Kurztext nur wo Platz ist
   hp.forEach(p => {
     const f = HOT_FORM[p.art], wahl = platz(p.x * sc, p.y * sc, (p.kurz || '').length * 5.9 + 6, false);
     teile.push(sv('g', { transform: `translate(${p.x} ${p.y}) scale(${k})`, 'data-hot': p.art },
-      sv('title', {}, p.text || p.art),
+      sv('title', {}, p.text || p.art), sv('g', { 'data-pin': '' },
       f ? sv('path', { d: f[0], fill: f[1], stroke: '#000', 'stroke-width': 1.6, 'stroke-linejoin': 'round' })
         : sv('circle', { r: 5.5, fill: '#0e2882', stroke: '#8EC9FF', 'stroke-width': 2.2 }),   // Loch: anders als die schwarzen Spot-Punkte
-      wahl && p.kurz ? sv('text', schrift(10.5, { x: wahl[0], y: wahl[1], 'text-anchor': wahl[2] }), p.kurz) : null));
+      wahl && p.kurz ? sv('text', schrift(10.5, { x: wahl[0], y: wahl[1], 'text-anchor': wahl[2] }), p.kurz) : null)));
   });
   return teile;
 }

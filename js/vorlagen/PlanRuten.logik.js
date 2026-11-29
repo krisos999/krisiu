@@ -31,17 +31,17 @@ ruten() { const st = this.state || {}; return st.ruten || this.start().ruten; }
 setze(ruten, mehr) { this.setState(Object.assign({ ruten: ruten }, mehr || {})); }
 // Tipp auf die Karte: Lage der gewählten Rute in Bildpunkten der Karte (342 × 400)
 tipp(e) {
-const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) * 342 / r.width, y = (e.clientY - r.top) * 400 / r.height;
+const r = e.currentTarget.getBoundingClientRect(), f = r.width / 342; const x = (e.clientX - r.left) / f - 1, y = (e.clientY - r.top) / f - 1;
 const st = this.state || {}, a = st.aktiv || 0, ruten = this.ruten().map((q) => Object.assign({}, q));
-ruten[a] = Object.assign(ruten[a] || { koeder: [] }, this.ort(x, y)); this.setze(ruten);
+ruten[a] = Object.assign(ruten[a] || { koeder: [] }, this.ort(x, y, e.massstab || f)); this.setze(ruten);
 }
-ort(x, y) { return { x: x, y: y, name: '', m: null }; }
+ort(x, y, f) { return { x: x, y: y, name: '', m: null }; }
 renderVals() {
 const ansicht = (this.state || {}).ansicht || 'luft', tabAn = "flex: none; display: flex; align-items: center; justify-content: center; padding: 0 11px; border: 0; border-radius: 13px; font: 700 12.5px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.8px; cursor: pointer; background: #00FF5E; color: #000000", tabAus = "flex: none; display: flex; align-items: center; justify-content: center; padding: 0 11px; border: 0; border-radius: 13px; font: 600 12.5px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.8px; cursor: pointer; background: transparent; color: #ece8dc";   // Kartenansicht: luft | tiefe | kontur
 const st = this.state || {}, S = this.start(), ruten = this.ruten(), a = Math.min(st.aktiv || 0, ruten.length - 1), K = this.koederNamen();
 const chipAn = "height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer";
 const chipAus = chipAn.replace('border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000', 'border: 1px solid #444444; background-color: #141414; color: #ece8dc');
-const pin = (an) => "position: absolute; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; pointer-events: none; " + (an ? 'background: #00FF5E; color: #000000; z-index: 2' : 'background: #ece8dc; color: #000000');
+const pin = (an) => 'position: absolute; width: 0; height: 0; pointer-events: none; z-index: ' + (an ? 2 : 1), punkt = (an) => 'position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; background: ' + (an ? '#00FF5E; box-shadow: 0 0 0 3px rgba(0, 255, 94, 0.35)' : '#ece8dc'), zahl = (an) => "position: absolute; left: 5px; bottom: 3px; font: 700 15px/1 'Barlow Condensed', sans-serif; color: " + (an ? '#00FF5E' : '#ece8dc') + '; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 2px #000000; white-space: nowrap';
 const akt = ruten[a] || { koeder: [] };
 const gesetzt = akt.x !== undefined && akt.x !== null;
 return Object.assign({
@@ -51,8 +51,8 @@ ruten: ruten.map((q, i) => ({ text: 'Rute ' + (i + 1), p: i === a, s: i === a ? 
 kannMehr: ruten.length < 4, kannWeniger: ruten.length > 1, mehrStil: chipAus,
 mehr: () => this.setze(ruten.concat([{ koeder: [] }]), { aktiv: ruten.length }),
 weniger: () => this.setze(ruten.slice(0, -1), { aktiv: Math.min(a, ruten.length - 2) }),
-pins: ruten.map((q, i) => ({ nr: i + 1, s: pin(i === a) + '; left: ' + q.x + 'px; top: ' + q.y + 'px' + (q.x === undefined || q.x === null ? '; display: none' : '') })),
-aktivTitel: 'Rute ' + (a + 1), aktivText: gesetzt ? [akt.name || 'Eigene Stelle', akt.m ? akt.m + ' m vom Platz' : null].filter(Boolean).join(' · ') : 'Noch nicht gesetzt – auf die Karte tippen',
+pins: ruten.map((q, i) => ({ nr: i + 1, s: pin(i === a) + '; left: ' + q.x + 'px; top: ' + q.y + 'px' + (q.x === undefined || q.x === null ? '; display: none' : ''), punkt: punkt(i === a), zahl: zahl(i === a) })),
+aktivTitel: 'Rute ' + (a + 1), aktivText: gesetzt ? [akt.name || 'Eigene Stelle', akt.m ? akt.m + ' m vom Platz' : null].filter(Boolean).join(' · ') : 'Noch nicht gesetzt',
 koeder: K.map((t, i) => { const an = (akt.koeder || []).indexOf(i) >= 0; return { text: t, p: an, s: an ? chipAn : chipAus, k: () => { const neu = ruten.map((q) => Object.assign({}, q)); const k = (neu[a].koeder || []).slice(); const j = k.indexOf(i); if (j >= 0) k.splice(j, 1); else k.push(i); neu[a].koeder = k; this.setze(neu); } }; }),
 speichern: (e) => { if (e && e.preventDefault) e.preventDefault(); this.zeige('Plan gespeichert – am Wasser übernimmt Krisiu ihn.'); },
 hp: haltenFuer(this, 'plan', () => this.zeige('In der App wird der Plan jetzt gelöscht.')), planLoeschText: (st.muell === 'plan') ? 'Mülleimer antippen' : 'Plan löschen · 2 Sek. halten',
