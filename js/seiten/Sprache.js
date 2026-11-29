@@ -13,6 +13,14 @@ import { eingerichtet, fangMerken, fangSpeichern } from './fangfluss.js';
 
 const TYP = { fang: 'Fang', fehlbiss: 'Fehlbiss', futter: 'Gefüttert', beobachtung: 'Beobachtung' };
 const Erkenner = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Meldungen der Spracherkennung: [Status (kurz), Hinweis darunter]
+const FEHLER = {
+  'not-allowed': ['Mikrofon nicht erlaubt', 'Chrome → ⋮ → Einstellungen → Website-Einstellungen → Mikrofon → erlauben.'],
+  'service-not-allowed': ['Mikrofon nicht erlaubt', 'Chrome → ⋮ → Einstellungen → Website-Einstellungen → Mikrofon → erlauben.'],
+  'no-speech': ['Nichts gehört', 'Tipp auf „Nochmal“ und sprich gleich los.'],
+  'audio-capture': ['Mikrofon belegt', 'Läuft ein Anruf oder eine andere App mit Mikrofon?'],
+  'network': ['Kein Netz für die Sprache', 'Die Spracherkennung braucht Empfang. Ohne Netz: „Fang eintragen“ oder „Fehlbiss“ auf der Ansitz-Seite.'],
+};
 
 class Sprache extends DCLogic {
   componentDidMount() {
@@ -20,21 +28,37 @@ class Sprache extends DCLogic {
     if (d.lake) tagesBewertung(d.lake).then(bw => this.setState({ bw })).catch(() => {});
     this.hoeren();
   }
-  componentWillUnmount() { if (this.rec) try { this.rec.abort(); } catch (e) { /* egal */ } }
+  componentWillUnmount() { clearTimeout(this._wach); const r = this.rec; this.rec = null; if (r) try { r.abort(); } catch (e) { /* egal */ } }
+  /** Eine Runde zuhören (ein Satz). Meldungen nur von der aktuellen Runde – ein abgebrochener alter Durchgang („Nochmal“)
+   *  darf den neuen nicht als „nicht verstanden“ markieren. Meldet sich die Erkennung gar nicht, sagt ein Wächter Bescheid. */
   hoeren() {
     if (!Erkenner) {
       const t = window.prompt('Sag oder tipp, was passiert ist (Mikrofon der Tastatur):', '');
       this.setState({ text: t || '', hoert: false, ohne: true });
       return;
     }
-    if (this.rec) try { this.rec.abort(); } catch (e) { /* egal */ }
-    const r = new Erkenner(); this.rec = r;
-    r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 1;
-    r.onresult = ev => { const t = Array.from(ev.results).map(x => x[0].transcript).join(' '); this.setState({ text: t }); };
-    r.onerror = ev => this.setState({ hoert: false, fehler: ev.error === 'not-allowed' ? 'Mikrofon nicht erlaubt' : 'Nicht verstanden' });
-    r.onend = () => this.setState({ hoert: false });
-    this.setState({ text: '', hoert: true, fehler: null });
-    try { r.start(); } catch (e) { this.setState({ hoert: false }); }
+    clearTimeout(this._wach);
+    if (this.rec) { const alt = this.rec; this.rec = null; try { alt.abort(); } catch (e) { /* egal */ } }
+    const r = new Erkenner(); this.rec = r; let da = false;
+    r.lang = 'de-DE'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    const aus = (fehler, tipp) => { if (this.rec === r) this.rec = null; clearTimeout(this._wach); this.setState({ hoert: false, fehler: fehler || null, fehlerTipp: tipp || null }); };
+    r.onresult = ev => { if (this.rec !== r) return; const t = Array.from(ev.results).map(x => x[0].transcript).join(' ').trim(); if (t) this.setState({ text: t }); };
+    r.onerror = ev => {
+      if (this.rec !== r || ev.error === 'aborted') return;
+      const [f, tipp] = FEHLER[ev.error] || ['Nicht verstanden', 'Tipp auf „Nochmal“ und sprich gleich los.'];
+      aus(f, tipp);
+    };
+    r.onend = () => { if (this.rec === r) aus(); };
+    r.onstart = r.onaudiostart = () => { da = true; };
+    this.setState({ text: '', hoert: true, fehler: null, fehlerTipp: null });
+    try { r.start(); } catch (e) { return aus('Spracherkennung startet nicht', 'Tipp auf „Nochmal“.'); }
+    const wache = ms => { this._wach = setTimeout(() => {
+      if (this.rec !== r || da) return;
+      this.rec = null; try { r.abort(); } catch (e) { /* egal */ }
+      aus('Spracherkennung meldet sich nicht', 'Tipp auf „Nochmal“ – oder nimm „Fang eintragen“ bzw. „Fehlbiss“ auf der Ansitz-Seite.');
+    }, ms); };
+    try { navigator.permissions.query({ name: 'microphone' }).then(x => wache(x.state === 'granted' ? 6000 : 30000), () => wache(15000)); }
+    catch (e) { wache(15000); }
   }
   async speichern() {
     const d = this.props.daten, st = this.state || {}, v = verstehe(st.text || '');
@@ -60,7 +84,7 @@ class Sprache extends DCLogic {
     const ruten = rutenVon(d.s);
     return {
       status: st.hoert ? 'Krisiu hört zu …' : st.fehler || (st.text ? 'Krisiu hat zugehört' : 'Tipp aufs Mikro'),
-      hinweis: st.hoert ? 'Sag einfach, was passiert ist.' : st.ohne ? 'Mikrofon der Tastatur benutzt' : 'Mikro antippen zum Sprechen',
+      hinweis: st.hoert ? 'Sag einfach, was passiert ist.' : st.fehlerTipp ? st.fehlerTipp : st.ohne ? 'Mikrofon der Tastatur benutzt' : 'Mikro antippen zum Sprechen',
       text: st.text ? '„' + st.text + '“' : '…',
       verstanden: !!st.text, chips,
       speichern: ev => { ev.preventDefault(); this.speichern(); },
