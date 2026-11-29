@@ -67,8 +67,11 @@ export function hotWerte(map) {
 export function grundkarte(map, sc, { luft = true, tiefe = false, hot = false, spots = [], breite = map.w * sc, x0 = 0 } = {}) {
   const k = 1 / sc;
   const HOT = hot && luft, T = tiefe && luft && !HOT ? tiefenSchicht(map) : null, HL = HOT ? hotSchicht(map) : null;
+  const R0 = seeRahmen(map);
   const teile = [luft ? sv('image', { href: map.image, x: 0, y: 0, width: map.w, height: map.h, preserveAspectRatio: 'none' })
-    : sv('rect', { x: 0, y: 0, width: map.w, height: map.h, fill: '#0b0d0c' })];
+    : sv('rect', { x: 0, y: 0, width: map.w, height: map.h, fill: '#0b0d0c' }),
+    // Umriss des Sees (unsichtbar) – damit die Karte im Vollbild den See passend zeigt
+    sv('rect', { x: R0.x, y: R0.y, width: R0.w, height: R0.h, fill: 'none', stroke: 'none', 'data-see': '1' })];
   if (T) teile.push(sv('rect', { x: 0, y: 0, width: map.w, height: map.h, fill: '#000', 'fill-opacity': 0.35 }),
     sv('image', { href: T.image, x: T.x, y: T.y, width: T.w, height: T.h, preserveAspectRatio: 'none' }));
   if (HOT) teile.push(sv('rect', { x: 0, y: 0, width: map.w, height: map.h, fill: '#000', 'fill-opacity': 0.45 }));

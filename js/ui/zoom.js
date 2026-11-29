@@ -43,7 +43,8 @@ function anwenden() {
   const { W, H } = masse(rahmen), { s, tx, ty } = z, name = rahmen.getAttribute('data-zoomrahmen');
   const rund = parseFloat(getComputedStyle(rahmen).borderTopLeftRadius) || 0;
   const sel = `#app [data-zoomrahmen="${name}"]`;
-  const regeln = [`[data-zoomrahmen] { touch-action: pan-y; }`,
+  // Die vergrößerte Karte darf die Seite nicht breiter machen (sonst verkleinert Chrome die ganze Seite – Fehler 29.11.)
+  const regeln = [`[data-zoomrahmen] { touch-action: pan-y; }`, `#app :has(> [data-zoomrahmen="${name}"]) { overflow: clip; }`,
     `${sel} { transform: translate(${zahl(tx)}px, ${zahl(ty)}px) scale(${zahl(s)}); transform-origin: 0 0; touch-action: none; ` +
     `clip-path: inset(${zahl(-ty / s)}px ${zahl(W - (W - tx) / s)}px ${zahl(H - (H - ty) / s)}px ${zahl(-tx / s)}px round ${zahl(rund / s)}px); }`];
   // Feste Teile: an ihrer Stelle (offsetLeft/Top) und in ihrer Größe lassen

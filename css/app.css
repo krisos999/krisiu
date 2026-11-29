@@ -210,3 +210,6 @@ textarea.feld { height: 96px; padding: 12px 14px; font: 400 16px/1.4 var(--body)
 @keyframes motto-k { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes motto-text { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .motto, .motto-k, .motto p { animation: none; } }
+/* Nichts darf die Seite seitlich verbreitern (z. B. eine vergrößerte Karte) – sonst verkleinert Chrome die ganze Seite. */
+html { overflow-x: hidden; }
+body, #app { overflow-x: clip; }

@@ -9,6 +9,7 @@ import './ui/start.js';
 import './ui/ansitz.js';
 import './ui/karte.js';
 import './ui/zoom.js';               // Zwei-Finger-Zoom für alle Karten ([data-zoomrahmen])
+import './ui/vollkarte.js';           // Karte im Vollbild, auch quer ([data-vollbild])
 import './ui/auswertung.js';
 import './ui/fische.js';
 import './ui/planen.js';
