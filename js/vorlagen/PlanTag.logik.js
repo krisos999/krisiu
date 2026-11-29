@@ -180,7 +180,7 @@ mitWarum: true, warumTitel: 'Warum ' + stern(r.sterne) + '?',
 warum: zaehlt.map((x) => ({ name: x.name, wert: x.wert, warum: x.warum, punkte: halb(x.d), farbe: x.d > 0 ? '#00FF5E' : '#ff8a8a' })),
 egalText: egal.length ? 'Zählt heute nicht: ' + egal.map((x) => x.name + ' (' + x.wert + ')').join(' · ') : '',
 summeText: '3 Grundwert ' + zaehlt.map((x) => halb(x.d).replace('+', '+ ').replace('−', '− ')).join(' ') + ' = ' + String(Math.round(r.roh * 10) / 10).replace('.', ','),
-ergebnisText: '→ ' + stern(r.sterne),
+ergebnisText: '= ' + stern(r.sterne),
 mehrKopf: 'Für ' + stern(Math.min(5, r.sterne + 1)) + ' bräuchte es:', mehrText: mw.mehr.length ? liste(mw.mehr) + '.' : (r.sterne < 5 ? 'mehrere Änderungen zusammen – eine allein reicht nicht.' : ''),
 wenigerKopf: stern(Math.max(1, r.sterne - 1)) + ' wären es bei:', wenigerText: mw.weniger.length ? liste(mw.weniger) + '.' : (r.sterne > 1 ? 'mehreren schlechten Änderungen zusammen.' : '')
 };
