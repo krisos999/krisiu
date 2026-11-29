@@ -30,7 +30,7 @@ export async function bewerte(lake, tage) {
     quelle: d.quelle, grund: d.grund,
     tage: tage.map(tag => {
       const t = tagesWerte(d.hours, tag.getTime()), v = tagesWerte(d.hours, tag.getTime() - DAY);
-      return { tag, t, b: t ? tagesSterne(t, v, lake.art) : null, tendenz: (tag.getTime() - heute0().getTime()) / DAY >= 6 };
+      return { tag, t, v, b: t ? tagesSterne(t, v, lake.art) : null, tendenz: (tag.getTime() - heute0().getTime()) / DAY >= 6 };
     })
   };
 }
@@ -138,15 +138,19 @@ route('planergebnis', async param => {
 });
 
 /* ---------- Ein Tag im Detail ---------- */
-export function platzTipp(lake, t, b) {
+/** Welcher Platz-Tipp aus der Startdatei passt zum Tag: kalt, mild oder normal, dazu der Satz zur Windrichtung. */
+export function platzTippWahl(lake, t, b) {
   const tipps = lake.tipps || null;
-  if (!tipps) return 'Für dieses Gewässer habe ich noch keine Platz-Regeln. Die kommen mit deiner Startdatei oder sobald genug Fänge da sind.';
-  const teile = [];
+  if (!tipps) return null;
   const mild = isNum(t.nachtMin) && t.nachtMin >= 4;
   const front = b.druckAenderung != null && b.druckAenderung <= -1.5;
-  if (b.kaltStabil || (isNum(t.nachtMin) && t.nachtMin < 2 && !front)) teile.push(tipps.kalt); else if (mild) teile.push(tipps.mild); else teile.push(tipps.normal || tipps.kalt);
-  if (t.wind && tipps.wind && tipps.wind[t.wind]) teile.push(tipps.wind[t.wind]);
-  return teile.filter(Boolean).join(' ');
+  const art = b.kaltStabil || (isNum(t.nachtMin) && t.nachtMin < 2 && !front) ? 'kalt' : mild ? 'mild' : (tipps.normal ? 'normal' : 'kalt');
+  return { art, text: tipps[art] || '', wind: (t.wind && tipps.wind && tipps.wind[t.wind]) || '' };
+}
+export function platzTipp(lake, t, b) {
+  const w = platzTippWahl(lake, t, b);
+  if (!w) return 'Für dieses Gewässer habe ich noch keine Platz-Regeln. Die kommen mit deiner Startdatei oder sobald genug Fänge da sind.';
+  return [w.text, w.wind].filter(Boolean).join(' ');
 }
 route('plantag', async param => {
   const [lakeId, tagTxt, wann] = String(param || '').split('~');

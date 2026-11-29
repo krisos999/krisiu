@@ -13,7 +13,7 @@ import { settings } from '../core/repo.js';
 import { go, toast, zahl } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { beissfenster, STERNE_WORT } from '../ui/analyse.js';
-import { bewerte, platzTipp } from '../ui/planen.js';
+import { bewerte, platzTippWahl } from '../ui/planen.js';
 import { planFuer, planGenau, planText } from '../core/plaene.js';
 
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -194,10 +194,17 @@ class PlanTag extends macheT(DCLogic) {
       zurueckLink: sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen',
       // Bewegter Hintergrund nach dem Wetter des Tages (Sonne, Wolken, Regen, Schneeregen, Schnee); ohne Vorhersage bleibt er schwarz
       wetterBild: el => this.bild(el, x && x.t ? this.wetterArt(x.t) : null), wetterAria: x && x.t ? 'Wetter-Hintergrund: ' + this.wetterName(this.wetterArt(x.t)) : 'Wetter-Hintergrund',
-      mitVorschau: false, vorschauText: '', vorschau: () => {} };
+      mitVorschau: false, vorschauText: '', vorschau: () => {}, mitWarum: false, warum: [], tipp: null };
     if (!x || !x.b) return leer;
     const { t, b } = x, f = beissfenster(t, b), dp = b.druckAenderung;
-    return Object.assign(leer, {
+    // „Warum x Sterne?“: dieselbe Rechnung wie tagesSterne, Zeile für Zeile. Weicht sie je ab, wird sie nicht gezeigt (nur echte Begründung).
+    const warum = this.warumWerte(t, x.v || null, d.lake.art);
+    const rechnung = this.sterneRechnung(t, x.v || null, d.lake.art);
+    const wahl = platzTippWahl(d.lake, t, b);
+    const tipp = wahl ? Object.assign({ see: d.lake.short, quelle: 'Aus deiner Startdatei – nur auf deinem Handy.' }, this.tippPunkte(wahl.text, { kalt: 'Kalt und stabil', mild: 'Mild', normal: 'Normal' }[wahl.art]))
+      : { see: d.lake.short, titel: 'Noch keine Platz-Regeln', punkte: ['Die kommen mit deiner Startdatei oder sobald genug Fänge da sind.'], quelle: '' };
+    if (wahl && wahl.wind) tipp.punkte = tipp.punkte.concat([wahl.wind]);
+    return Object.assign(leer, rechnung && rechnung.sterne === b.sterne ? warum : { mitWarum: false }, { tipp }, {
       sterne: sterneListe(b.sterne), sterneAria: b.sterne + ' von 5 Sternen', wort: gross(STERNE_WORT[b.sterne]) + (x.tendenz ? ' · Tendenz' : ''),
       nacht: isNum(t.nachtMin) ? minus(zahl(t.nachtMin, 0)) + ' °C' : '–', nachtText: isNum(t.nachtMin) ? (t.nachtMin < -2 ? 'Frost' : t.nachtMin < 0 ? 'leichter Frost' : t.nachtMin < 5 ? 'kalt' : 'mild') : '',
       tag: isNum(t.tagMax) ? minus(zahl(t.tagMax, 0)) + ' °C' : '–',
@@ -205,7 +212,7 @@ class PlanTag extends macheT(DCLogic) {
       wind: t.wind || '–', windText: !isNum(t.windKmh) ? '' : t.windKmh < 10 ? 'schwach' : t.windKmh < 25 ? 'mäßig' : 'kräftig',
       wolken: isNum(t.wolken) ? Math.round(t.wolken) + ' %' : '–', wolkenText: !isNum(t.wolken) ? '' : t.wolken >= 80 ? 'bedeckt' : t.wolken >= 40 ? 'wolkig' : 'klar',
       regen: zahl(t.regen) + ' mm', regenText: t.regen < 0.2 ? 'trocken' : t.regen <= 8 ? 'leicht' : 'viel',
-      fenster: f ? gross(f.zeit.split(' – ')[0]) : '–', fensterText: [f && f.zeit.includes(' – ') ? gross(f.zeit.split(' – ')[1]) + '.' : null, f ? f.text : null, platzTipp(d.lake, t, b)].filter(Boolean).join(' '),
+      fenster: f ? gross(f.zeit.split(' – ')[0]) : '–', fensterText: [f && f.zeit.includes(' – ') ? gross(f.zeit.split(' – ')[1]) + '.' : null, f ? f.text : null].filter(Boolean).join(' '),
       beruht: 'Beruht auf: Vorhersage ' + quelleText(st.r.quelle) + ' vom ' + dm(new Date()) + ' und deinen Faustregeln' + (x.tendenz ? ' · nur Tendenz' : '')
     });
   }

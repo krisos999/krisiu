@@ -44,9 +44,9 @@ export function mondWort(p, illum) {
   return (p < 0.5 ? 'zunehmend ' : 'abnehmend ') + pr + ' %';
 }
 
-const symbol = (formen, text, aria, farbe = WEISS) => {
+const symbol = (formen, text, aria, farbe = WEISS, g = 22) => {
   const [a, b, c] = formen;
-  return { text, aria, farbe, a: a.d, af: a.f, as: a.s, b: b.d, bf: b.f, bs: b.s, c: c.d, cf: c.f, cs: c.s };
+  return { text, aria, farbe, g, a: a.d, af: a.f, as: a.s, b: b.d, bf: b.f, bs: b.s, c: c.d, cf: c.f, cs: c.s };
 };
 
 /** Symbole für einen Tag: Wetter (immer, wenn Werte da sind), Mond der Nacht (immer), starker Wind (nur wenn stark). */
@@ -60,7 +60,8 @@ export function tagSymbole(t, tagMs) {
   }
   const m = moonAt(tagMs + 22 * 3600e3);
   const mw = mondWort(m.phase, m.illum);
-  out.push(symbol([ebene(kreis(12, 12, 8.2), '#2e2e2e', DUNKEL), ebene(mondPfad(m.phase), WEISS), ebene()], mw, 'Mond in der Nacht: ' + mw.replace('%', 'Prozent beleuchtet')));
+  // Wunsch des Anglers (29.11.): beim Mond nur das Symbol, etwas größer – der Name steht nur im Vorlese-Text
+  out.push(symbol([ebene(kreis(12, 12, 8.2), '#2e2e2e', DUNKEL), ebene(mondPfad(m.phase), WEISS), ebene()], '', 'Mond in der Nacht: ' + mw.replace('%', 'Prozent beleuchtet'), WEISS, 28));
   const kmh = t && typeof t.windKmh === 'number' ? t.windKmh : 0, boe = t && typeof t.boeen === 'number' ? t.boeen : 0;
   if (kmh >= 20 || boe >= 50) {
     const sturm = kmh >= 40 || boe >= 75, farbe = sturm ? ROT : WEISS;

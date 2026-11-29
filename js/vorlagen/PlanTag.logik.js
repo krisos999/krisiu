@@ -84,17 +84,127 @@ el.__wb = { key, stop: () => { lauf = false; cancelAnimationFrame(raf); } };
 if (ruhig) { for (let i = 0; i < 40; i++) schritt(0.05); malen(0); }
 else raf = requestAnimationFrame(takt);
 }
+/** Krisius Rechnung für die Sterne eines Tages – Zeile für Zeile, mit denselben Schwellen wie tagesSterne (analyse.js).
+ t, v = Tageswerte des Tages und des Vortags (nachtMin, tagMax, druckVon, druckBis, druckMittel, wind, windKmh, wolken, regen); art = 'weiher' oder 'baggersee'. */
+sterneRechnung(t, v, art) {
+if (!t) return null;
+const n = (x) => typeof x === 'number' && isFinite(x);
+const zahl = (x, d) => String(Math.round(x * Math.pow(10, d)) / Math.pow(10, d) + 0).replace('.', ',').replace('-', '−');
+const z = []; let p = 3;
+const plus = (name, wert, d, warum) => { z.push({ name, wert, d, warum }); p += d; };
+const dp = n(t.druckVon) && n(t.druckBis) ? t.druckBis - t.druckVon : null;
+if (n(t.nachtMin)) {
+const x = t.nachtMin, w = zahl(x, 0) + ' °C';
+if (x < -2) plus('Nacht', w + ', Frost', -1.5, 'Frost kühlt das Wasser deutlich ab. Die Nacht zählt mehr als der Tag.');
+else if (x < 0) plus('Nacht', w + ', leichter Frost', -1, 'Leichter Frost kühlt das Wasser ab. Die Nacht zählt mehr als der Tag.');
+else if (x < 3) plus('Nacht', w + ', knapp über null', -0.5, 'Knapp über null kühlt das Wasser weiter aus, die Karpfen bleiben träge.');
+else if (x >= 9) plus('Nacht', w + ', sehr mild', 1, 'Eine sehr milde Nacht hält das Wasser warm.');
+else if (x >= 6) plus('Nacht', w + ', mild', 0.5, 'Eine milde Nacht: Das Wasser kühlt kaum ab.');
+else plus('Nacht', w + ', kühl', 0, 'kühl, aber kein Frost');
+}
+if (dp != null) {
+const w = Math.round(t.druckVon) + ' → ' + Math.round(t.druckBis) + ' hPa';
+if (dp <= -4) plus('Druck', 'fällt deutlich, ' + w, 1, 'Eine Front kommt – davor fressen Karpfen oft am besten.');
+else if (dp <= -1.5) plus('Druck', 'fällt, ' + w, 0.5, 'Fallender Druck kündigt die nächste Front an.');
+else if (dp >= 4) plus('Druck', 'steigt stark, ' + w, -1, 'Oft nach einer Kaltfront – dann sind die Fische zäh.');
+else if (dp >= 1.5) plus('Druck', 'steigt, ' + w, -0.5, 'Steigender Druck nach einer Front bremst eher.');
+else plus('Druck', 'stabil, ' + w, 0, 'kaum Bewegung');
+}
+if (n(t.wolken)) {
+const w = Math.round(t.wolken) + ' %';
+if (t.wolken >= 70) plus('Wolken', w + ', bedeckt', 0.5, 'Bedeckt: Die Fische sind weniger scheu und fressen länger.');
+else if (t.wolken <= 25 && n(t.druckMittel) && t.druckMittel >= 1022) plus('Wolken', w + ', klar bei Hochdruck', -0.5, 'Hell und stabil – die Fische sind vorsichtig.');
+else plus('Wolken', w, 0, t.wolken <= 25 ? 'klar, aber kein Hochdruck' : 'weder bedeckt noch klar');
+}
+if (t.wind) {
+const k = t.windKmh || 0, w = t.wind + (k < 6 ? ', kaum Wind' : ', ' + Math.round(k) + ' km/h');
+if (k >= 6 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) plus('Wind', w, 0.5, 'Wind aus Süd bis West bringt milde Luft. Am Windufer sammelt sich Futter.');
+else if (k >= 6 && ['N', 'NO', 'O'].indexOf(t.wind) >= 0) plus('Wind', w, -0.5, 'Wind aus Nord bis Ost bringt kalte Luft.');
+else plus('Wind', w, 0, k < 6 ? 'unter 6 km/h zählt die Richtung nicht' : 'Richtung weder gut noch schlecht');
+}
+if (v && n(v.tagMax) && n(t.tagMax)) {
+const d = t.tagMax - v.tagMax, w = (d > 0 ? '+' : d < 0 ? '−' : '±') + zahl(Math.abs(d), 0) + ' Grad zum Vortag';
+if (d >= 2) plus('Erwärmung', w, 0.5, 'Wärmer als gestern – das macht die Fische munterer.');
+else if (d <= -3) plus('Abkühlung', w, -0.5, 'Deutlich kälter als gestern – das macht sie vorsichtig.');
+else plus('Tag', w, 0, 'etwa wie am Vortag');
+}
+if (n(t.regen)) {
+const w = zahl(t.regen, 1) + ' mm';
+if (t.regen >= 0.5 && t.regen <= 8) plus('Regen', w + ', leicht', 0.5, 'Leichter Regen bringt Sauerstoff und trübt das Wasser.');
+else if (t.regen > 20) plus('Regen', w + ', sehr viel', -0.5, 'Sehr viel Regen bremst eher.');
+else plus('Regen', t.regen < 0.5 ? 'trocken' : w, 0, t.regen < 0.5 ? 'trocken' : 'zwischen 8 und 20 mm');
+}
+if (v && n(v.nachtMin) && n(t.nachtMin) && t.nachtMin - v.nachtMin >= 3 && (t.wolken || 0) >= 60 && ((v.wolken || 100) <= 50 || v.nachtMin < 2))
+plus('Umschwung', 'kalt-klar → mild-trüb', 1, 'Nach Kälte wird es mild und trüb – die Top-Beißphase.');
+const kaltStabil = n(t.nachtMin) && t.nachtMin < 2 && dp != null && dp > -1.5 && (t.druckMittel || 0) >= 1018;
+const mildNass = n(t.nachtMin) && t.nachtMin >= 5 && t.regen >= 0.5;
+if (art === 'weiher') {
+const d = (p - 3) * 0.2;
+if (Math.abs(d) > 0.001) plus('Weiher', 'flach, reagiert stärker', d, 'Ein flacher Weiher reagiert auf jedes Wetter um ein Fünftel stärker als ein tiefer See.');
+if (kaltStabil) plus('Kalt und stabil', 'Weiher kühlt aus', -0.5, 'In kalten, stabilen Phasen läuft der flache Weiher schlechter.');
+if (mildNass) plus('Mild und nass', 'Weiher legt zu', 0.5, 'Mild und nass: Der flache Weiher reagiert schnell und gut.');
+} else if (kaltStabil) plus('Kalt und stabil', 'tiefes Wasser läuft', 0.5, 'In kalten, stabilen Phasen läuft der tiefe Baggersee besser.');
+return { zeilen: z, roh: p, sterne: Math.max(1, Math.min(5, Math.round(p))) };
+}
+/** Was hätte es gebraucht? Rechnet dieselbe Rechnung mit geändertem Wetter – nur was wirklich einen Stern mehr oder weniger ergibt. */
+sterneMehrWeniger(t, v, art) {
+const r = this.sterneRechnung(t, v, art); if (!r) return { mehr: [], weniger: [] };
+const n = (x) => typeof x === 'number' && isFinite(x);
+const mit = (aend) => this.sterneRechnung(Object.assign({}, t, aend), v, art).sterne;
+const dp = n(t.druckVon) && n(t.druckBis) ? t.druckBis - t.druckVon : 0, von = n(t.druckVon) ? t.druckVon : 1015;
+const mehr = [], weniger = [];
+const nacht = n(t.nachtMin) ? t.nachtMin : 5;
+if (nacht < 3 && mit({ nachtMin: 3.5 }) > r.sterne) mehr.push('eine Nacht über 3 °C');
+else if (nacht < 6 && mit({ nachtMin: 6.5 }) > r.sterne) mehr.push('eine milde Nacht ab 6 °C');
+if (dp > -1.5 && n(t.druckVon) && mit({ druckBis: von - 2 }) > r.sterne) mehr.push('fallenden Druck');
+else if (dp > -4 && n(t.druckVon) && mit({ druckBis: von - 4.5 }) > r.sterne) mehr.push('deutlich fallenden Druck (eine Front)');
+if (!(t.wolken >= 70) && mit({ wolken: 80 }) > r.sterne) mehr.push('bedeckten Himmel');
+if (!((t.windKmh || 0) >= 6 && ['S', 'SW', 'W'].indexOf(t.wind) >= 0) && mit({ wind: 'SW', windKmh: Math.max(10, t.windKmh || 0) }) > r.sterne) mehr.push('Wind aus Süd bis West');
+if (!(t.regen >= 0.5 && t.regen <= 8) && mit({ regen: 2 }) > r.sterne) mehr.push(t.regen > 8 ? 'nur leichten Regen (bis 8 mm)' : 'leichten Regen');
+if (nacht >= -2 && mit({ nachtMin: -3 }) < r.sterne) weniger.push('Frost unter −2 °C');
+if (dp < 1.5 && n(t.druckVon) && mit({ druckBis: von + 2 }) < r.sterne) weniger.push('steigendem Druck');
+if (!(t.wolken <= 25 && t.druckMittel >= 1022) && mit({ wolken: 10, druckMittel: Math.max(1025, t.druckMittel || 0) }) < r.sterne) weniger.push('klarem Himmel bei Hochdruck');
+if (!((t.windKmh || 0) >= 6 && ['N', 'NO', 'O'].indexOf(t.wind) >= 0) && mit({ wind: 'NO', windKmh: Math.max(10, t.windKmh || 0) }) < r.sterne) weniger.push('Wind aus Nord bis Ost');
+return { mehr: r.sterne < 5 ? mehr : [], weniger: r.sterne > 1 ? weniger : [] };
+}
+/** Werte für die Karte „Warum x Sterne?“ (Entwurf und App). */
+warumWerte(t, v, art) {
+const r = this.sterneRechnung(t, v, art); if (!r) return { mitWarum: false };
+const mw = this.sterneMehrWeniger(t, v, art);
+const halb = (d) => { const a = Math.abs(d), s = d > 0 ? '+' : d < 0 ? '−' : '±'; if (a < 0.001) return '±0'; if (Math.abs(a * 2 - Math.round(a * 2)) < 0.001) { const g = Math.floor(a), h = a - g > 0.25; return s + (g ? g : '') + (h ? '½' : '') ; } return s + String(Math.round(a * 10) / 10).replace('.', ','); };
+const zaehlt = r.zeilen.filter((x) => Math.abs(x.d) > 0.001), egal = r.zeilen.filter((x) => Math.abs(x.d) <= 0.001);
+const stern = (k) => k + (k === 1 ? ' Stern' : ' Sterne');
+const liste = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' oder ' + a[a.length - 1]);
+return {
+mitWarum: true, warumTitel: 'Warum ' + stern(r.sterne) + '?',
+warum: zaehlt.map((x) => ({ name: x.name, wert: x.wert, warum: x.warum, punkte: halb(x.d), farbe: x.d > 0 ? '#00FF5E' : '#ff8a8a' })),
+egalText: egal.length ? 'Zählt heute nicht: ' + egal.map((x) => x.name + ' (' + x.wert + ')').join(' · ') : '',
+summeText: '3 Grundwert ' + zaehlt.map((x) => halb(x.d).replace('+', '+ ').replace('−', '− ')).join(' ') + ' = ' + String(Math.round(r.roh * 10) / 10).replace('.', ','),
+ergebnisText: '→ ' + stern(r.sterne),
+mehrKopf: 'Für ' + stern(Math.min(5, r.sterne + 1)) + ' bräuchte es:', mehrText: mw.mehr.length ? liste(mw.mehr) + '.' : (r.sterne < 5 ? 'mehrere Änderungen zusammen – eine allein reicht nicht.' : ''),
+wenigerKopf: stern(Math.max(1, r.sterne - 1)) + ' wären es bei:', wenigerText: mw.weniger.length ? liste(mw.weniger) + '.' : (r.sterne > 1 ? 'mehreren schlechten Änderungen zusammen.' : '')
+};
+}
+/** Platz-Tipp in Titel und Punkte zerlegen (Text aus der Startdatei). */
+tippPunkte(text, ersatzTitel) {
+const s = String(text || '').trim(); if (!s) return { titel: ersatzTitel || '', punkte: [] };
+const m = /^([^:.]{2,40}):\s+([\s\S]*)$/.exec(s);
+const titel = m ? m[1] : ersatzTitel || '', rest = m ? m[2] : s;
+return { titel, punkte: rest.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„(])/).map((x) => x.trim()).filter(Boolean) };
+}
 renderVals() {
 const s = this.state || {};
+const VORSCHAU = { t: null, v: null, art: '', see: '', tipp: '' };   // Vorschau nur im Entwurf
 const ARTEN = ['sonne', 'wolkig', 'bedeckt', 'regen', 'schneeregen', 'schnee'];
-const echt = this.wetterArt({ regen: 0, wolken: 97, tagMax: 0, nachtMin: -3, windKmh: 6, wind: 'SO' });
+const echt = this.wetterArt({ regen: VORSCHAU.t.regen, wolken: VORSCHAU.t.wolken, tagMax: VORSCHAU.t.tagMax, nachtMin: VORSCHAU.t.nachtMin, windKmh: VORSCHAU.t.windKmh, wind: VORSCHAU.t.wind });
 const w = s.vorschau == null ? echt : { art: ARTEN[s.vorschau], s: 2, drift: 0.3 };
 const jetzt = ARTEN.indexOf(w.art);
-return {
+return Object.assign({
 wetterBild: (el) => this.bild(el, w), wetterAria: 'Wetter-Hintergrund: ' + this.wetterName(w),
 mitVorschau: true, vorschauText: 'Vorschau: ' + this.wetterName(w),
-vorschau: () => this.setState({ vorschau: (jetzt + 1) % ARTEN.length })
-};
+vorschau: () => this.setState({ vorschau: (jetzt + 1) % ARTEN.length }),
+tipp: VORSCHAU.tipp ? Object.assign({ see: VORSCHAU.see, quelle: 'Aus deiner Startdatei – nur auf deinem Handy.' }, this.tippPunkte(VORSCHAU.tipp, 'Normal')) : null
+}, this.warumWerte(VORSCHAU.t, VORSCHAU.v, VORSCHAU.art));
 }
 }
 return Component;
