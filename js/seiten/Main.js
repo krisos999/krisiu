@@ -38,8 +38,8 @@ function zeitraum(s) {
   return `${a.getDate()}.${a.getMonth() + 1}.–${b.getDate()}.${b.getMonth() + 1}.${j}`;
 }
 
-/** Die 2 Gewässer für den Start: wo zuletzt geangelt wurde (neueste zuerst), aufgefüllt mit weiteren Gewässern mit Lage. */
-export function seenFuerStart(alle, lauf, fertig, anzahl = 2) {
+/** Gewässer für den Start: wo zuletzt geangelt wurde (neueste zuerst), aufgefüllt mit weiteren Gewässern mit Lage. Start zeigt 1. */
+export function seenFuerStart(alle, lauf, fertig, anzahl = 1) {
   const mitLage = alle.filter(l => isNum(l.lat)), ids = [];
   for (const s of [lauf, ...fertig]) if (s && s.lakeId && !ids.includes(s.lakeId) && mitLage.some(l => l.id === s.lakeId)) ids.push(s.lakeId);
   for (const l of mitLage) if (!ids.includes(l.id)) ids.push(l.id);
@@ -56,7 +56,7 @@ async function laden() {
   const frage = lauf ? null : await krisiuFrage().catch(() => null);
   // Karten, Spots und Tiefen sind privat (Startdatei). Fehlen sie noch, sagt Krisiu das zuerst.
   // Luftbild und Ufer sind eingebaut; die eigenen Spots, Tiefen und Kanten kommen aus der Startdatei.
-  // Sterne auf dem Foto: die 2 Gewässer der letzten Ansitze (laufender zuerst); fehlen welche, die nächsten mit Lage
+  // Sterne auf dem Foto: nur das Gewässer des letzten Ansitzes (laufender zuerst); ohne Ansitz das erste mit Lage
   return { lauf, lage, letzter, frage, seen: seenFuerStart(await lakes.list(), lauf, fertig), ohneKarte: !lauf && (await ohneStartdatei()) ? 1 : 0 };
 }
 
