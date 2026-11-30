@@ -10,6 +10,7 @@ import { laufenderAnsitz, beendeteAnsitze, zahlen, krisiuLage } from '../ui/date
 import { krisiuFrage } from '../ui/planen.js';
 import { ansitzStarten } from './gemeinsam.js';
 import { istKarpfen } from '../ui/analyse.js';
+import { seenFuerStart } from '../ui/seefoto.js';
 import { tagesBewertung, heute0, TAG_WORT } from './wetter.js';
 import { isNum } from '../core/util.js';
 
@@ -38,13 +39,7 @@ function zeitraum(s) {
   return `${a.getDate()}.${a.getMonth() + 1}.–${b.getDate()}.${b.getMonth() + 1}.${j}`;
 }
 
-/** Gewässer für den Start: wo zuletzt geangelt wurde (neueste zuerst), aufgefüllt mit weiteren Gewässern mit Lage. Start zeigt 1. */
-export function seenFuerStart(alle, lauf, fertig, anzahl = 1) {
-  const mitLage = alle.filter(l => isNum(l.lat)), ids = [];
-  for (const s of [lauf, ...fertig]) if (s && s.lakeId && !ids.includes(s.lakeId) && mitLage.some(l => l.id === s.lakeId)) ids.push(s.lakeId);
-  for (const l of mitLage) if (!ids.includes(l.id)) ids.push(l.id);
-  return ids.slice(0, anzahl).map(id => mitLage.find(l => l.id === id));
-}
+export { seenFuerStart };   // Regel liegt in ui/seefoto.js (gleiche Regel für Sterne und Foto)
 
 async function laden() {
   const [lauf, lage, fertig] = await Promise.all([laufenderAnsitz(), krisiuLage(), beendeteAnsitze()]);

@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.26.1';
+const VERSION = '0.27.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -11,14 +11,24 @@ const SHELL = [
   './manifest.webmanifest',
   './bilder/0004afd187b40af36d6134149a1b594b.jpg',
   './bilder/0d411900a556a57717da744db5b3a719.jpg',
+  './bilder/1735a4723adfa23264f849eec2e7acec.jpg',
+  './bilder/18d2650cb17af703c0c1ab1dd2b9452f.jpg',
+  './bilder/232dc0c0fa9e712ae0ac2a1638fc424d.jpg',
+  './bilder/277ecf689bfcb7d691efa8dd1871b017.jpg',
+  './bilder/4d88767f7404fbf92991ba2dbda3ddee.jpg',
   './bilder/52cad4687cd27bbcc89b8268762eb6f6.jpg',
   './bilder/5caae0a988312754168c867dedc2b12a.jpg',
   './bilder/6d9a6272eadb478a81672e749ede2d03.jpg',
   './bilder/8485a549684280640f6cc809dc19e4db.jpg',
+  './bilder/9b0c1a20a2a67afe94861c0378cf88a1.jpg',
+  './bilder/9df8085f9733142ce1f6c740f468cfd3.jpg',
   './bilder/a59119d3791e9cdc089a1b616aab3724.jpg',
+  './bilder/aa72c03bcff1a28d139180650732c4c0.jpg',
+  './bilder/bd38c85446de89f71f815a19f1de7dd0.jpg',
   './bilder/c6473833873e15c779e504f930b7a241.jpg',
   './bilder/cebc5eeb59dee47f032ccd8655395cd5.jpg',
   './bilder/d6200790342cfeaab31cf4fba246ff40.jpg',
+  './bilder/d664a9b447e6b0d8d403ac8d02cb460a.jpg',
   './bilder/e560abe92d75d2f7acfa53e1d89a4eb8.jpg',
   './css/app.css',
   './icons/apple-touch-icon.png',
@@ -112,6 +122,7 @@ const SHELL = [
   './js/ui/planen.js',
   './js/ui/rutentipp.js',
   './js/ui/schnellstart.js',
+  './js/ui/seefoto.js',
   './js/ui/start.js',
   './js/ui/symbole.js',
   './js/ui/vollkarte.js',

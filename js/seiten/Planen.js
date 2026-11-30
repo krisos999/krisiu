@@ -5,7 +5,8 @@ import macheP from '../vorlagen/Planen.logik.js';
 import VE from '../vorlagen/PlanErgebnis.js';
 import VT from '../vorlagen/PlanTag.js';
 import macheT from '../vorlagen/PlanTag.logik.js';
-import { tagSymbole } from '../ui/symbole.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
+import { tagSymbole } from '../ui/symbole.js';
+import { seeFoto } from '../ui/seefoto.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
@@ -65,6 +66,12 @@ class Planen extends macheP(DCLogic) {
     try { sessionStorage.setItem(WAHL, JSON.stringify(wahl)); } catch (e) { /* egal */ }
   }
   wahl(g, i) { super.wahl(g, i); setTimeout(() => this.merken(), 0); }
+  /** Foto oben: gewählter See (VSA/ACW); „Beide“ = Gewässer im Blick. */
+  renderVals() {
+    const v = super.renderVals(), d = this.props.daten, g = (this.aktuell('g0') || [])[0];
+    seeFoto(d && d.seen && g != null && g < d.seen.length ? d.seen[g].short : null);
+    return v;
+  }
   aktuellSpezial(g, st) {
     const d = this.props.daten; if (g !== 'g0' || (st.sel && st.sel.g0)) return null;
     return [d.seen.length > 1 ? d.seen.length : 0];

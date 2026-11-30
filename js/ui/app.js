@@ -1,5 +1,6 @@
 // Oberflächen-Kern: Elemente bauen, Seiten wechseln (#/seite/wert), Meldungen, Krisiu-Lasche.
 import { abhaengen } from '../dc/laufzeit.js';
+import { fotosFuerSeite } from './seefoto.js';
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -50,6 +51,8 @@ export async function show() {
   const token = {};
   current = token;
   let node;
+  await fotosFuerSeite();   // Fotos des Gewässers im Blick (VSA/ACW), bevor die Seite gezeichnet wird
+  if (current !== token) return;
   try {
     node = await render(param == null ? null : decodeURIComponent(param));
   } catch (err) {
