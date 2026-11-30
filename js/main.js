@@ -87,7 +87,17 @@ async function start() {
   }).catch(() => {});
   requestPersistence();
   startWeatherSync();
-  on('pwa', d => { if (d && d.updateReady) toast('Neue Version da – tippen zum Aktualisieren', { ms: 8000 }); });
+  // Neue Version: in den ersten Sekunden nach dem Öffnen gleich einspielen (noch nichts eingetippt) –
+  // später nur Hinweis, damit nie mitten im Eintragen neu geladen wird.
+  const geoeffnet = Date.now();
+  on('pwa', d => {
+    if (!(d && d.updateReady)) return;
+    const tippt = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (Date.now() - geoeffnet < 15000 && !tippt && applyUpdate()) return;
+    toast('Neue Version da – tippen zum Aktualisieren', { ms: 8000 });
+  });
+  // Zurück in die App: im Hintergrund nach einer neuen Version schauen (eingespielt wird beim nächsten Öffnen)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.toast') && applyUpdate()) toast('Wird aktualisiert …'); });
 }
 

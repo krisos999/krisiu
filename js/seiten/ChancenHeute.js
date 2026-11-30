@@ -83,7 +83,7 @@ class ChancenHeute extends DCLogic {
         const an = std === i, gut = x.stufe >= 3;
         return {
           an, marke: x.jetzt ? 'jetzt' : String(x.u), aria: x.u + ' Uhr, Chance ' + CHANCE_WORT[x.stufe],
-          knopf: 'display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 74px; box-sizing: border-box; padding: 4px 0 5px; border-radius: 6px; background: ' + (an ? '#1c1c1c' : 'transparent') + '; border: 1px solid ' + (an ? '#ece8dc' : 'transparent') + '; cursor: pointer',
+          knopf: 'display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 80px; box-sizing: border-box; padding: 4px 0 5px; border-radius: 6px; background: ' + (an ? '#1c1c1c' : 'transparent') + '; border: 1px solid ' + (an ? '#ece8dc' : 'transparent') + '; cursor: pointer',
           balken: 'display: block; width: 18px; height: ' + (x.stufe * 13) + 'px; border-radius: 3px 3px 0 0; background: ' + (gut ? '#00FF5E' : '#6c6c6c'),
           schrift: 'font: ' + (an ? '700' : '500') + " 12px/1 'Barlow', sans-serif; color: " + (x.jetzt ? '#00FF5E' : an ? '#ece8dc' : '#a39f93'),
           tipp: () => this.setState({ std: i })
