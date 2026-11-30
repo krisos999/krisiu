@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.27.2';
+const VERSION = '0.27.3';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -11,24 +11,24 @@ const SHELL = [
   './manifest.webmanifest',
   './bilder/0004afd187b40af36d6134149a1b594b.jpg',
   './bilder/0d411900a556a57717da744db5b3a719.jpg',
+  './bilder/2ce6df92f7e397741f59b1d5056301db.jpg',
   './bilder/51673d9fe4a98ae2676431776d6acb73.jpg',
-  './bilder/52cad4687cd27bbcc89b8268762eb6f6.jpg',
   './bilder/5caae0a988312754168c867dedc2b12a.jpg',
-  './bilder/6d9a6272eadb478a81672e749ede2d03.jpg',
   './bilder/71fb7c7c6fe4498ff0d76fb6ca87d9b5.jpg',
   './bilder/77abdb7001c06915a724f444f3458721.jpg',
   './bilder/7a040051dacf459ed0355b830ebe4ed8.jpg',
+  './bilder/7ac1e381b42ca4bef4ad6f095db7d31a.jpg',
   './bilder/8485a549684280640f6cc809dc19e4db.jpg',
   './bilder/8e2fbecf12d2e40f78ee27ac5fa9b67f.jpg',
+  './bilder/9532eb80e60afabf5c91ca22ee5ffe89.jpg',
   './bilder/9592e844d4ae503cf0fe35160a86f22c.jpg',
+  './bilder/9cd7a36a2cd245f4573104128dd062dc.jpg',
   './bilder/a59119d3791e9cdc089a1b616aab3724.jpg',
   './bilder/c5b481667973f229326c47fac3e30cd0.jpg',
-  './bilder/c6473833873e15c779e504f930b7a241.jpg',
-  './bilder/cdccd0209b8391ea5fdf67ad8bf02df8.jpg',
   './bilder/d2fd7d81b807636428231a79c8bd267a.jpg',
-  './bilder/d6200790342cfeaab31cf4fba246ff40.jpg',
   './bilder/d78cea01fe5e217be406bbf67649435d.jpg',
-  './bilder/e560abe92d75d2f7acfa53e1d89a4eb8.jpg',
+  './bilder/e3d64bf0140d0e81ffc156a43c5f9f1c.jpg',
+  './bilder/e42cd919e0310279cf7dccadeeb4b2c3.jpg',
   './bilder/f1d12801760975c3b5b0eebf984d4453.jpg',
   './css/app.css',
   './icons/apple-touch-icon.png',
