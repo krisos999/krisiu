@@ -6,7 +6,7 @@ import { DCLogic } from '../dc/laufzeit.js';
 import { go, toast } from '../ui/app.js';
 import { jetzt, zeitpunkt, laufenderAnsitz, rutenVon } from '../ui/daten.js';
 import { parseLocal } from '../core/util.js';
-import { fangMerken, naechsterSchritt, eingerichtet } from './fangfluss.js';
+import { fangMerken, naechsterSchritt, eingerichtet, freieRute } from './fangfluss.js';
 
 const ARTEN = ['Schuppi', 'Spiegler', 'Graser', 'Schleie', 'Andere'];
 const AN = "display: flex; align-items: center; justify-content: center; height: 48px; box-sizing: border-box; border-radius: 10px; border: 1px solid #00FF5E; color: #000000; font: 700 20px/1 'Barlow Condensed', sans-serif; background-color: #00FF5E";
@@ -42,7 +42,7 @@ class Fang extends Basis {
       fotoText: st.foto ? 'Foto ist dabei ✓' : 'Foto aufnehmen',
       fotoWaehlen: () => auswahl('file', { accept: 'image/*' }, f => this.setState({ foto: f })),
       ruten: ruten.map(x => ({ nr: x.nr, an: x.nr === nr, stil: x.nr === nr ? AN : AUS, waehle: ev => { ev.preventDefault(); this.setState({ nr: x.nr }); } })),
-      neueRute: ev => { ev.preventDefault(); this.weiter(ruten.length + 1, 'angaben'); },
+      neueRute: ev => { ev.preventDefault(); this.weiter(freieRute(s), 'angaben'); },
       vorschlag: teile.length ? `Vorschlag aus deinen Ruten: Rute ${nr} liegt auf ${teile[0]}${teile[1] ? ' mit ' + teile[1] : ''}.` : `Rute ${nr} ist noch nicht eingerichtet – die Angaben fragt die App gleich, freiwillig.`,
       speichern: async ev => { ev.preventDefault(); this.weiter(nr); }
     };

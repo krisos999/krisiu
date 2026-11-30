@@ -5,7 +5,7 @@ import { DCLogic } from '../dc/laufzeit.js';
 import { lakes, mapOf } from '../core/repo.js';
 import { go, zahl } from '../ui/app.js';
 import { laufenderAnsitz, rutenVon, zahlen } from '../ui/daten.js';
-import { eingerichtet } from './fangfluss.js';
+import { eingerichtet, freieRute } from './fangfluss.js';
 import { spotZeile } from './Rute.js';
 import { tagesBewertung } from './wetter.js';
 
@@ -26,7 +26,7 @@ class Ruten extends DCLogic {
         koeder: [(r.koeder || []).join(' mit ') || 'Köder offen', r.montageFoto ? 'mit Foto' : 'ohne Foto'].join(' · '),
         oeffnen: () => go('RuteEinrichten', String(r.nr))
       })),
-      hinzufuegen: () => { const frei = rutenVon(d.s).find(r => !eingerichtet(r)); go('RuteEinrichten', String(frei ? frei.nr : rutenVon(d.s).length + 1)); },
+      hinzufuegen: () => { const frei = rutenVon(d.s).find(r => !eingerichtet(r)); go('RuteEinrichten', String(frei ? frei.nr : freieRute(d.s))); },
       futterText: 'bisher ' + zahl(d.z.futterKg || 0) + ' kg',
       beobLink: '#/Beobachtungen/a~' + d.s.id, beobAnzahl: (n => (n ? n + ' notiert' : 'noch keine'))(d.z.eintraege.filter(e => e.type === 'beobachtung').length),
       mitKanten: kantenZahl(d.karte) > 0,

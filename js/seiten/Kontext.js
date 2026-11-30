@@ -8,7 +8,9 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum, HOUR, DAY, compass } from '../core/util.js';
 import { sunTimes, moonAt, moonName } from '../core/astro.js';
-import { go, zahl } from '../ui/app.js';
+import { go, zahl, toast, sicher } from '../ui/app.js';
+import { entries } from '../core/repo.js';
+import { halten, OHNE } from '../ui/halten.js';
 import { stundenFuer, rutenVon } from '../ui/daten.js';
 import { ladeAnsitz } from '../ui/auswertung.js';
 import { druckKlasse, regenKlasse, istKarpfen, wetterPaare, nachUhrzeit, nachFeld, tagesWerte, naechte } from '../ui/analyse.js';
@@ -250,6 +252,12 @@ const wetterBiss = w => (w ? [isNum(w.pressureHpa) ? zahl(w.pressureHpa) + ' hPa
   regenKlasse(w)].filter(Boolean).join(' · ') : 'Wetter fehlt noch');
 
 class Erweitert extends macheE(DCLogic) {
+  /** Einen Fehlbiss löschen (nach Halten + Mülleimer) – die Auswertung rechnet sofort neu. */
+  async bissWeg(e) {
+    if (!(await sicher(() => entries.remove(e.id)))) return;
+    const d = await this.props.neuLaden(); if (d) { this.props.daten = d; this.forceUpdate(); }
+    toast(e.type === 'verloren' ? 'Eintrag gelöscht.' : 'Fehlbiss gelöscht.');
+  }
   async componentDidMount() {
     const a = this.props.daten; if (!a) return go('Logbuch');
     const fotos = {};
@@ -282,7 +290,7 @@ class Erweitert extends macheE(DCLogic) {
       paar.forEach(([label, n]) => lage.push({ zeile: true, label, n, w: Math.round(n / sum * 100) }));
     });
     // Fische mit Wetter
-    const alle = !!st.alle, liste = alle ? fische : fische.slice(0, 3);
+    const alle = !!st.alle, liste = alle ? bisse : bisse.slice(0, 3);   // Fänge und Fehlbisse, in der Reihenfolge der Uhrzeit
     // Ruten
     const ruten = rutenVon(s).map(r => {
       const meine = bisse.filter(b => b.rod === 'Rute ' + r.nr), f = meine.filter(b => b.type === 'fang').length;
@@ -323,9 +331,12 @@ class Erweitert extends macheE(DCLogic) {
       druck: dp == null ? '–' : (dp > 0 ? '+' : dp < 0 ? '−' : '±') + zahl(Math.abs(dp)), druckText: isNum(pa) && isNum(pe) ? r0(pa) + ' → ' + r0(pe) : 'Wetter fehlt',
       luft: isNum(tmin) ? (Math.round(tmin) === Math.round(tmax) ? minus(r0(tmin)) : minus(r0(tmin)) + '–' + minus(r0(tmax))) + ' °C' : '–', luftText,
       lage, keineLage: !lage.length,
-      fischListe: liste.map(e => ({ zeit: hm(e.ts), farbe: '#00FF5E', titel: [e.rod, e.species, isNum(e.weightKg) ? zahl(e.weightKg) + ' kg' : null].filter(Boolean).join(' · '), wetter: wetterBiss(e.weather) })),
-      keineFische: !fische.length,
-      mehrText: !alle && fische.length > 3 ? 'Alle ' + fische.length + ' anzeigen' : null,
+      // Fisch antippen → Fangkarte (dort Gewicht ändern, löschen). Fehlbiss: 2 Sekunden halten → Mülleimer.
+      fischListe: liste.map(e => Object.assign({ zeit: hm(e.ts), art: e.type, farbe: e.type === 'fang' ? '#00FF5E' : '#ff1e1e',
+        titel: e.type === 'fang' ? [e.rod, e.species, isNum(e.weightKg) ? zahl(e.weightKg) + ' kg' : null].filter(Boolean).join(' · ') : [e.rod, e.type === 'verloren' ? 'Fisch verloren' : 'Fehlbiss'].filter(Boolean).join(' · '),
+        wetter: wetterBiss(e.weather) }, e.type === 'fang' ? Object.assign({}, OHNE, { klick: () => go('FangKarte', e.id) }) : halten(this, 'b:' + e.id, () => this.bissWeg(e)))),
+      keineFische: !bisse.length,
+      mehrText: !alle && bisse.length > 3 ? 'Alle ' + bisse.length + ' anzeigen' : null,
       alleZeigen: ev => { if (ev) ev.preventDefault(); this.setState({ alle: true }); },
       ruten, keineRuten: !ruten.length,
       koeder: kd.map(x => ({ label: x.name, n: x.n, w: Math.round(x.n / kmax * 100) })), keineKoeder: !kd.length,

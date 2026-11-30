@@ -23,6 +23,9 @@ a { color: var(--ink); text-decoration: none; }
 [hidden] { display: none !important; }
 
 #app.dc { max-width: 390px; margin: 0 auto; }
+/* Kleine Handys (sichtbar ca. 360 × 700): Seiten, die ihre Blöcke über die Höhe verteilen, behalten einen Mindestabstand –
+   sonst stoßen die Blöcke aneinander, sobald der Inhalt höher ist als der Bildschirm. Bei genug Platz ändert sich nichts. */
+#app.dc > [data-dc] > div[style*="justify-content: space-between"] { row-gap: 10px; }
 #app.dc input::placeholder, #app.dc textarea::placeholder { color: #a39f93; }
 #app.dc input[type=range] { accent-color: #00FF5E; }
 #app.alt {

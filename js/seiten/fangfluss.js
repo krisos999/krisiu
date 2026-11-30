@@ -22,12 +22,24 @@ export async function naechsterSchritt(f) {
 /** Setup einer Rute ändern (ab jetzt gültig); fehlende Ruten werden ergänzt. */
 export async function ruteSetzen(s, nr, setup) {
   const ruten = rutenVon(s).map(r => Object.assign({}, r));
-  while (ruten.length < nr) ruten.push({ nr: ruten.length + 1 });
-  const alt = ruten[nr - 1];
+  let i = ruten.findIndex(r => r.nr === nr);                       // nach Nummer, nicht nach Platz in der Liste – Lücken sind erlaubt
+  if (i < 0) { ruten.push({ nr }); ruten.sort((a, b) => a.nr - b.nr); i = ruten.findIndex(r => r.nr === nr); }
+  const alt = ruten[i];
   const neu = Object.assign({}, alt, setup, { nr, seit: new Date().toISOString() });
-  ruten[nr - 1] = neu;
+  ruten[i] = neu;
   const verlauf = (s.rodSetupsVerlauf || []).concat(alt && eingerichtet(alt) ? [Object.assign({ bis: neu.seit }, alt)] : []);
-  return sicher(() => sessions.save(Object.assign({}, s, { rodSetups: ruten, rods: Math.max(s.rods || 0, ruten.length), rodSetupsVerlauf: verlauf })));
+  return sicher(() => sessions.save(Object.assign({}, s, { rodSetups: ruten, rods: ruten.length, rodSetupsVerlauf: verlauf })));
+}
+
+/** Kleinste freie Rutennummer (für „Rute hinzufügen“ / „+ Neue Rute“). */
+export function freieRute(s) { const da = new Set(rutenVon(s).map(r => r.nr)); let k = 1; while (da.has(k)) k++; return k; }
+
+/** Rute aus dem laufenden Ansitz nehmen. Ihr letztes Setup bleibt im Verlauf (für Biss-Karte und Replay), ihre Bisse bleiben. Eine Rute bleibt immer. */
+export async function ruteEntfernen(s, nr) {
+  const alle = rutenVon(s), alt = alle.find(r => r.nr === nr), rest = alle.filter(r => r.nr !== nr).map(r => Object.assign({}, r));
+  if (!alt || !rest.length) return null;
+  const verlauf = (s.rodSetupsVerlauf || []).concat(eingerichtet(alt) ? [Object.assign({ bis: new Date().toISOString() }, alt)] : []);
+  return sicher(() => sessions.save(Object.assign({}, s, { rodSetups: rest, rods: rest.length, rodSetupsVerlauf: verlauf })));
 }
 
 /** Speichert den offenen Fang mit dem Setup der Rute (oder ohne Angaben). */

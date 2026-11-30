@@ -1,5 +1,27 @@
 // Logik aus dem Design-Entwurf (unverändert) – als Grundlage für js/seiten/RuteEinrichten.js.
 export default function (DCLogic) {
+// Löschen wie am Handy gewohnt: 2 Sekunden gedrückt halten → Mülleimer erscheint → antippen. Kurz tippen bleibt normales Tippen.
+function haltenFuer(self, k, weg) {
+  const st = self.state || {}, drueckt = st.drueckt === k, muell = st.muell === k;
+  const stop = () => { clearTimeout(self._halt); self._halt = null; if ((self.state || {}).drueckt === k) self.setState({ drueckt: null }); };
+  const aus = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } };
+  return {
+    runter: (e) => {
+      if ((e.button || 0) > 0 || muell) return;
+      clearTimeout(self._halt); self._hx = e.clientX; self._hy = e.clientY; self._lang = false;
+      self.setState({ drueckt: k, muell: null });
+      self._halt = setTimeout(() => { self._halt = null; self._lang = true; self.setState({ drueckt: null, muell: k }); try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) { /* ohne Vibration */ } }, 2000);
+    },
+    bewegt: (e) => { if (self._halt && Math.hypot(e.clientX - self._hx, e.clientY - self._hy) > 12) stop(); },
+    hoch: () => { stop(); if (self._lang) { self._lang = false; self._schluckBis = Date.now() + 600; } },
+    menue: (e) => { e.preventDefault(); },
+    klick: (e) => { if (Date.now() < (self._schluckBis || 0)) { self._schluckBis = 0; aus(e); return; } if (muell) { aus(e); self.setState({ muell: null }); } },
+    weg: (e) => { aus(e); self._schluckBis = 0; self.setState({ muell: null }); weg(); },
+    drueckt: drueckt, muell: muell,
+    fuell: 'position: absolute; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; background: rgba(255, 59, 48, 0.28); transform-origin: left center; transform: scaleX(' + (drueckt ? 1 : 0) + '); transition: ' + (drueckt ? 'transform 2s linear' : 'none')
+  };
+}
+const OHNE_HALTEN = { runter: () => {}, bewegt: () => {}, hoch: () => {}, menue: () => {}, klick: () => {}, weg: () => {}, drueckt: false, muell: false, fuell: 'display: none' };
 class Component extends DCLogic {
 gruppen() { return {"g0": {"multi": true, "init": [0, 3], "an": ["height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background-color: #00FF5E; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background-color: #00FF5E; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background-color: #00FF5E; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background-color: #00FF5E; cursor: pointer"], "aus": ["height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background: #141414; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; background: #141414; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", "height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 18px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer"]}}; }
 renderVals() {
@@ -60,7 +82,7 @@ const d = D[n] || [n <= 2 && see === 'VSA' ? 'Vor dem Fang' : 'Neue Rute', 'Noch
 const ein = typeof this.props.onFertig === 'function';
 const NAMEN = ['Boilie', 'Pop-up', 'Wafter', 'Fake-Mais', 'Tigernuss', 'Anderer'];
 return {
-nr: n,
+nr: n, kannWeg: true, hr: haltenFuer(this, 'rute', () => this.zeige('In der App ist Rute ' + n + ' jetzt entfernt.')), entfernenText: (st.muell === 'rute') ? 'Mülleimer antippen' : 'Rute entfernen · 2 Sek. halten',
 chip: see + ' · ' + d[0],
 istACW: see === 'ACW',
 istVSA: see === 'VSA',
