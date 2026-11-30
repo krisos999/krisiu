@@ -44,8 +44,23 @@ export function go(name, param) {
 }
 export const back = fallback => (history.length > 1 ? history.back() : go(fallback || 'start'));
 
+/* Woher kam der Angler? Seiten mit mehreren Zugängen (Auswertung aus Logbuch, Start oder Ansitz …) führen mit „Zurück“
+   dorthin zurück, woher man kam. Gemerkt wird nur ein erlaubter Zugang; Unterseiten (Kontext, Biss-Karte) ändern ihn nicht.
+   Nach einem Neustart der App gilt wieder der feste Weg aus dem Entwurf. */
+const ZUGANG = {
+  Auswertung: ['Main', 'start', 'Logbuch', 'Ansitz', 'SaisonKalender', 'Rekorde'], Fische: ['Faenge', 'Logbuch'], FangKarte: ['Faenge', 'Rekorde', 'Steckbrief'],
+  Wecker: ['Planen', 'Mehr'], Nachtragen: ['Main', 'start', 'Logbuch'], Mehr: ['Main', 'start', 'Assistent'], WindSee: ['ChancenHeute', 'Ruten', 'KantenFinder'],
+  PlanTag: ['Main', 'start', 'Assistent', 'Planen', 'PlanErgebnis'], Faenge: ['Main', 'start', 'Ansitz']
+};
+const woher = new Map();
+let davor = null;   // { name, hash } der zuletzt gezeigten Seite
+/** Adresse für „Zurück“ auf der Seite `name`: der gemerkte Zugang, sonst der feste Weg. */
+export const zurueckZu = (name, standard) => woher.get(name) || standard;
+
 export async function show() {
   const [, name = 'start', param] = (location.hash || '#/start').split('/');
+  if (davor && davor.name !== name && (ZUGANG[name] || []).includes(davor.name)) woher.set(name, davor.hash === '#/start' || !davor.hash ? '#/Main' : davor.hash);
+  davor = { name, hash: location.hash || '#/Main' };
   const render = routes.get(name) || routes.get('start');
   const root = document.getElementById('app');
   const token = {};

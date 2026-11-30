@@ -7,7 +7,7 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
 import { lakes, entries } from '../core/repo.js';
-import { go, toast, sicher, dauer } from '../ui/app.js';
+import { go, toast, sicher, dauer, zurueckZu } from '../ui/app.js';
 import { alleSeen, laufenderAnsitz, zahlen, rutenVon, jetzt } from '../ui/daten.js';
 import { weckerHolen, weckerSpeichern, serverHolen, erlaubnis } from '../core/mitteilungen.js';
 import { fischText } from './Main.js';
@@ -31,6 +31,7 @@ class Wecker extends macheW(DCLogic) {
     const sw = Object.assign({ w0: d.w.umschwung, w1: d.w.front, w2: d.w.wochenende, w3: d.w.warnungen, w4: !!(d.w.daheim && d.w.daheim.an) }, st.sw || {});
     const daheim = st.daheim || d.w.daheim || {};
     return {
+      zurueckLink: zurueckZu('Wecker', '#/Planen'),
       seen: d.seen.map((l, i) => ({ text: l.short, p: an.includes(l.id), s: an.includes(l.id) ? G.an[0] : G.aus[0], k: () => this.wahl('g0', i) })),
       sterneText: 'ab ' + '★'.repeat(min) + ' ▾',
       sterneWahl: () => this.setState({ minSterne: min >= 5 ? 3 : min + 1 }),
@@ -51,7 +52,7 @@ class Wecker extends macheW(DCLogic) {
         const r = await weckerSpeichern(w);
         if (!d.server) { toast('Gespeichert. Damit Krisiu sich meldet: einmal Mitteilungen einrichten.'); return go('Mehr'); }
         toast(r && r.ok ? 'Gespeichert – Krisiu meldet sich, wenn es sich lohnt.' : 'Gespeichert. Der Server bekommt es, sobald Netz da ist.');
-        go('Planen');
+        location.hash = zurueckZu('Wecker', '#/Planen');   // zurück, woher man kam (Planen oder Mehr)
       }
     };
   }

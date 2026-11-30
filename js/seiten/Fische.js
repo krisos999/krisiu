@@ -11,9 +11,10 @@ import macheR from '../vorlagen/Rekorde.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum, HOUR } from '../core/util.js';
+import { seeImBlick } from '../ui/seefoto.js';
 import { lakes, entries, fish } from '../core/repo.js';
 import { photosOf } from '../core/photos.js';
-import { go, toast, sicher, zahl, datumKurz } from '../ui/app.js';
+import { go, toast, sicher, zahl, datumKurz, zurueckZu } from '../ui/app.js';
 import { halten } from '../ui/halten.js';
 import { alleSeen, beendeteAnsitze, zahlen } from '../ui/daten.js';
 import { druckKlasse, tagesKlasse, bisseAus, istKarpfen } from '../ui/analyse.js';
@@ -48,6 +49,7 @@ class Fische extends macheF(DCLogic) {
     const liste = lake ? d.fische.filter(x => x.f.lakeId === lake.id) : [];
     const ohne = lake ? d.ohne[lake.id] : null;
     return {
+      zurueckLink: zurueckZu('Fische', '#/Logbuch'),
       seen: seeChips(this, d.seen, wahl),
       anzahl: liste.length + (liste.length === 1 ? ' Fisch' : ' Fische'),
       zeigListe: liste.length > 0, leer: !liste.length,
@@ -87,7 +89,9 @@ dcSeite(VF, Fische, async param => {
       if (n) ohne[l.id] = `${n} ${n === 1 ? 'Fisch hat' : 'Fische haben'} kein Foto – dafür gibt's keinen Steckbrief.`;
     }
   }
-  return { seen, fische, ohne, start: param || (fische[0] ? fische[0].f.lakeId : null) };
+  // Ohne Steckbrief: das Gewässer zeigen, an dem zuletzt geangelt wurde (nicht einfach das erste der Liste)
+  const blick = await seeImBlick().catch(() => null), imBlick = seen.find(l => l.short === blick);
+  return { seen, fische, ohne, start: param || (fische[0] ? fische[0].f.lakeId : imBlick ? imBlick.id : null) };
 }, { auch: ['fische'] });
 
 /* ---------- Steckbrief ---------- */
@@ -275,7 +279,7 @@ dcSeite(VR, Rekorde, async param => {
     });
     const best = [...naechte.values()].sort((a, b) => b.length - a.length)[0];
     z.push(best
-      ? { titel: 'Meiste Bisse in einer Nacht', info: 'Nacht zum ' + datumKurz(new Date(best[best.length - 1].ts)), wert: String(best.length), hat: true, neu: frisch(best[best.length - 1].ts), link: best[0].sessionId ? '#/Auswertung/' + best[0].sessionId : null }
+      ? { titel: 'Meiste Bisse in einer Nacht', info: 'Nacht zum ' + datumKurz(new Date(new Date(best[0].ts - 12 * HOUR).setHours(36, 0, 0, 0))) /* Morgen nach dem Abend */, wert: String(best.length), hat: true, neu: frisch(best[best.length - 1].ts), link: best[0].sessionId ? '#/Auswertung/' + best[0].sessionId : null }
       : { titel: 'Meiste Bisse in einer Nacht', info: 'Bisszeiten fehlen noch', wert: '–' });
     // nur der jüngste neue Rekord leuchtet
     let jung = null; z.forEach(r => { if (r.neu && !jung) jung = r; }); z.forEach(r => { r.neu = r === jung; });

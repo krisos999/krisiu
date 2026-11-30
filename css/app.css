@@ -16,7 +16,7 @@
 #app.alt, #app.alt * { box-sizing: border-box; }
 * { -webkit-tap-highlight-color: transparent; }
 html, body { min-height: 100%; background: #000; }
-body { margin: 0; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; font-family: var(--body); }   /* auch Meldungen (.toast) hängen am body – ohne Schrift kämen sie in der Serifen-Schrift des Handys */
 #app.alt { font: 400 16px/1.4 var(--body); }
 a { color: var(--ink); text-decoration: none; }
 #app.alt button { font: inherit; color: inherit; }

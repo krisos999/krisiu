@@ -5,7 +5,7 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { sessions } from '../core/repo.js';
 import { go, sicher, zahl } from '../ui/app.js';
-import { jetzt, laufenderAnsitz, rutenVon } from '../ui/daten.js';
+import { jetzt, zeitpunkt, laufenderAnsitz, rutenVon } from '../ui/daten.js';
 import { eingerichtet } from './fangfluss.js';
 import { spotZeile } from './Rute.js';
 import { auswahl } from './Fang.js';
@@ -43,7 +43,7 @@ class Futter extends Basis {
         ev.preventDefault();
         const ai = this.aktuell('g1')[0];
         const art = ai === 5 ? (st.andere || 'Andere') : ARTEN[ai] || 'Boilies';
-        const f = feed.concat([{ time: jetzt().slice(0, 11) + (st.zeit || jetzt().slice(11)), kg: m, type: art, rod: z.text }]);
+        const f = feed.concat([{ time: zeitpunkt(st.zeit), kg: m, type: art, rod: z.text }]);
         if (await sicher(() => sessions.save(Object.assign({}, s, { feedings: f })))) { sessionStorage.setItem('krisiu-toast', kg(m) + ' ' + art + ' gespeichert'); go('Ansitz'); }
       }
     };

@@ -4,7 +4,8 @@ import mache from '../vorlagen/Fang.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { go, toast } from '../ui/app.js';
-import { jetzt, laufenderAnsitz, rutenVon } from '../ui/daten.js';
+import { jetzt, zeitpunkt, laufenderAnsitz, rutenVon } from '../ui/daten.js';
+import { parseLocal } from '../core/util.js';
 import { fangMerken, naechsterSchritt, eingerichtet } from './fangfluss.js';
 
 const ARTEN = ['Schuppi', 'Spiegler', 'Graser', 'Schleie', 'Andere'];
@@ -53,7 +54,10 @@ class Fang extends Basis {
     const g = String(st.gewicht || '').replace(',', '.').trim();
     if (g && !(Number(g) > 0 && Number(g) < 150)) return toast('Das Gewicht wirkt nicht plausibel.', { fehler: true });
     const vf = this.aktuell('g1');
-    const f = { s, art, gewichtKg: g ? Number(g) : null, zeit: jetzt().slice(0, 11) + (st.zeit || jetzt().slice(11)), foto: st.foto || null, nr, vorgefuettert: vf.length ? vf[0] === 0 : null };
+    // Gewählte Uhrzeit: nach Mitternacht gilt „23:50“ für gestern. Vor dem Beginn des Ansitzes zählt der Fang nicht mit – das sagen statt still wegspeichern.
+    const zeit = zeitpunkt(st.zeit), zt = parseLocal(zeit);
+    if (zt && zt.getTime() < s.startTs) return toast('Die Uhrzeit liegt vor dem Beginn des Ansitzes (' + s.start.slice(11) + ' Uhr). Bitte die Uhrzeit prüfen.', { fehler: true, ms: 5000 });
+    const f = { s, art, gewichtKg: g ? Number(g) : null, zeit, foto: st.foto || null, nr, vorgefuettert: vf.length ? vf[0] === 0 : null };
     fangMerken(f);
     const w = schritt || await naechsterSchritt(f);
     if (w === 'angaben') go('Rute', nr + '~fang'); else go('RuteWieVorher', nr + '~' + w);

@@ -16,7 +16,7 @@ import { getPosition } from '../core/geo.js';
 import { kartePrivat, istEingebaut, seeInhalt, seeLoeschen } from '../core/seen.js';
 import { halten, OHNE } from '../ui/halten.js';
 import { APP_NAME, APP_VERSION } from '../core/version.js';
-import { go, toast, sicher } from '../ui/app.js';
+import { go, toast, sicher, zurueckZu } from '../ui/app.js';
 import { jetzt, alleSeen, laufenderAnsitz } from '../ui/daten.js';
 import * as M from '../core/mitteilungen.js';
 import { auswahl } from './Fang.js';
@@ -60,13 +60,15 @@ class Mehr extends macheM(DCLogic) {
     const mit = d.seen.filter(l => l.privat);   // Startdatei eingelesen = Spots, Tiefen oder Kanten sind da
     const an = !!(d.server && M.erlaubnis() === 'granted');
     return {
+      zurueckLink: zurueckZu('Mehr', '#/Main'),
       seen: d.seen.map(l => Object.assign({ kurz: l.short, name: l.name, info: [ART[l.art], l.lat != null ? 'Wetter ✓' : 'ohne Lage – kein Wetter', l.karte ? 'Karte ✓' : 'ohne Karte', l.spots ? l.spots + ' Spots' : null].filter(Boolean).join(' · ') }, istEingebaut(l) ? OHNE : halten(this, 'see:' + l.id, () => this.seeWeg(l)))),
       hatLoeschbar: d.seen.some(l => !istEingebaut(l)),
       startTitel: mit.length ? 'Eingelesen ✓ – Spots und Tiefen für ' + mit.map(l => l.short).join(' und ') : 'Noch nicht eingelesen',
       startRand: mit.length ? '#00FF5E' : '#444444', startKnopf: mit.length ? S.grau : S.rot,
       einlesen: halt(() => dateiEinlesen(t => this.neu(t))),
-      sichern: halt(async () => { const b = await sicher(() => exportData({ photos: true })); if (b) await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json')); }),
-      csv: halt(async () => { const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true })); await sicher(() => handOut('krisiu-eintraege-' + jetzt().slice(0, 10) + '.csv', c, 'text/csv')); }),
+      sichern: halt(async () => { const b = await sicher(() => exportData({ photos: true })); if (!b) return; const wie = await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json'));
+        if (wie === 'downloaded') toast('Sicherung gespeichert – sie liegt bei deinen Downloads (krisiu-sicherung-' + jetzt().slice(0, 10) + '.json).', { ms: 6000 }); else if (wie === 'shared') toast('Sicherung weitergegeben ✓'); }),
+      csv: halt(async () => { const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true })); const wie = await sicher(() => handOut('krisiu-eintraege-' + jetzt().slice(0, 10) + '.csv', c, 'text/csv')); if (wie === 'downloaded') toast('Tabelle gespeichert – sie liegt bei deinen Downloads.', { ms: 5000 }); }),
       pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.'
         : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
       server: d.server || '', pushAn: an, pushKnopf: an ? 'Neu verbinden' : 'Mitteilungen einschalten', pushStil: an ? S.grau : S.rot,

@@ -117,7 +117,7 @@ class Schneider extends macheS(DCLogic) {
     const B = L.map(x => ({ w: x.s.weather && x.s.weather.windDir, d: druckTrend(x.s.weather), n: nachtKlasse(x.s.weather && x.s.weather.tempMinC), r: x.s.weather && isNum(x.s.weather.precipMm) ? (x.s.weather.precipMm >= 0.5 ? 1 : 0) : null, f: x.z.fische }));
     const echtMuster = n >= 5 ? muster(B) : null;
     const fischText = x => x.z.fische + (x.karpfen ? ' Karpfen' : x.z.fische === 1 ? ' Fisch' : ' Fische');
-    const teile = [F ? (L.filter(x => x.z.fische > 0).length === 1 ? 'einer mit ' + fischText(F) : L.filter(x => x.z.fische > 0).length + ' mit Fisch') : null,
+    const teile = [F ? (L.filter(x => x.z.fische > 0).length === 1 ? 'einer mit ' + F.z.fische + (F.karpfen ? ' Karpfen' : F.z.fische === 1 ? ' Fisch' : ' Fischen') : L.filter(x => x.z.fische > 0).length + ' mit Fisch') : null,
       S ? (L.filter(x => x.z.fische === 0).length === 1 ? 'ein Schneider' : L.filter(x => x.z.fische === 0).length + ' Schneider') : null].filter(Boolean);
     const echt = {
       pille: d.seen.map(l => l.short).join(' + ') || 'Alle Gewässer',

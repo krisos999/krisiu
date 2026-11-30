@@ -183,8 +183,8 @@ class BissKarte extends DCLogic {
     let krisiu;
     if (!B.length) krisiu = d.s ? 'In diesem Ansitz ist noch kein Biss mit Uhrzeit eingetragen.' : 'Hier ist noch kein Biss mit Uhrzeit eingetragen.';
     else if (!sel.length) krisiu = 'In diesem Fenster gab es keinen Biss. Schieb die Uhrzeit oder nimm „Alle“ beim Wind.';
-    else krisiu = sel.length + ' von ' + B.length + ' Bissen' + (gr.length ? ', davon ' + weich + ' von ' + gr.length + ' auf eher weichem Grund' : '') + (tMin !== null ? ' in ' + tiefText : '') + '.'
-      + (mitOrt < B.length ? ' ' + (B.length - mitOrt) + ' ohne Spot fehlen auf der Karte.' : '');
+    else krisiu = sel.length + ' von ' + B.length + ' Bissen' + (gr.length ? ', davon ' + weich + ' von ' + gr.length + ' auf eher weichem Grund' : '') + (tMin !== null ? (tiefen.length < sel.length ? ' – ' + tiefen.length + ' mit Spot in ' : ' in ') + tiefText : '') + '.'
+      + (mitOrt < B.length ? ' ' + (B.length - mitOrt === 1 ? '1 ohne Spot fehlt' : (B.length - mitOrt) + ' ohne Spot fehlen') + ' auf der Karte.' : '');
     // Ruten im Vergleich
     const ruten = d.ruten.map((r, i) => {
       const alle = sel.filter(b => b.rute === r.kurz), fa = alle.filter(b => b.fang).length;

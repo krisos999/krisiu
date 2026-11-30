@@ -156,11 +156,12 @@ class Ansitz extends DCLogic {
       frageAn: schritt === 'rute' || schritt === 'eintragen',
       schrittRute: schritt === 'rute', schrittEintragen: schritt === 'eintragen',
       nr,
-      rutenWahl: [1, 2, 3, 4].map(k => {
+      rutenWahl: Array.from({ length: Math.max(4, ...ruten.map(x => x.nr)) }, (_, i) => i + 1).map(k => {   // vier wie im Entwurf – bei mehr Ruten alle
         const r = ruten.find(x => x.nr === k), t = rutenText(r);
         return { nr: k, unter: t || 'noch nicht eingetragen', waehle: () => (t ? this.fehlbiss(k) : this.setState({ schritt: 'eintragen', nr: k })) };
       }),
       eingerichtetText: anzahl + ' eingerichtet',
+      auswertungLink: '#/Auswertung/' + s.id,   // die Auswertung dieses (laufenden) Ansitzes, nicht des letzten beendeten
       beobNeuLink: '#/Beobachtung', beobText: (n => (n ? n + ' notiert' : 'Text, Foto, Sprache'))(z.eintraege.filter(e => e.type === 'beobachtung').length),
       statsText: `${z.fische} ${z.fische === 1 ? 'Fisch' : 'Fische'} · ${z.bisse} ${z.bisse === 1 ? 'Biss' : 'Bisse'} · ${ruten.length} ${ruten.length === 1 ? 'Rute' : 'Ruten'}`,
       fehlbiss: () => this.setState({ schritt: 'rute' }),

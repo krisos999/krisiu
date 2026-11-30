@@ -6,9 +6,10 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
 import { lakes, entries } from '../core/repo.js';
-import { photosOf } from '../core/photos.js';
+import { photosOf, removePhoto } from '../core/photos.js';
 import { syncWeather } from '../core/weather-sync.js';
-import { go, toast, zahl, datumKurz } from '../ui/app.js';
+import { go, toast, sicher, zahl, datumKurz, zurueckZu } from '../ui/app.js';
+import { halten } from '../ui/halten.js';
 import { druckKlasse, tagesKlasse, regenKlasse } from '../ui/analyse.js';
 import { fotoVon, wetterZeile, kandidaten } from '../ui/fische.js';
 
@@ -27,6 +28,7 @@ class Faenge extends DCLogic {
   renderVals() {
     const d = this.props.daten, letzter = d.faenge[0];
     return {
+      zurueckLink: zurueckZu('Faenge', '#/Main'),
       anzahl: d.faenge.length + (d.faenge.length === 1 ? ' Fang' : ' Fänge'),
       karteLink: letzter ? '#/FangKarte/' + letzter.e.id : '#/Faenge',
       erkennenLink: d.kandidat ? '#/Wiederfang/' + d.kandidat.id : letzter ? '#/Wiederfang/' + letzter.e.id : '#/Fische',
@@ -54,7 +56,26 @@ class FangKarte extends macheK(DCLogic) {
   extra(st) {
     const d = this.props.daten; if (!d) return {};
     const { e, lake, rekord } = d, w = e.weather;
+    // Fang löschen: 2 Sekunden halten → Mülleimer → antippen (wie beim Ansitz). Das Foto geht mit weg.
+    const h = halten(this, 'fang', async () => {
+      if (!window.confirm('Diesen Fang löschen? ' + e.species + (isNum(e.weightKg) ? ' ' + kg(e.weightKg) : '') + ' vom ' + datumKurz(new Date(e.ts)) + ' ' + e.time.slice(11) + ' Uhr.')) return;
+      const weg = await sicher(async () => { for (const p of await photosOf(e.id)) await removePhoto(p.id); return entries.remove(e.id); });
+      if (weg) { toast('Fang gelöscht.'); location.hash = zurueckZu('FangKarte', '#/Faenge'); }
+    });
     return {
+      h, loeschText: h.muell ? 'Mülleimer antippen' : 'Löschen · 2 Sek. halten',
+      // Gewicht nachtragen oder ändern (oft wird erst nach dem Eintragen gewogen)
+      gewichtText: isNum(e.weightKg) ? 'Gewicht ändern' : 'Gewicht nachtragen',
+      gewichtAendern: async ev => {
+        if (ev) ev.preventDefault();
+        const v = window.prompt('Gewicht in Kilo, z. B. 12,4 (leer = kein Gewicht):', isNum(e.weightKg) ? String(e.weightKg).replace('.', ',') : '');
+        if (v === null) return;
+        const neu = await sicher(() => entries.save({ id: e.id, weightKg: v.trim() === '' ? null : v }));
+        if (!neu) return;
+        d.e = neu; d.rekord = istRekord(neu, (await entries.list()).filter(x => x.type === 'fang'));
+        this.forceUpdate(); toast(isNum(neu.weightKg) ? 'Gewicht gespeichert: ' + kg(neu.weightKg) : 'Gewicht entfernt.');
+      },
+      zurueckLink: zurueckZu('FangKarte', '#/Faenge'),
       pille: d.frisch ? 'Gespeichert ✓' : datumKurz(new Date(e.ts)),
       foto: st.foto || null, ohneFoto: !st.foto,
       art: e.species, gewicht: kg(e.weightKg),

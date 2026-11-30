@@ -3,7 +3,7 @@ import V from '../vorlagen/Auswertung.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { HOUR } from '../core/util.js';
-import { go, toast, sicher } from '../ui/app.js';
+import { go, toast, sicher, zurueckZu } from '../ui/app.js';
 import { halten } from '../ui/halten.js';
 import { stundenFuer, ansitzLoeschen } from '../ui/daten.js';
 import { faktoren, muster } from '../ui/analyse.js';
@@ -45,6 +45,7 @@ class Auswertung extends DCLogic {
         (bisse.length > 1 ? ' zwischen ' + tagUhr(bisse[0].ts) + ' und ' + tagUhr(bisse[bisse.length - 1].ts) + ' Uhr' : ' um ' + tagUhr(bisse[0].ts) + ' Uhr')
       : s.timed ? 'In diesem Ansitz ist kein Biss mit Uhrzeit eingetragen.' : 'Nachgetragen ohne Uhrzeiten – deshalb kein Muster nach Tageszeit oder Wetter.';
     return {
+      zurueckLink: zurueckZu('Auswertung', s.endTs == null ? '#/Ansitz' : '#/Main'),   // dorthin zurück, woher man kam (Logbuch, Start, Ansitz …)
       id: s.id, bissParam: s.lakeId + '~' + s.id, lernParam: s.lakeId + '~a~' + s.id,
       beobLink: '#/Beobachtungen/a~' + s.id, beobText: (n => (n ? n + ' notiert' : 'noch keine'))(z.eintraege.filter(e => e.type === 'beobachtung').length),
       kopf: 'Ansitz · ' + zeitraumKurz(s),

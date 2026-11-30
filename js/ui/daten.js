@@ -5,9 +5,19 @@ import { sag } from '../core/krisiu-texte.js';
 import { fetchPoint, loadHours } from '../core/weather.js';
 import { sunTimes, moonAt } from '../core/astro.js';
 import { tagesWerte, tagesSterne, beissfenster } from './analyse.js';
-import { toLocalIso, isNum, DAY, HOUR, compass } from '../core/util.js';
+import { toLocalIso, parseLocal, isNum, DAY, HOUR, compass } from '../core/util.js';
 
 export const jetzt = () => toLocalIso(new Date());
+/** Zeitpunkt aus einer gewählten Uhrzeit ("HH:MM"). Ohne Uhrzeit: jetzt. Liegt die Uhrzeit heute noch in der Zukunft
+ *  (nach Mitternacht „23:50“ eingetragen), ist gestern gemeint – sonst ließe sich ein Nachtfang nicht nachtragen. */
+export function zeitpunkt(hhmm) {
+  const j = jetzt();
+  if (!/^\d\d:\d\d$/.test(hhmm || '')) return j;
+  const heute = j.slice(0, 11) + hhmm, d = parseLocal(heute);
+  if (!d || d.getTime() <= Date.now() + 10 * 60000) return heute;
+  d.setDate(d.getDate() - 1);
+  return toLocalIso(d);
+}
 
 export async function alleSeen() {
   return (await lakes.list()).sort((a, b) => a.name.localeCompare(b.name, 'de'));

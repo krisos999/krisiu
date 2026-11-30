@@ -52,11 +52,11 @@ class Logbuch extends mache(DCLogic) {
         const neu = laeuft ? 'Läuft' : zuletzt && zuletzt.s.id === s.id && Date.now() - s.endTs < 36 * 3600e3 ? 'Neu' : null;
         return Object.assign({ da: true }, laeuft ? OHNE : halten(this, 'a:' + s.id, () => this.ansitzWeg(x)), {
           link: laeuft ? '#/Ansitz' : '#/Auswertung/' + s.id, titel: ansitzTitel(s), neu, rand: neu ? '#00FF5E' : '#2e2e2e',
-          info: [l ? l.short : null, dauer((s.endTs || Date.now()) - s.startTs), rutenVon(s).length + ' Ruten', wetterKurz(s.weather)].filter(Boolean).join(' · '),
+          info: [l ? l.short : null, dauer((s.endTs || Date.now()) - s.startTs), rutenVon(s).length + (rutenVon(s).length === 1 ? ' Rute' : ' Ruten'), wetterKurz(s.weather)].filter(Boolean).join(' · '),
           fische: fischText(x.z)
         });
       }),
-      rekordText: d.rekord ? d.rekord + ' Karpfen an einem Ansitz' : 'noch keiner',
+      rekordText: d.rekord ? d.rekord + (d.rekordKarpfen ? ' Karpfen' : d.rekord === 1 ? ' Fisch' : ' Fische') + ' an einem Ansitz' : 'noch keiner',
       jahr: String(new Date().getFullYear()),
       schneiderText: d.schneider + (d.schneider === 1 ? ' Schneider' : ' Schneider')
     };
@@ -68,5 +68,5 @@ dcSeite(V, Logbuch, async param => {
   const liste = await Promise.all([lauf, ...fertig].filter(Boolean).map(async s => ({ s, z: await zahlen(s) })));
   const fertigZ = liste.filter(x => x.s.endTs);
   const beobN = (await entries.list()).filter(e => e.type === 'beobachtung');
-  return { seen, liste, beobN, start: param || null, rekord: fertigZ.reduce((m, x) => Math.max(m, x.z.fische), 0), schneider: fertigZ.filter(x => !x.z.fische).length };
+  return { seen, liste, beobN, start: param || null, rekord: fertigZ.reduce((m, x) => Math.max(m, x.z.fische), 0), rekordKarpfen: (b => !b || / Karpfen$/.test(fischText(b.z)))(fertigZ.slice().sort((a, b) => b.z.fische - a.z.fische)[0]), schneider: fertigZ.filter(x => !x.z.fische).length };
 }, { auch: ['logbuch'] });

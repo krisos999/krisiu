@@ -92,7 +92,7 @@ class Sprache extends DCLogic {
       dauer: dauer(Date.now() - d.s.startTs), seeName: d.lake ? d.lake.name : 'Ansitz', heute: datumKurz(new Date()),
       sterne: sternFarben(n), sterneAria: n + ' von 5 Sternen',
       eingerichtetText: ruten.filter(eingerichtet).length + ' eingerichtet',
-      statsText: `${d.z.fische} ${d.z.fische === 1 ? 'Fisch' : 'Fische'} · ${d.z.bisse} ${d.z.bisse === 1 ? 'Biss' : 'Bisse'} · ${ruten.length} Ruten`
+      statsText: `${d.z.fische} ${d.z.fische === 1 ? 'Fisch' : 'Fische'} · ${d.z.bisse} ${d.z.bisse === 1 ? 'Biss' : 'Bisse'} · ${ruten.length} ${ruten.length === 1 ? 'Rute' : 'Ruten'}`
     };
   }
 }

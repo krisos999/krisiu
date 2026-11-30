@@ -5,6 +5,7 @@ import { DCLogic } from '../dc/laufzeit.js';
 import { isNum, DAY, HOUR } from '../core/util.js';
 import { mapOf, spotsOf } from '../core/repo.js';
 import { alleSeen, laufenderAnsitz, stundenFuer } from '../ui/daten.js';
+import { zurueckZu } from '../ui/app.js';
 import { tagesWerte } from '../ui/analyse.js';
 import { R8, RICHTUNG_NAME as NAME, uferSeiten, seitenName, abstand } from './ufer.js';
 
@@ -108,6 +109,7 @@ class WindSee extends DCLogic {
     const w = { x, dir, kmh, seiten, v, zonen: x.zonen, mitte: '171 190' };
     const n = d.seen.length;
     return {
+      zurueckLink: zurueckZu('WindSee', '#/ChancenHeute'),
       seeSpalten: Math.min(n, 3),
       seen: d.seen.map((y, i) => ({ text: y.lake.short, p: i === see, s: i === see ? chipAn : chipAus, k: () => this.setState({ see: i, tag: 0, dir: null }) })),
       pill: t ? t.k + ' ' + t.d + ' · ' + x.lake.short : 'Test · ' + x.lake.short,

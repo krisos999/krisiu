@@ -319,7 +319,7 @@ class Erweitert extends macheE(DCLogic) {
     return {
       id: s.id, kopf: 'Ansitz · ' + zeitraumKurz(s),
       hinweis: ohneZeit ? `${ohneZeit} ${ohneZeit === 1 ? 'Fisch hat' : 'Fische haben'} noch keine Uhrzeit – die fehlen hier. Mit echten Bisszeiten rechnet die App neu.` : null,
-      fische: String(z.fische), fischeArt: !z.fische ? 'keine' : alleKarpfen || !fische.length ? 'Karpfen' : nachFeld(fische, e => e.species).map(x => x.name).slice(0, 2).join(', '),
+      fische: String(z.fische), fischeArt: !z.fische ? 'keine' : alleKarpfen || !fische.length ? 'Karpfen' : (n => n.slice(0, 2).join(', ') + (n.length > 2 ? ' u. a.' : ''))(nachFeld(fische, e => e.species).map(x => x.name)),
       druck: dp == null ? '–' : (dp > 0 ? '+' : dp < 0 ? '−' : '±') + zahl(Math.abs(dp)), druckText: isNum(pa) && isNum(pe) ? r0(pa) + ' → ' + r0(pe) : 'Wetter fehlt',
       luft: isNum(tmin) ? (Math.round(tmin) === Math.round(tmax) ? minus(r0(tmin)) : minus(r0(tmin)) + '–' + minus(r0(tmax))) + ' °C' : '–', luftText,
       lage, keineLage: !lage.length,

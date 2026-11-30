@@ -11,7 +11,7 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
 import { settings } from '../core/repo.js';
-import { go, toast, zahl } from '../ui/app.js';
+import { go, toast, zahl, zurueckZu } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { beissfenster, STERNE_WORT } from '../ui/analyse.js';
 import { bewerte, platzTippWahl } from '../ui/planen.js';
@@ -198,7 +198,7 @@ class PlanTag extends macheT(DCLogic) {
       planInfo: d.plan ? planText(d.plan) : 'Noch kein Plan – Spots und Köder vorab festlegen', sterne: sterneListe(0), sterneAria: '', wort: st.r ? 'Keine Vorhersage' : '…',
       nacht: '–', nachtText: '', tag: '–', druck: '–', druckText: '', wind: '–', windText: '', wolken: '–', wolkenText: '', regen: '–', regenText: '',
       fenster: st.r ? 'Keine Vorhersage' : 'Einen Moment …', fensterText: st.r ? 'Für diesen Tag liegt noch keine Vorhersage vor.' : 'Die Vorhersage wird geholt.', beruht: '',
-      zurueckLink: sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen',
+      zurueckLink: zurueckZu('PlanTag', sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen'),
       // Bewegter Hintergrund nach dem Wetter des Tages (Sonne, Wolken, Regen, Schneeregen, Schnee); ohne Vorhersage bleibt er schwarz
       wetterBild: el => this.bild(el, x && x.t ? this.wetterArt(x.t) : null), wetterAria: x && x.t ? 'Wetter-Hintergrund: ' + this.wetterName(this.wetterArt(x.t)) : 'Wetter-Hintergrund',
       mitVorschau: false, vorschauText: '', vorschau: () => {}, mitWarum: false, warum: [], tipp: null };

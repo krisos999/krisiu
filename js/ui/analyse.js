@@ -65,7 +65,7 @@ export function faktoren(bisse) {
   const luft = zaehle(mitWetter, b => luftKlasse(w(b)));
   if (luft.n) {
     const t = mitWetter.map(b => w(b).tempC).filter(isNum);
-    out.push({ key: 'luft', label: 'Luft', wert: luft.top + ', ' + zahlDe(Math.min(...t), 0) + ' bis ' + zahlDe(Math.max(...t), 0) + ' °C', k: luft.k, n: luft.n, klasse: luft.top });
+    out.push({ key: 'luft', label: 'Luft', wert: luft.top + ', ' + (zahlDe(Math.min(...t), 0) === zahlDe(Math.max(...t), 0) ? '' : zahlDe(Math.min(...t), 0) + ' bis ') + zahlDe(Math.max(...t), 0) + ' °C', k: luft.k, n: luft.n, klasse: luft.top });
   }
   return out;
 }

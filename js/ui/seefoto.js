@@ -8,6 +8,7 @@ import { isNum } from '../core/util.js';
 /** Gewässer für Start und Fotos: wo zuletzt geangelt wurde (laufender Ansitz zuerst), aufgefüllt mit weiteren Gewässern mit Lage. */
 export function seenFuerStart(alle, lauf, fertig, anzahl = 1) {
   const mitLage = alle.filter(l => isNum(l.lat)), ids = [];
+  if (lauf && lauf.lakeId && !mitLage.some(l => l.id === lauf.lakeId)) return [];   // Ansitz an einem Gewässer ohne Lage: keine Sterne eines anderen Sees
   for (const s of [lauf, ...fertig]) if (s && s.lakeId && !ids.includes(s.lakeId) && mitLage.some(l => l.id === s.lakeId)) ids.push(s.lakeId);
   for (const l of mitLage) if (!ids.includes(l.id)) ids.push(l.id);
   return ids.slice(0, anzahl).map(id => mitLage.find(l => l.id === id));
@@ -23,6 +24,7 @@ function setze(short) {
 /** Kurzname des Gewässers im Blick (nur lokale Daten, kein Netz). */
 export async function seeImBlick() {
   const [lauf, fertig, alle] = await Promise.all([laufenderAnsitz(), beendeteAnsitze(), lakes.list()]);
+  if (lauf) { const eigen = alle.find(x => x.id === lauf.lakeId); if (eigen) return eigen.short; }
   const l = seenFuerStart(alle, lauf, fertig)[0];
   return l ? l.short : null;
 }

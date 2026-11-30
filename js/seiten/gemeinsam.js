@@ -2,11 +2,17 @@
 import { sessions } from '../core/repo.js';
 import { getPosition, nearestLake } from '../core/geo.js';
 import { go, toast, sicher } from '../ui/app.js';
-import { jetzt, alleSeen, beendeteAnsitze } from '../ui/daten.js';
+import { jetzt, alleSeen, beendeteAnsitze, laufenderAnsitz } from '../ui/daten.js';
 import { planFuer } from '../core/plaene.js';
 
 /** „Angeln starten“: Gewässer über den Standort erkennen und den Ansitz sofort beginnen. */
+let startet = false;
 export async function ansitzStarten() {
+  if (startet) return;                 // zweiter Tipp, während der Standort gesucht wird: kein zweiter Ansitz
+  startet = true;
+  try { return await starten(); } finally { startet = false; }
+}
+async function starten() {
   // Einmal fragen, ob Krisiu die Ansitz-Mitteilung (Biss! · Sprechen) zeigen darf – geht auch ohne eigenen Server.
   // Direkt beim Antippen fragen, solange das Handy den Tipp noch als Bedienung zählt.
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') window.dispatchEvent(new Event('krisiu-erlaubnis')); }).catch(() => {}); } catch (e) { /* alte Browser */ }
@@ -27,6 +33,7 @@ export async function ansitzStarten() {
 
 /** Legt den Ansitz an: Ruten wie beim letzten Ansitz am selben See (oder so viele wie gewählt), Mitteilung, weiter zum Ansitz. */
 export async function ansitzAnlegen(lake, ruten, erkannt, pos = null) {
+  if (await laufenderAnsitz()) return go('Ansitz');   // es läuft schon einer – nie zwei offene Ansitze
   const vorher = (await beendeteAnsitze()).find(s => s.lakeId === lake.id);
   const setups = vorher && Array.isArray(vorher.rodSetups) && vorher.rodSetups.length
     ? vorher.rodSetups.map((r, i) => Object.assign({}, r, { nr: i + 1 }))

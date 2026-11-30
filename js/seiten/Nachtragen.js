@@ -6,7 +6,7 @@ import { DCLogic } from '../dc/laufzeit.js';
 import { sessions } from '../core/repo.js';
 import { syncWeather } from '../core/weather-sync.js';
 import { toLocalIso } from '../core/util.js';
-import { go, sicher, toast } from '../ui/app.js';
+import { go, sicher, toast, zurueckZu } from '../ui/app.js';
 import { alleSeen, beendeteAnsitze, rutenVon } from '../ui/daten.js';
 import { eingerichtet } from './fangfluss.js';
 
@@ -25,6 +25,7 @@ class Nachtragen extends mache(DCLogic) {
     const ruten = letzter ? rutenVon(letzter).filter(eingerichtet) : [];
     const wie = (this.state.wie === undefined ? true : this.state.wie) && ruten.length > 0;
     return Object.assign(v, {
+      zurueckLink: zurueckZu('Nachtragen', '#/Main'),
       seen: d.seen.map((l, k) => ({ text: l.short, p: k === i, s: k === i ? AN : AUS, k: () => this.setState({ i: k }) })),
       wieZuletzt: wie,
       rutenText: wie ? ruten.map(r => 'Rute ' + r.nr + (r.spot ? ' ' + r.spot : '') + ((r.koeder || []).length ? ' · ' + r.koeder.join(', ') : '')).join(', ') : ruten.length ? 'Ruten danach einzeln eintragen' : 'Noch keine Ruten am ' + lake.short + ' eingetragen',

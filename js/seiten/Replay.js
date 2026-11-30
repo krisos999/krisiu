@@ -68,6 +68,7 @@ class Replay extends mache(DCLogic) {
     const r = super.renderVals(), d = this.props.daten;
     if (!d) return r;
     return Object.assign(r, {
+      zurueckLink: '#/Auswertung/' + d.id,   // die Auswertung dieses Ansitzes (nicht die des letzten)
       pille: d.pille, unter: d.unter, quelle: d.quelle, fussnote: d.fussnote,
       karteRef: el => this.karte(el), zeitRef: el => this.zeitleiste(el)
     });
@@ -181,6 +182,7 @@ dcSeite(V, Replay, async id => {
   const ohneZeit = Math.max(0, z.fische - a.fische.length);
   const ersterBiss = bisse.length ? (bisse[0].ts - t0) / HOUR : 0;
   return {
+    id: s.id,
     D: { P, T, WD, R, NACHT, ECHO: [], BISS, FAHRT: [], WASSER, EV },
     h0: Math.max(0, Math.min(N - 1, ersterBiss - 1)), pLo, pSpan, hm, ticks, alleBisse: bisse.map(b => ({ t: (b.ts - t0) / HOUR })),
     uhr: h => { const t = new Date(t0 + h * HOUR); return TAG[t.getDay()] + ' ' + t.getDate() + '.' + (t.getMonth() + 1) + '. · ' + t.getHours() + ':' + p2(Math.floor(t.getMinutes() / 15) * 15) + ' Uhr'; },
@@ -189,7 +191,7 @@ dcSeite(V, Replay, async id => {
     pille: zeitraumKurz(s) + ' · ' + lake.short,
     quelle: map ? (map.source || '').split(' · ')[0] : '',
     fussnote: ((ohneZeit ? ' ' + ohneZeit + (karpfen ? ' Karpfen' : ' Fische') + ' ohne Uhrzeit fehlen hier – trag die Bisszeiten nach.' : '')
-      + (bisse.length > BISS.length ? ' ' + (bisse.length - BISS.length) + ' Bisse ohne Spot stehen nur in der Liste.' : '')).trim()
+      + (bisse.length > BISS.length ? ' ' + (bisse.length - BISS.length === 1 ? '1 Biss ohne Spot steht' : (bisse.length - BISS.length) + ' Bisse ohne Spot stehen') + ' nur in der Liste.' : '')).trim()
   };
 }, { auch: ['replay'] });
 

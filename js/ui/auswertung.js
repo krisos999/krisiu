@@ -263,7 +263,7 @@ route('rekorde', async lakeId => {
     const d = new Date(e.ts - 12 * HOUR); const k = d.toDateString(); nacht.set(k, (nacht.get(k) || []).concat([e]));
   });
   const best = [...nacht.values()].sort((a, b) => b.length - a.length)[0];
-  zeilen.push(['Meiste Bisse in einer Nacht', best ? 'Nacht zum ' + datumKurz(new Date(best[best.length - 1].ts)) : 'noch keine Nachtbisse mit Uhrzeit', best ? String(best.length) : '–', null]);
+  zeilen.push(['Meiste Bisse in einer Nacht', best ? 'Nacht zum ' + datumKurz(new Date(new Date(best[0].ts - 12 * HOUR).setHours(36, 0, 0, 0))) : 'noch keine Nachtbisse mit Uhrzeit', best ? String(best.length) : '–', null]);
   return seite([
     h('div', { class: 'block', style: 'gap:16px' }, kopf({ zurueck: 'logbuch', pille: 'Deine Bestwerte' }), h('h1', {}, 'Rekorde')),
     seen.length > 1 ? chips(seen.map(l => [l.id, l.short]), lake.id, { onchange: v => go('rekorde', v) }) : null,

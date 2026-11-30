@@ -1,5 +1,27 @@
 // Logik aus dem Design-Entwurf (unverändert) – als Grundlage für js/seiten/FangKarte.js.
 export default function (DCLogic) {
+// Löschen wie am Handy gewohnt: 2 Sekunden gedrückt halten → Mülleimer erscheint → antippen. Kurz tippen bleibt normales Tippen.
+function haltenFuer(self, k, weg) {
+  const st = self.state || {}, drueckt = st.drueckt === k, muell = st.muell === k;
+  const stop = () => { clearTimeout(self._halt); self._halt = null; if ((self.state || {}).drueckt === k) self.setState({ drueckt: null }); };
+  const aus = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } };
+  return {
+    runter: (e) => {
+      if ((e.button || 0) > 0 || muell) return;
+      clearTimeout(self._halt); self._hx = e.clientX; self._hy = e.clientY; self._lang = false;
+      self.setState({ drueckt: k, muell: null });
+      self._halt = setTimeout(() => { self._halt = null; self._lang = true; self.setState({ drueckt: null, muell: k }); try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) { /* ohne Vibration */ } }, 2000);
+    },
+    bewegt: (e) => { if (self._halt && Math.hypot(e.clientX - self._hx, e.clientY - self._hy) > 12) stop(); },
+    hoch: () => { stop(); if (self._lang) { self._lang = false; self._schluckBis = Date.now() + 600; } },
+    menue: (e) => { e.preventDefault(); },
+    klick: (e) => { if (Date.now() < (self._schluckBis || 0)) { self._schluckBis = 0; aus(e); return; } if (muell) { aus(e); self.setState({ muell: null }); } },
+    weg: (e) => { aus(e); self._schluckBis = 0; self.setState({ muell: null }); weg(); },
+    drueckt: drueckt, muell: muell,
+    fuell: 'position: absolute; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none; background: rgba(255, 59, 48, 0.28); transform-origin: left center; transform: scaleX(' + (drueckt ? 1 : 0) + '); transition: ' + (drueckt ? 'transform 2s linear' : 'none')
+  };
+}
+const OHNE_HALTEN = { runter: () => {}, bewegt: () => {}, hoch: () => {}, menue: () => {}, klick: () => {}, weg: () => {}, drueckt: false, muell: false, fuell: 'display: none' };
 class Component extends DCLogic {
 gruppen() { return {}; }
 renderVals() {
@@ -46,7 +68,7 @@ clearTimeout(this._t);
 this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
 }
 componentWillUnmount() { clearTimeout(this._t); }
-extra(st) { return {}; }
+extra(st) { const h = haltenFuer(this, 'fang', () => { let ja = false; try { ja = window.confirm('Diesen Fang löschen?'); } catch (x) {} if (ja) location.href = 'Faenge.dc.html'; }); return { gewichtText: 'Gewicht ändern', gewichtAendern: (e) => { if (e && e.preventDefault) e.preventDefault(); this.zeige('In der App trägst du hier das Gewicht nach oder änderst es.'); }, h: h, loeschText: h.muell ? 'Mülleimer antippen' : 'Löschen · 2 Sek. halten' }; }
 }
 return Component;
 }
