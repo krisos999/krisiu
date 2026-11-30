@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.27.3';
+const VERSION = '0.27.4';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -12,9 +12,10 @@ const SHELL = [
   './bilder/0004afd187b40af36d6134149a1b594b.jpg',
   './bilder/0d411900a556a57717da744db5b3a719.jpg',
   './bilder/2ce6df92f7e397741f59b1d5056301db.jpg',
+  './bilder/4d6b0a5bf74bd2afb00c7211303488b4.jpg',
   './bilder/51673d9fe4a98ae2676431776d6acb73.jpg',
+  './bilder/559d87b043690f2815329a5d8b5be84d.jpg',
   './bilder/5caae0a988312754168c867dedc2b12a.jpg',
-  './bilder/71fb7c7c6fe4498ff0d76fb6ca87d9b5.jpg',
   './bilder/77abdb7001c06915a724f444f3458721.jpg',
   './bilder/7a040051dacf459ed0355b830ebe4ed8.jpg',
   './bilder/7ac1e381b42ca4bef4ad6f095db7d31a.jpg',
@@ -22,7 +23,6 @@ const SHELL = [
   './bilder/8e2fbecf12d2e40f78ee27ac5fa9b67f.jpg',
   './bilder/9532eb80e60afabf5c91ca22ee5ffe89.jpg',
   './bilder/9592e844d4ae503cf0fe35160a86f22c.jpg',
-  './bilder/9cd7a36a2cd245f4573104128dd062dc.jpg',
   './bilder/a59119d3791e9cdc089a1b616aab3724.jpg',
   './bilder/c5b481667973f229326c47fac3e30cd0.jpg',
   './bilder/d2fd7d81b807636428231a79c8bd267a.jpg',
