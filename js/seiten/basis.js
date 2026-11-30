@@ -9,7 +9,7 @@ const stile = new Set();
 export function dcSeite(modul, Logik, laden, { auch = [] } = {}) {
   const render = async param => {
     if (modul.stil && !stile.has(modul.name)) {
-      const st = document.createElement('style'); st.dataset.seite = modul.name; st.textContent = modul.stil;
+      const st = document.createElement('style'); st.dataset.stil = modul.name; st.textContent = modul.stil;   // data-stil, nicht data-seite: sonst trifft [data-seite=…] auch den Stil
       document.head.append(st); stile.add(modul.name);
     }
     if (!knoten.has(modul.name)) knoten.set(modul.name, vorlage(modul.html));

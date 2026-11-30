@@ -88,7 +88,7 @@ class Main extends DCLogic {
         if (!bw || !bw.b) return null;
         const n = bw.b.sterne;
         return { see: see.short, link: '#/PlanTag/' + see.id + '~' + iso(tag) + '~tn', sterne: [0, 1, 2, 3, 4].map(i => (i < n ? ROT : AUS)),
-          aria: see.short + ' heute: ' + n + ' von 5 Sternen', text: TAG_WORT[n] + (bw.fenster ? ' · ' + fensterKurz(bw.fenster) : '') };
+          aria: see.short + ' heute: ' + n + ' von 5 Sternen, ' + TAG_WORT[n] + (bw.fenster ? ', ' + fensterKurz(bw.fenster) : '') };   // nur Sterne sichtbar (Wunsch 30.11.)
       } catch (e) { return null; }   // kein Netz
     }));
     if (this.weg) return;
