@@ -5,13 +5,13 @@ renderVals() {
 const s = this.state || {};
 const DD = this.props.daten || {};
 const D = DD.D;
-if (!D) return { log: [], echos: [], bisse: [], tempi: [], logLeer: true, uhr: "", hMax: 0 };
+if (!D) return { log: [], echos: [], bisse: [], ruten: [], tempi: [], logLeer: true, uhr: "", hMax: 0 };
 const NN = Math.max(1, D.P.length - 1);
 const h = s.h === undefined ? DD.h0 : s.h;
 const i = Math.min(NN, Math.floor(h));
 const komma = (v, n) => v.toFixed(n === undefined ? 1 : n).replace('.', ',');
 const NAME = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-const wd = D.WD[i]; const wName = NAME[Math.floor(((wd % 360) + 22.5) / 45) % 8];
+const wd = D.WD[i]; const wName = NAME[Math.floor(((wd % 360) + 22.5) / 45) % 8]; const wk = D.WK ? D.WK[i] : null; const ufer = (D.UFER || {})[wName] || { auf: '', lee: '' }; const ruten = (D.RUTEN || []).filter((q) => h >= q.von && h < q.bis).map((q) => ({ nr: String(q.nr), farbe: q.farbe, x: q.x, ty: q.y + 4.5, rx: q.x - 8, ry: q.y - 8, d: D.PLATZ ? 'M' + D.PLATZ[0] + ' ' + D.PLATZ[1] + 'L' + q.x + ' ' + q.y : '' }));
 const nachtAn = D.NACHT.some((n) => h >= n[0] && h < n[1]);
 let dunkel = 0.08;
 D.NACHT.forEach((n) => { const a = n[0], b = n[1]; if (h >= a && h < b) { dunkel = Math.max(dunkel, Math.min(0.58, 0.08 + 0.5 * Math.min(1, (h - a) / 0.75, (b - h) / 0.75))); } });
@@ -36,7 +36,9 @@ tageszeit: nachtAn ? 'Nacht' : 'Tag',
 nachtStil: 'position: absolute; left: 0; top: 0; width: 342px; height: 290px; background: #000814; opacity: ' + dunkel.toFixed(2) + '; transition: opacity 0.3s',
 regenD, regenDeck: r > 0 ? String(Math.min(0.9, 0.35 + r * 0.4)) : '0',
 echos, bisse, bootAn: boot,
-windDreh: 'rotate(' + ((wd + 180) % 360) + ')', windText: 'aus ' + wName,
+windDreh: 'rotate(' + ((wd + 180) % 360) + ')', windText: 'aus ' + wName + (wk == null ? '' : ' · ' + Math.round(wk) + ' km/h'),
+aufD: ufer.auf, leeD: ufer.lee, mitUfer: !!D.UFER && Object.keys(D.UFER).length > 0, ruten,
+windFeld: 'translate(' + (D.MITTE || [171, 145]).join(' ') + ') rotate(' + ((wd + 180) % 360) + ')', windFeldDeck: D.MITTE ? (wk != null && wk < 8 ? '0.45' : '0.85') : '0',
 karteAria: 'Karte um ' + hm(h) + ' Uhr: Wind aus ' + wName + ', ' + echos.length + ' Echos, ' + bisse.length + ' Bisse',
 luft: komma(D.T[i]) + '°', druck: Math.round(D.P[i]) + (pTrend < -0.5 ? '↓' : pTrend > 0.5 ? '↑' : '→'), wind: wName, regen: komma(r), wasser,
 kopfD: 'M' + xp(h).toFixed(1) + ' 8V128', kopfX: xp(h).toFixed(1), kopfY: yp(pv).toFixed(1),

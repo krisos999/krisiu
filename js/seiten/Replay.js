@@ -9,7 +9,8 @@ import { isNum, HOUR } from '../core/util.js';
 import { mapOf, spotsOf } from '../core/repo.js';
 import { zahl, go } from '../ui/app.js';
 import { stundenFuer } from '../ui/daten.js';
-import { rutenLagen, rutenZeichnung } from './rutenkarte.js';
+import { rutenLagen } from './rutenkarte.js';
+import { R8, uferSeiten } from './ufer.js';
 import { ladeAnsitz } from '../ui/auswertung.js';
 import { naechte, istKarpfen } from '../ui/analyse.js';
 import { sunTimes } from '../core/astro.js';
@@ -19,7 +20,6 @@ const W = 342, H = 290;
 const f1 = v => Math.round(v * 10) / 10;
 const TAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const p2 = n => String(n).padStart(2, '0');
-const R8 = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
 
 function rahmen(map, pts) {
   let vx, vy, vw, vh;
@@ -45,9 +45,9 @@ class Replay extends mache(DCLogic) {
     const o = m.lines.map(l => l.art === 'loch' ? `<path d="${pfad(l.pts)}" fill="#000000" fill-opacity="0.35" stroke="#ece8dc" stroke-opacity="0.8" stroke-width="1"></path>`
       : '');   // Ufer und Inseln zeigt das Luftbild selbst – keine weiße Linie
     d.zonen.forEach(s => o.push(`<ellipse cx="${X(s.x)}" cy="${Y(s.y)}" rx="40" ry="24" fill="#00FF5E" fill-opacity="0.10" stroke="#00FF5E" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="5 4"></ellipse><text x="${X(s.x)}" y="${f1(Y(s.y) - 30)}" fill="#ece8dc" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow, sans-serif" font-size="12" font-weight="700" text-anchor="middle">${s.name.replace(/</g, '&lt;')}</text>`));
-    // Ruten des Ansitzes (auch die Plätze vor dem Umlegen); ohne eingetragene Ruten nur der Angelplatz
-    if (d.platz && d.linien.length) o.push(...rutenZeichnung(d.platz, d.linien, X, Y, H));
-    else if (d.platz) o.push(`<circle cx="${X(d.platz.x)}" cy="${Y(d.platz.y)}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`);
+    // Angelplatz fest; Ruten, Wind und Ufer kommen je Uhrzeit aus der Vorlage (D.RUTEN, D.UFER)
+    if (d.platz) o.push(`<circle cx="${X(d.platz.x)}" cy="${Y(d.platz.y)}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`,
+      `<text x="${f1(X(d.platz.x) - 10)}" y="${f1(Y(d.platz.y) + 4)}" fill="#ece8dc" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow, sans-serif" font-size="12" font-weight="600" text-anchor="end">${String((d.platz.name || 'Angelplatz').split(' (')[0]).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`);
     el.innerHTML = `<img src="${m.image}" alt="" style="position: absolute; left: ${X(0)}px; top: ${Y(0)}px; width: ${f1(m.w * v.sc)}px; height: ${f1(m.h * v.sc)}px; display: block; max-width: none">`
       + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position: absolute; left: 0; top: 0">${o.join('')}</svg>`;
   }
@@ -159,6 +159,16 @@ dcSeite(V, Replay, async id => {
   const linien = rutenLagen(s).linien;
   const pts = bisse.filter(b => b.spotXY).map(b => [b.spotXY.x, b.spotXY.y]).concat(linien.map(l => [l.x, l.y])).concat(platz ? [[platz.x, platz.y]] : []);
   const v = map ? rahmen(map, pts) : { vx: 0, vy: 0, vw: W, vh: H, sc: 1 };
+  // Je Uhrzeit: wo jede Rute lag (Stunden ab Beginn), und je Windrichtung das Ufer im Wind und das ruhige Ufer
+  const VX = x => f1((x - v.vx) * v.sc), VY = y => f1((y - v.vy) * v.sc);
+  const RUTEN = linien.map(l => ({ nr: l.nr, farbe: l.farbe, x: VX(l.x), y: VY(l.y), von: (l.vonTs - t0) / HOUR, bis: l.bisTs ? (l.bisTs - t0) / HOUR : 1e9 }));
+  const WK = Array.from({ length: N }, (_, i) => { const x = hours.find(hh => hh.t === t0 + i * HOUR); return x && isNum(x.windKmh) ? x.windKmh : null; });
+  const UFER = {};
+  if (map) {
+    const pfad = teile => teile.map(l => { const o = []; l.forEach(p => { const q = [VX(p[0]), VY(p[1])], z = o[o.length - 1]; if (!z || Math.hypot(q[0] - z[0], q[1] - z[1]) >= 2.5) o.push(q); }); return o.length > 1 ? 'M' + o.map(q => q[0] + ' ' + q[1]).join('L') : ''; }).join('');
+    R8.forEach(r => { const u = uferSeiten(map, r); UFER[r] = { auf: pfad(u.auf), lee: pfad(u.lee) }; });
+  }
+  const SR = map ? seeRahmen(map) : null;
   const BISS = bisse.filter(b => b.spotXY).map((b, k) => ({ t: (b.ts - t0) / HOUR, x: f1((b.spotXY.x - v.vx) * v.sc + Math.sin(k * 2.3) * 6), y: f1((b.spotXY.y - v.vy) * v.sc + Math.cos(k * 1.7) * 5) }));
   const zonenNamen = new Set(bisse.map(b => b.spotName).filter(Boolean));
   const zonen = spots.filter(x => zonenNamen.has(x.name) && x.x != null);
@@ -187,7 +197,7 @@ dcSeite(V, Replay, async id => {
   const ersterBiss = bisse.length ? (bisse[0].ts - t0) / HOUR : 0;
   return {
     id: s.id,
-    D: { P, T, WD, R, NACHT, ECHO: [], BISS, FAHRT: [], WASSER, EV },
+    D: { P, T, WD, WK, R, NACHT, ECHO: [], BISS, FAHRT: [], WASSER, EV, RUTEN, UFER, MITTE: SR ? [VX(SR.x + SR.w / 2), VY(SR.y + SR.h / 2)] : null, PLATZ: platz && map ? [VX(platz.x), VY(platz.y)] : null },
     h0: Math.max(0, Math.min(N - 1, ersterBiss - 1)), pLo, pSpan, hm, ticks, alleBisse: bisse.map(b => ({ t: (b.ts - t0) / HOUR })),
     uhr: h => { const t = new Date(t0 + h * HOUR); return TAG[t.getDay()] + ' ' + t.getDate() + '.' + (t.getMonth() + 1) + '. · ' + t.getHours() + ':' + p2(Math.floor(t.getMinutes() / 15) * 15) + ' Uhr'; },
     teilen: comp => videoTeilen(comp),

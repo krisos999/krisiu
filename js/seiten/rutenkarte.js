@@ -7,18 +7,32 @@ export const KW = 342, KH = 300;
 const f1 = v => Math.round(v * 10) / 10;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-/** Lagen aller Ruten (für die Karte) und eine Zeile je Rute (für Listen). */
+/** Lagen aller Ruten (für die Karte) und eine Zeile je Rute (für Listen).
+ *  Jede Lage: Nummer, Farbe, alt (vor dem Umlegen), zeit („bis 18:05“ / „ab 18:05“, nur wenn die Rute umgelegt wurde), vonTs/bisTs. */
 export function rutenLagen(s) {
   const liste = [], linien = [];
   if (!s) return { liste, linien };
   const verlauf = s.rodSetupsVerlauf || [];
-  const uhr = t => new Date(t).getHours();
+  const uhr = t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const ms = t => (t ? Date.parse(t) : null);
   rutenVon(s).forEach(r => {
     const farbe = FARBEN[(r.nr - 1) % FARBEN.length], kurz = 'R' + r.nr;
-    const alt = verlauf.filter(x => x.nr === r.nr);
-    const lagen = alt.concat([r]).filter(x => x.kx != null);
-    lagen.forEach(x => linien.push({ x: x.kx, y: x.ky, farbe, text: lagen.length < 2 ? kurz : x.bis ? kurz + ' bis ' + uhr(x.bis) + ' Uhr' : kurz + ' ab ' + uhr(x.seit) + ' Uhr' }));
-    const spots = alt.concat([r]).map(x => x.spot).filter(Boolean);
+    const alt = verlauf.filter(x => x.nr === r.nr).sort((p, q) => (ms(p.bis) || 0) - (ms(q.bis) || 0));
+    const alle = alt.concat([r]);
+    // Plätze nacheinander; blieb die Rute liegen (nur Köder oder Montage geändert), ist das derselbe Platz
+    const lagen = [];
+    alle.forEach((x, k) => {
+      if (x.kx == null) return;
+      const vonTs = ms(x.seit) || (k > 0 ? ms(alle[k - 1].bis) : null) || s.startTs, bisTs = ms(x.bis);
+      const l = lagen[lagen.length - 1];
+      if (l && Math.hypot(l.x - x.kx, l.y - x.ky) < 1 && (!l.bisTs || Math.abs(l.bisTs - vonTs) < 60000)) l.bisTs = bisTs;
+      else lagen.push({ x: x.kx, y: x.ky, vonTs, bisTs });
+    });
+    lagen.forEach(l => {
+      const zeit = lagen.length < 2 ? '' : l.bisTs ? 'bis ' + uhr(l.bisTs) : 'ab ' + uhr(l.vonTs);
+      linien.push({ x: l.x, y: l.y, farbe, nr: r.nr, alt: !!l.bisTs, zeit, vonTs: l.vonTs, bisTs: l.bisTs, text: kurz + (zeit ? ' ' + zeit : '') });
+    });
+    const spots = alle.map(x => x.spot).filter(Boolean);
     const letzte = alt.length ? alt[alt.length - 1].bis : null;
     liste.push({ kurz, farbe, name: 'Rute ' + r.nr + (spots.length ? ' · ' + [...new Set(spots)].join(' → ') : ''),
       info: letzte ? 'umgelegt am ' + new Date(letzte).getDate() + '.' + (new Date(letzte).getMonth() + 1) + '. um ' + new Date(letzte).getHours() + ' Uhr'
@@ -44,25 +58,36 @@ export function ausschnitt(map, punkte, nah = false) {
   return { vx, vy, vw, vh, sc: KW / vw };
 }
 
-/** Angelplatz, gestrichelte Linien und Marken der Ruten. Die Namen weichen einander aus: unter, über, rechts oder links der Marke. */
+/** Marke einer Rute: Kästchen mit ihrer Nummer. Aktueller Platz gefüllt, Platz vor dem Umlegen nur umrandet. */
+export function rutenMarke(lx, ly, l) {
+  return `<rect x="${f1(lx - 8)}" y="${f1(ly - 8)}" width="16" height="16" rx="3" fill="${l.alt ? '#000000' : l.farbe}" stroke="${l.alt ? l.farbe : '#000000'}" stroke-width="${l.alt ? 2 : 1.5}"></rect>`
+    + `<text x="${f1(lx)}" y="${f1(ly + 4.5)}" fill="${l.alt ? l.farbe : '#000000'}" font-family="Barlow Condensed, sans-serif" font-size="13" font-weight="700" text-anchor="middle">${l.nr}</text>`;
+}
+
+/** Angelplatz, gestrichelte Linien und Marken der Ruten. Wurde eine Rute umgelegt, steht „bis 18:05“ / „ab 18:05“ direkt an der Marke –
+ *  aber nur, wenn dort Platz ist (die Nummer in der Marke sagt immer, welche Rute es ist). */
 export function rutenZeichnung(platz, linien, X, Y, hoehe = KH) {
   const o = [];
   const pn = platz ? (platz.name || 'Angelplatz').split(' (')[0] : '';
   const px = platz ? X(platz.x) : 0, py = platz ? Y(platz.y) : 0;
-  const belegt = linien.map(l => [X(l.x) - 8, Y(l.y) - 8, X(l.x) + 8, Y(l.y) + 8]);
+  const belegt = linien.map(l => [X(l.x) - 10, Y(l.y) - 10, X(l.x) + 10, Y(l.y) + 10]);
   if (platz) belegt.push([px - 12 - pn.length * 6.4, py - 9, px + 8, py + 9]);
   const drin = k => k[0] >= 2 && k[2] <= KW - 2 && k[1] >= 2 && k[3] <= hoehe - 2;
-  const decke = k => belegt.reduce((m, q) => m + Math.max(0, Math.min(k[2], q[2]) - Math.max(k[0], q[0])) * Math.max(0, Math.min(k[3], q[3]) - Math.max(k[1], q[1])), 0);
+  const frei = k => drin(k) && !belegt.some(q => k[0] < q[2] && k[2] > q[0] && k[1] < q[3] && k[3] > q[1]);
+  if (platz) linien.forEach(l => o.push(`<path d="M${px} ${py}L${X(l.x)} ${Y(l.y)}" stroke="${l.farbe}" stroke-width="1.8" stroke-dasharray="6 5" fill="none" opacity="${l.alt ? 0.5 : 1}"></path>`));
   linien.forEach(l => {
-    const lx = X(l.x), ly = Y(l.y), tw = l.text.length * 6.2 + 6;
-    const mitte = (dy) => ['middle', lx, ly + dy, [lx - tw / 2, ly + dy - 12, lx + tw / 2, ly + dy + 4]];
-    const seite = (r, dy) => r ? ['start', lx + 11, ly + dy + 4.5, [lx + 9, ly + dy - 8, lx + 11 + tw, ly + dy + 8]] : ['end', lx - 11, ly + dy + 4.5, [lx - 11 - tw, ly + dy - 8, lx - 9, ly + dy + 8]];
-    const lagen = [mitte(26), mitte(-12), seite(1, 0), seite(0, 0), seite(1, -16), seite(0, -16), seite(1, 16), seite(0, 16), mitte(42), mitte(-28), seite(1, -32), seite(0, -32), seite(1, 32), seite(0, 32), mitte(58), mitte(-44)].filter(k => drin(k[3]));
-    const g = lagen.find(k => !decke(k[3])) || lagen.slice().sort((p, q) => decke(p[3]) - decke(q[3]))[0] || mitte(26);
+    const lx = X(l.x), ly = Y(l.y);
+    o.push(rutenMarke(lx, ly, l));
+    if (!l.zeit) return;
+    const tw = l.zeit.length * 5.8 + 6;
+    const lagen = [['start', lx + 12, ly + 4.5, [lx + 10, ly - 8, lx + 12 + tw, ly + 8]], ['end', lx - 12, ly + 4.5, [lx - 12 - tw, ly - 8, lx - 10, ly + 8]],
+      ['middle', lx, ly + 23, [lx - tw / 2, ly + 11, lx + tw / 2, ly + 27]], ['middle', lx, ly - 13, [lx - tw / 2, ly - 26, lx + tw / 2, ly - 10]],
+      ['start', lx + 10, ly - 11, [lx + 8, ly - 24, lx + 10 + tw, ly - 8]], ['end', lx - 10, ly - 11, [lx - 10 - tw, ly - 24, lx - 8, ly - 8]],
+      ['start', lx + 10, ly + 21, [lx + 8, ly + 9, lx + 10 + tw, ly + 25]], ['end', lx - 10, ly + 21, [lx - 10 - tw, ly + 9, lx - 8, ly + 25]]];
+    const g = lagen.find(k => frei(k[3]));
+    if (!g) return;
     belegt.push(g[3]);
-    if (platz) o.push(`<path d="M${px} ${py}L${lx} ${ly}" stroke="${l.farbe}" stroke-width="1.8" stroke-dasharray="6 5" fill="none"></path>`);
-    o.push(`<rect x="${f1(lx - 5)}" y="${f1(ly - 5)}" width="10" height="10" rx="2" fill="#000000" stroke="${l.farbe}" stroke-width="2"></rect>`,
-      `<text x="${f1(g[1])}" y="${f1(g[2])}" fill="${l.farbe}" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-size="12.5" font-weight="700" text-anchor="${g[0]}">${esc(l.text)}</text>`);
+    o.push(`<text x="${f1(g[1])}" y="${f1(g[2])}" fill="${l.farbe}" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-size="12.5" font-weight="700" text-anchor="${g[0]}">${esc(l.zeit)}</text>`);
   });
   if (platz) o.push(`<circle cx="${px}" cy="${py}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`,
     `<text x="${f1(px - 10)}" y="${f1(py + 4)}" fill="#ece8dc" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow, sans-serif" font-size="12" font-weight="600" text-anchor="end">${esc(pn)}</text>`);
