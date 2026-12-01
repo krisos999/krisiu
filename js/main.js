@@ -53,20 +53,8 @@ import './seiten/Mehr.js';
 import './seiten/uebergang.js';
 import { schnellLesen, schnellZiel, schnellDanach } from './ui/schnellstart.js';
 
-/** Beim Öffnen der App kurz das Motto zeigen (einmal je App-Start; Tippen blendet es sofort aus). */
-function motto() {
-  try { if (sessionStorage.getItem('krisiu-motto')) return; sessionStorage.setItem('krisiu-motto', '1'); } catch (e) { return; }
-  const m = document.createElement('div');
-  m.className = 'motto'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Wie eine echte Session mit Christoph.');
-  m.innerHTML = '<span class="motto-k">K<i></i></span><p>WIE EINE ECHTE SESSION<br><em>MIT CHRISTOPH.</em></p>';
-  const weg = () => { m.classList.add('weg'); setTimeout(() => m.remove(), 450); };
-  m.addEventListener('click', weg); setTimeout(weg, 2200);
-  document.body.appendChild(m);
-}
-
 async function start() {
-  const schnell = schnellLesen();   // Schnellstart vom App-Symbol: ohne Motto direkt zur Seite
-  if (!schnell) motto();
+  const schnell = schnellLesen();   // Schnellstart vom App-Symbol: direkt zur Seite
   const root = document.getElementById('app');
   try {
     await openDb();

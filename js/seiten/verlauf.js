@@ -18,7 +18,7 @@ export function fenster(von, bis) {
   return { a, b };
 }
 
-export function verlaufSvg({ hours, von, bis, bisse = [], lake }) {
+export function verlaufSvg({ hours, von, bis, bisse = [], lake, laeuft = false }) {
   const { a, b } = fenster(von, bis);
   const X = t => f1(X0 + (t - a) / (b - a) * (X1 - X0));
   const teile = [];
@@ -34,6 +34,9 @@ export function verlaufSvg({ hours, von, bis, bisse = [], lake }) {
   nachtTeile.forEach(([p, q]) => { const l = naechte[naechte.length - 1]; if (l && Math.abs(l[1] - p) < 1000) l[1] = q; else naechte.push([p, q]); });
   naechte.forEach(([p, q]) => teile.push(`<rect x="${X(p)}" y="-14" width="${f1(X(q) - X(p))}" height="348" fill="#050505"></rect>`));
   tagTeile.forEach(([p, q]) => teile.push(`<rect x="${X(p)}" y="-14" width="${f1(X(q) - X(p))}" height="348" fill="#6c6c6c"></rect>`));
+  // Außerhalb des Ansitzes abgedunkelt – so sieht man, wo er begann und endete
+  if (von > a && von < b) teile.push(`<rect x="${X(a)}" y="-14" width="${f1(X(von) - X(a))}" height="348" fill="#000000" fill-opacity="0.6"></rect>`);
+  if (bis > a && bis < b) teile.push(`<rect x="${X(bis)}" y="-14" width="${f1(X(b) - X(bis))}" height="348" fill="#000000" fill-opacity="0.6"></rect>`);
   tagTeile.forEach(([p, q]) => teile.push(sonne(f1((X(p) + X(q)) / 2), 2)));
   naechte.forEach(([p, q]) => { if (X(q) - X(p) > 16) teile.push(mond(f1((X(p) + X(q)) / 2), 2)); });
   // Skalen
@@ -80,6 +83,24 @@ export function verlaufSvg({ hours, von, bis, bisse = [], lake }) {
   imFenster.forEach(x => teile.push(x.type === 'fang'
     ? `<circle cx="${X(x.ts)}" cy="322" r="5" fill="#ff1e1e" stroke="#000000" stroke-width="1.5"></circle>`
     : `<circle cx="${X(x.ts)}" cy="322" r="4.5" fill="#000000" stroke="#ff1e1e" stroke-width="2"></circle>`));
+  // Start und Ende des Ansitzes: grüne Linie mit Uhrzeit
+  const uhr = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const sDa = von >= a && von <= b, eDa = bis >= a && bis <= b;
+  const sText = 'Start ' + uhr(von), eText = (laeuft ? 'Jetzt ' : 'Ende ') + uhr(bis), wS = sText.length * 5.4 + 4, wE = eText.length * 5.4 + 4;
+  const xs = X(von), xe = X(bis);
+  let sA = 'start', sX = xs + 5, eA = 'end', eX = xe - 5, eY = 27;
+  if (sDa && eDa && xe - xs < wS + wE + 16) {   // zu eng zwischen den Linien: nach außen, sonst Ende eine Zeile tiefer
+    if (xs - X0 >= wS + 5) { sA = 'end'; sX = xs - 5; }
+    if (X1 - xe >= wE + 5) { eA = 'start'; eX = xe + 5; }
+    const sB = sA === 'start' ? [sX, sX + wS] : [sX - wS, sX], eB = eA === 'start' ? [eX, eX + wE] : [eX - wE, eX];
+    if (sB[0] < eB[1] && eB[0] < sB[1]) eY = 312;
+  } else {
+    if (sDa && sX + wS > X1) { sA = 'end'; sX = xs - 5; }
+    if (eDa && eX - wE < X0) { eA = 'start'; eX = xe + 5; }
+  }
+  const marke = (x, text, tx, ty, anker) => `<path d="M${x} -14V334" stroke="#00FF5E" stroke-width="1.8"></path><text x="${f1(tx)}" y="${ty}" fill="#00FF5E" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-size="12.5" font-weight="700" text-anchor="${anker}">${text}</text>`;
+  if (sDa) teile.push(marke(xs, sText, sX, 27, sA));
+  if (eDa) teile.push(marke(xe, eText, eX, eY, eA));
   // Zeitachse
   const tage = (b - a) / DAY;
   for (let t = a, i = 0; t < b; t += DAY, i++) {
@@ -87,5 +108,5 @@ export function verlaufSvg({ hours, von, bis, bisse = [], lake }) {
     teile.push(`<text x="${i === 0 ? X(t) : X(t)}" y="346" fill="${GRAU}" font-family="Barlow, sans-serif" font-size="10.5" text-anchor="${i === 0 ? 'start' : 'middle'}">${d.getDate()}.${d.getMonth() + 1}.</text>`);
     if (tage <= 2) teile.push(`<text x="${X(t + 12 * HOUR)}" y="346" fill="${GRAU}" font-family="Barlow, sans-serif" font-size="10.5" text-anchor="middle">12 Uhr</text>`);
   }
-  return `<svg width="314" height="386" viewBox="0 -18 314 386" role="img" aria-label="Verlauf von Luftdruck, Lufttemperatur, Windrichtung und Regen über den Ansitz mit Tag und Nacht, dazu die Bisse als rote Linien" style="display: block">${teile.join('')}</svg>`;
+  return `<svg width="314" height="386" viewBox="0 -18 314 386" role="img" aria-label="Verlauf von Luftdruck, Lufttemperatur, Windrichtung und Regen über den Ansitz mit Tag und Nacht, Start und Ende des Ansitzes als grüne Linien, dazu die Bisse als rote Linien" style="display: block">${teile.join('')}</svg>`;
 }

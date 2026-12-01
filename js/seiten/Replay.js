@@ -8,7 +8,8 @@ import { DCLogic } from '../dc/laufzeit.js';
 import { isNum, HOUR } from '../core/util.js';
 import { mapOf, spotsOf } from '../core/repo.js';
 import { zahl, go } from '../ui/app.js';
-import { stundenFuer, rutenVon } from '../ui/daten.js';
+import { stundenFuer } from '../ui/daten.js';
+import { rutenLagen, rutenZeichnung } from './rutenkarte.js';
 import { ladeAnsitz } from '../ui/auswertung.js';
 import { naechte, istKarpfen } from '../ui/analyse.js';
 import { sunTimes } from '../core/astro.js';
@@ -44,7 +45,9 @@ class Replay extends mache(DCLogic) {
     const o = m.lines.map(l => l.art === 'loch' ? `<path d="${pfad(l.pts)}" fill="#000000" fill-opacity="0.35" stroke="#ece8dc" stroke-opacity="0.8" stroke-width="1"></path>`
       : '');   // Ufer und Inseln zeigt das Luftbild selbst – keine weiße Linie
     d.zonen.forEach(s => o.push(`<ellipse cx="${X(s.x)}" cy="${Y(s.y)}" rx="40" ry="24" fill="#00FF5E" fill-opacity="0.10" stroke="#00FF5E" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="5 4"></ellipse><text x="${X(s.x)}" y="${f1(Y(s.y) - 30)}" fill="#ece8dc" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow, sans-serif" font-size="12" font-weight="700" text-anchor="middle">${s.name.replace(/</g, '&lt;')}</text>`));
-    if (d.platz) o.push(`<circle cx="${X(d.platz.x)}" cy="${Y(d.platz.y)}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`);
+    // Ruten des Ansitzes (auch die Plätze vor dem Umlegen); ohne eingetragene Ruten nur der Angelplatz
+    if (d.platz && d.linien.length) o.push(...rutenZeichnung(d.platz, d.linien, X, Y, H));
+    else if (d.platz) o.push(`<circle cx="${X(d.platz.x)}" cy="${Y(d.platz.y)}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`);
     el.innerHTML = `<img src="${m.image}" alt="" style="position: absolute; left: ${X(0)}px; top: ${Y(0)}px; width: ${f1(m.w * v.sc)}px; height: ${f1(m.h * v.sc)}px; display: block; max-width: none">`
       + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position: absolute; left: 0; top: 0">${o.join('')}</svg>`;
   }
@@ -153,7 +156,8 @@ dcSeite(V, Replay, async id => {
   const NACHT = isNum(lake.lat) ? naechte(t0, t0 + N * HOUR, lake.lat, lake.lon).map(n => [(n.von - t0) / HOUR, (n.bis - t0) / HOUR]) : [];
   const map = await mapOf(lake.id), spots = map ? await spotsOf(lake.id) : [];
   const platz = (s.platz || (map && map.platz)) || null;
-  const pts = bisse.filter(b => b.spotXY).map(b => [b.spotXY.x, b.spotXY.y]).concat(rutenVon(s).filter(r => r.kx != null).map(r => [r.kx, r.ky])).concat(platz ? [[platz.x, platz.y]] : []);
+  const linien = rutenLagen(s).linien;
+  const pts = bisse.filter(b => b.spotXY).map(b => [b.spotXY.x, b.spotXY.y]).concat(linien.map(l => [l.x, l.y])).concat(platz ? [[platz.x, platz.y]] : []);
   const v = map ? rahmen(map, pts) : { vx: 0, vy: 0, vw: W, vh: H, sc: 1 };
   const BISS = bisse.filter(b => b.spotXY).map((b, k) => ({ t: (b.ts - t0) / HOUR, x: f1((b.spotXY.x - v.vx) * v.sc + Math.sin(k * 2.3) * 6), y: f1((b.spotXY.y - v.vy) * v.sc + Math.cos(k * 1.7) * 5) }));
   const zonenNamen = new Set(bisse.map(b => b.spotName).filter(Boolean));
@@ -187,7 +191,7 @@ dcSeite(V, Replay, async id => {
     h0: Math.max(0, Math.min(N - 1, ersterBiss - 1)), pLo, pSpan, hm, ticks, alleBisse: bisse.map(b => ({ t: (b.ts - t0) / HOUR })),
     uhr: h => { const t = new Date(t0 + h * HOUR); return TAG[t.getDay()] + ' ' + t.getDate() + '.' + (t.getMonth() + 1) + '. · ' + t.getHours() + ':' + p2(Math.floor(t.getMinutes() / 15) * 15) + ' Uhr'; },
     teilen: comp => videoTeilen(comp),
-    map, v, platz, zonen,
+    map, v, platz, zonen, linien,
     pille: zeitraumKurz(s) + ' · ' + lake.short,
     quelle: map ? (map.source || '').split(' · ')[0] : '',
     fussnote: ((ohneZeit ? ' ' + ohneZeit + (karpfen ? ' Karpfen' : ' Fische') + ' ohne Uhrzeit fehlen hier – trag die Bisszeiten nach.' : '')

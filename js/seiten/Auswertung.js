@@ -9,6 +9,8 @@ import { stundenFuer, ansitzLoeschen } from '../ui/daten.js';
 import { faktoren, muster } from '../ui/analyse.js';
 import { ladeAnsitz } from '../ui/auswertung.js';
 import { verlaufSvg, fenster } from './verlauf.js';
+import { mapOf } from '../core/repo.js';
+import { rutenLagen, rutenKarteHtml } from './rutenkarte.js';
 
 const p2 = n => String(n).padStart(2, '0');
 const tagUhr = ms => { const d = new Date(ms); return `${d.getDate()}.${d.getMonth() + 1}. ${d.getHours()}:${p2(d.getMinutes())}`; };
@@ -27,8 +29,15 @@ class Auswertung extends DCLogic {
     const a = this.props.daten, st = this.state || {};
     if (!el || !st.hours || el.__fertig) return;
     el.__fertig = true;
-    el.innerHTML = st.hours.length ? verlaufSvg({ hours: st.hours, von: a.von, bis: a.bis, bisse: a.bisse, lake: a.lake })
+    el.innerHTML = st.hours.length ? verlaufSvg({ hours: st.hours, von: a.von, bis: a.bis, bisse: a.bisse, lake: a.lake, laeuft: a.laeuft })
       : `<p style="margin: 0; padding: 40px 0; text-align: center; font-size: 14px; color: #a39f93">${a.lake && a.lake.lat == null ? 'Das Gewässer hat keine Koordinaten – kein Wetterverlauf.' : 'Der Wetterverlauf kommt, sobald Netz da ist.'}</p>`;
+  }
+  /** „Deine Ruten auf der Karte“: Luftbild mit Angelplatz und allen Plätzen der Ruten (auch vor dem Umlegen). */
+  rutenKarte(el) {
+    const a = this.props.daten;
+    if (!el || el.__fertig) return;
+    el.__fertig = true;
+    el.innerHTML = rutenKarteHtml(a.map, a.platz, a.linien);
   }
   renderVals() {
     const a = this.props.daten; if (!a) return {};
@@ -54,10 +63,17 @@ class Auswertung extends DCLogic {
       mitFaktoren: f.length > 0,
       faktoren: f.map(x => ({ label: x.label, wert: x.wert, anteil: x.detail || (x.k + ' von ' + x.n), farbe: x.n >= 3 && x.k / x.n >= 0.6 ? '#00FF5E' : '#ece8dc' })),
       verlaufRef: el => this.zeichne(el),
+      mitRuten: !!(a.map && a.map.image && a.linien.length), rutenRef: el => this.rutenKarte(el),
+      rutenAria: 'Karte ' + (lake ? lake.short : '') + ' mit ' + (a.platz ? 'deinem Angelplatz und ' : '') + 'den Plätzen deiner Ruten: ' + a.linien.map(l => l.text).join(', '),
       // Ansitz löschen: 2 Sekunden halten → Mülleimer → antippen; hängen Einträge dran, fragt die App noch einmal
       h, loeschText: h.muell ? 'Mülleimer antippen' : 'Ansitz löschen · 2 Sek. halten'
     };
   }
 }
 
-dcSeite(V, Auswertung, id => ladeAnsitz(id), { auch: ['auswertung'] });
+dcSeite(V, Auswertung, async id => {
+  const a = await ladeAnsitz(id);
+  if (!a) return a;
+  const map = await mapOf(a.s.lakeId);
+  return Object.assign(a, { map, linien: rutenLagen(a.s).linien, platz: a.s.platz || (map && map.platz) || null });
+}, { auch: ['auswertung'] });

@@ -1,19 +1,18 @@
 // 6c · Biss-Karte – 1:1 wie Entwurf. Jeder Biss sitzt auf dem Spot seiner Rute (aus „Rute einrichten“).
 // Karte, Tiefe und Grund kommen aus der privaten Startdatei; Wind beim Biss aus den stündlichen Wetterwerten.
-import { seeRahmen } from '../ui/karte.js';
+import { ausschnitt, rutenZeichnung, rutenLagen, FARBEN } from './rutenkarte.js';
 import V from '../vorlagen/BissKarte.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
 import { sessions, entries, mapOf, spotsOf } from '../core/repo.js';
 import { datumKurz } from '../ui/app.js';
-import { alleSeen, eintraegeVon, rutenVon, laufenderAnsitz, wetterJetzt } from '../ui/daten.js';
+import { alleSeen, eintraegeVon, laufenderAnsitz, wetterJetzt } from '../ui/daten.js';
 import { bisseAus } from '../ui/analyse.js';
 import { bewerte, platzTipp } from '../ui/planen.js';
 import { uferSeiten } from './ufer.js';
 
 const R8 = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-const FARBEN = ['#7ee0ff', '#ff8a3d', '#c792ff', '#ffd21e', '#ff5fa2', '#9dff7a'];
 const TIEF = [null, [200, 236, 255], [170, 222, 255], [140, 206, 255], [110, 186, 255], [80, 164, 250], [58, 140, 240], [44, 118, 226], [34, 96, 206], [26, 76, 184], [20, 58, 160], [14, 40, 130]];
 const GRUND = [[59, 139, 255], [127, 178, 255], [154, 150, 140], [255, 176, 138], [255, 106, 61], [216, 30, 30]];
 const komma = v => String(v).replace('.', ',');
@@ -62,23 +61,11 @@ class BissKarte extends DCLogic {
     }
   }
   ansicht() {
-    const d = this.props.daten, map = d.map;
-    const pts = [];
+    const d = this.props.daten, pts = [];
     d.B.forEach(b => { if (b.x != null) pts.push([b.x, b.y]); });
     d.linien.forEach(l => pts.push([l.x, l.y]));
     if (d.platz) pts.push([d.platz.x, d.platz.y]);
-    const R = seeRahmen(map); pts.push([R.x, R.y], [R.x + R.w, R.y + R.h]);   // immer der ganze See
-    let vx, vy, vw, vh;
-    if (pts.length) {
-      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), rand = 22;
-      vx = Math.min(...xs) - rand; vy = Math.min(...ys) - rand; vw = Math.max(...xs) + rand - vx; vh = Math.max(...ys) + rand - vy;
-      const mind = Math.min(map.w, 300); if (vw < mind) { vx -= (mind - vw) / 2; vw = mind; }
-    } else { vx = 0; vy = 0; vw = map.w; vh = map.h; }
-    const ziel = H / W;
-    if (vh / vw < ziel) { const n = vw * ziel; vy -= (n - vh) / 2; vh = n; } else { const n = vh / ziel; vx -= (n - vw) / 2; vw = n; }
-    if (vw > map.w && vh > map.h) { const k = Math.min(vw / map.w, vh / map.h); vw /= k; vh /= k; }
-    vx = Math.max(Math.min(0, map.w - vw), Math.min(Math.max(0, map.w - vw), vx)); vy = Math.max(Math.min(0, map.h - vh), Math.min(Math.max(0, map.h - vh), vy));
-    return { vx, vy, vw, vh, sc: W / vw };
+    return ausschnitt(d.map, pts);
   }
   karte(el, w) {
     const d = this.props.daten, st = this.state || {};
@@ -123,14 +110,7 @@ class BissKarte extends DCLogic {
       w.heuteSpots.forEach(s => o.push(`<circle cx="${X(s.x)}" cy="${Y(s.y)}" r="19" fill="#00FF5E" fill-opacity="0.12" stroke="#00FF5E" stroke-width="2" stroke-dasharray="5 4"></circle>`,
         `<text x="${X(s.x)}" y="${Y(s.y) + 34}" fill="#00FF5E" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Heute ${esc(s.name)}</text>`));
     }
-    if (w.rutenAn && d.platz) {
-      d.linien.forEach(l => o.push(`<path d="M${X(d.platz.x)} ${Y(d.platz.y)}L${X(l.x)} ${Y(l.y)}" stroke="${l.farbe}" stroke-width="1.8" stroke-dasharray="6 5" fill="none"></path>`,
-        `<rect x="${X(l.x) - 5}" y="${Y(l.y) - 5}" width="10" height="10" rx="2" fill="#000000" stroke="${l.farbe}" stroke-width="2"></rect>`,
-        `<text x="${X(l.x)}" y="${Y(l.y) + (l.unten ? 26 : -12)}" fill="${l.farbe}" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow Condensed, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">${esc(l.text)}</text>`));
-      o.push(`<circle cx="${X(d.platz.x)}" cy="${Y(d.platz.y)}" r="6" fill="#ece8dc" stroke="#000000" stroke-width="2"></circle>`);
-      const pn = (d.platz.name || 'Angelplatz').split(' (')[0];
-      o.push(`<text x="${f1(X(d.platz.x) - 10)}" y="${f1(Y(d.platz.y) + 4)}" fill="#ece8dc" stroke="#000000" stroke-width="3" paint-order="stroke" font-family="Barlow, sans-serif" font-size="12" font-weight="600" text-anchor="end">${esc(pn)}</text>`);
-    }
+    if (w.rutenAn && d.platz) o.push(...rutenZeichnung(d.platz, d.linien, X, Y));
     const an = new Set(w.sel);
     if (w.ansicht === 'waerme') o.push('<g style="mix-blend-mode: screen">' + d.B.filter(b => b.x != null && an.has(b)).map(b => `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="30" fill="url(#bk-waerme)" opacity="0.55"></circle>`).join('') + '</g>');
     else d.B.filter(b => b.x != null).forEach(b => {
@@ -210,6 +190,8 @@ class BissKarte extends DCLogic {
       C('tag', ganz, () => this.setState({ stunde: null })),
       {
         zurueckLink: d.s ? '#/Auswertung/' + d.s.id : '#/Logbuch', zurueckText: d.s ? 'Auswertung' : 'Zurück', seeKurz: d.lake ? d.lake.short : '',
+        // Die Karte entsteht erst mit dem ersten Biss – vorher steht hier nichts (keine Ruten, keine Regler)
+        hatBisse: B.length > 0, keineBisse: !B.length, leerText: d.s ? 'In diesem Ansitz gab es noch keinen Biss.' : 'Am ' + (d.lake ? d.lake.short : 'Gewässer') + ' ist noch kein Biss eingetragen.',
         hinweis: !d.map ? null : ohne && B.length ? `${ohne} von ${B.length} Bissen ${ohne === 1 ? 'hat' : 'haben'} keinen Spot – leg beim Einrichten der Rute den Spot auf der Karte fest, dann landet jeder Biss hier.` : null,
         c_wind: () => this.setState({ wind: null }), a_wind: !wind, s_wind: rosAlle,
         zeigTiefe: unter === 'tiefe' && !!L.tiefe, zeigGrund: unter === 'grund' && !!L.grund, legPunkte: unter === 'luft',
@@ -240,25 +222,7 @@ dcSeite(V, BissKarte, async param => {
   const map = await mapOf(lake.id), spots = await spotsOf(lake.id);
   const roh = s ? bisseAus(await eintraegeVon(s)) : bisseAus((await entries.list()).filter(e => e.lakeId === lake.id)).sort((a, b) => a.ts - b.ts);
   // Ruten des Ansitzes mit Verlauf (umgelegt)
-  const rutenListe = [], linien = [];
-  if (s) {
-    const verlauf = s.rodSetupsVerlauf || [];
-    rutenVon(s).forEach((r, i) => {
-      const farbe = FARBEN[(r.nr - 1) % FARBEN.length], kurz = 'R' + r.nr;
-      const alt = verlauf.filter(x => x.nr === r.nr);
-      const lagen = alt.concat([r]).filter(x => x.kx != null);
-      lagen.forEach((x, j) => {
-        const umgelegt = lagen.length > 1;
-        const uhr = t => new Date(t).getHours();
-        linien.push({ x: x.kx, y: x.ky, farbe, unten: true, text: !umgelegt ? kurz : x.bis ? kurz + ' bis ' + uhr(x.bis) + ' Uhr' : kurz + ' ab ' + uhr(x.seit) });
-      });
-      const spots2 = alt.concat([r]).map(x => x.spot).filter(Boolean);
-      const letzteAend = alt.length ? alt[alt.length - 1].bis : null;
-      rutenListe.push({ kurz, farbe, name: 'Rute ' + r.nr + (spots2.length ? ' · ' + [...new Set(spots2)].join(' → ') : ''),
-        info: letzteAend ? 'umgelegt am ' + new Date(letzteAend).getDate() + '.' + (new Date(letzteAend).getMonth() + 1) + '. um ' + new Date(letzteAend).getHours() + ' Uhr'
-          : [(r.koeder || []).join(' + '), r.entfernungM ? r.entfernungM + ' m' : null].filter(Boolean).join(', ') || 'ohne Angaben' });
-    });
-  }
+  const { liste: rutenListe, linien } = rutenLagen(s);
   const B = roh.map((e, i) => {
     const nr = Number(String(e.rod || '').replace(/\D/g, '')) || null;
     const art = e.species || '';

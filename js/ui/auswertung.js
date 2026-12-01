@@ -28,7 +28,7 @@ export async function ladeAnsitz(id) {
   const lake = await lakes.get(s.lakeId);
   const z = await zahlen(s);
   const von = s.startTs, bis = s.endTs || Date.now();
-  return { s, lake, z, von, bis, bisse: bisseAus(z.eintraege), fische: fischeAus(z.eintraege) };
+  return { s, lake, z, von, bis, laeuft: s.endTs == null, bisse: bisseAus(z.eintraege), fische: fischeAus(z.eintraege) };
 }
 const kopfAnsitz = (a, zurueck, text) => kopf({ zurueck, text, pille: (a.lake ? a.lake.short + ' · ' : '') + zeitraumText(a.s) });
 const nichtGefunden = () => { go('logbuch'); return h('div'); };
