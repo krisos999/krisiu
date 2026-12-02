@@ -39,6 +39,21 @@ class Auswertung extends DCLogic {
     el.__fertig = true;
     el.innerHTML = rutenKarteHtml(a.map, a.platz, a.linien);
   }
+  /** Verlauf groß: ganzer Bildschirm, doppelt so hoch und viel breiter gezeichnet – seitlich schieben. Schließen mit ✕ oder Zurück. */
+  gross() {
+    const a = this.props.daten, st = this.state || {};
+    if (!st.hours || document.querySelector('.verlauf-gross')) return;
+    const o = document.createElement('div'); o.className = 'verlauf-gross'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Wetter und Bisse im Verlauf, groß');
+    o.innerHTML = '<div class="vg-rolle">' + verlaufSvg({ hours: st.hours, von: a.von, bis: a.bis, bisse: a.bisse, lake: a.lake, laeuft: a.laeuft, weite: 760 }) + '</div><button type="button" class="vg-zu" aria-label="Schließen">✕</button>';
+    const zu = () => { o.remove(); window.removeEventListener('popstate', zu); window.removeEventListener('hashchange', zu); };
+    o.querySelector('.vg-zu').addEventListener('click', zu);
+    window.addEventListener('popstate', zu); window.addEventListener('hashchange', zu);
+    document.body.append(o);
+    const r = o.querySelector('.vg-rolle'), svg = r.querySelector('svg');
+    svg.removeAttribute('width'); svg.removeAttribute('height');
+    // zum Ansitz rollen: Start steht links im Bild
+    const f = fenster(a.von, a.bis); requestAnimationFrame(() => { r.scrollLeft = Math.max(0, r.scrollWidth * ((a.von - f.a) / (f.b - f.a)) - 130); });
+  }
   renderVals() {
     const a = this.props.daten; if (!a) return {};
     const { s, lake, z, bisse } = a;
@@ -63,6 +78,7 @@ class Auswertung extends DCLogic {
       mitFaktoren: f.length > 0,
       faktoren: f.map(x => ({ label: x.label, wert: x.wert, anteil: x.detail || (x.k + ' von ' + x.n), farbe: x.n >= 3 && x.k / x.n >= 0.6 ? '#00FF5E' : '#ece8dc' })),
       verlaufRef: el => this.zeichne(el),
+      gross: () => this.gross(),
       mitRuten: !!(a.map && a.map.image && a.linien.length), rutenRef: el => this.rutenKarte(el),
       rutenAria: 'Karte ' + (lake ? lake.short : '') + ' mit ' + (a.platz ? 'deinem Angelplatz und ' : '') + 'den Plätzen deiner Ruten: ' + a.linien.map(l => l.text).join(', '),
       // Ansitz löschen: 2 Sekunden halten → Mülleimer → antippen; hängen Einträge dran, fragt die App noch einmal

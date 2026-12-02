@@ -205,3 +205,9 @@ textarea.feld { height: 96px; padding: 12px 14px; font: 400 16px/1.4 var(--body)
 /* Nichts darf die Seite seitlich verbreitern (z. B. eine vergrößerte Karte) – sonst verkleinert Chrome die ganze Seite. */
 html { overflow-x: hidden; }
 body, #app { overflow-x: clip; }
+
+/* Verlauf groß (Auswertung): ganzer Bildschirm, seitlich schieben */
+.verlauf-gross { position: fixed; inset: 0; z-index: 9000; background: #000; }
+.verlauf-gross .vg-rolle { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); box-sizing: border-box; -webkit-overflow-scrolling: touch; }
+.verlauf-gross svg { display: block; height: 100%; width: auto; }
+.verlauf-gross .vg-zu { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #444; background: rgba(0,0,0,.78); color: #ece8dc; font: 600 18px/1 'Barlow', sans-serif; cursor: pointer; }
