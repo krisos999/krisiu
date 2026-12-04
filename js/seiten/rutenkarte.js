@@ -28,6 +28,10 @@ export function rutenLagen(s) {
       if (l && Math.hypot(l.x - x.kx, l.y - x.ky) < 1 && (!l.bisTs || Math.abs(l.bisTs - vonTs) < 60000)) l.bisTs = bisTs;
       else lagen.push({ x: x.kx, y: x.ky, vonTs, bisTs });
     });
+    // Kurz nach dem Ablegen noch einmal verschoben (unter 15 Minuten)? Das ist eine Korrektur, kein Umlegen – der erste Platz zählt nicht.
+    for (let k = 0; k < lagen.length - 1;) {
+      if (lagen[k].bisTs && lagen[k].bisTs - lagen[k].vonTs < 15 * 60000) { lagen[k + 1].vonTs = lagen[k].vonTs; lagen.splice(k, 1); } else k++;
+    }
     lagen.forEach(l => {
       const zeit = lagen.length < 2 ? '' : l.bisTs ? 'bis ' + uhr(l.bisTs) : 'ab ' + uhr(l.vonTs);
       linien.push({ x: l.x, y: l.y, farbe, nr: r.nr, alt: !!l.bisTs, zeit, vonTs: l.vonTs, bisTs: l.bisTs, text: kurz + (zeit ? ' ' + zeit : '') });
