@@ -23,7 +23,7 @@ sw[w] = { p: an, s: an ? "position: relative; width: 50px; height: 30px; flex: n
 const INFO = {"i0": "In der App stellst du hier die Uhrzeit ein.", "i1": "In der App öffnet sich hier die Kamera."};
 const info = {};
 Object.keys(INFO).forEach((n) => { info[n] = (e) => { if (e && e.preventDefault) e.preventDefault(); this.zeige(INFO[n]); }; });
-return Object.assign({ ch: ch, sw: sw, info: info, toastAn: !!st.toast, toastText: st.toast || '' }, this.extra(st));
+return Object.assign({ ch: ch, sw: sw, info: info, toastAn: !!st.toast, toastText: st.toast || '' }, this.fragen(st), this.extra(st));
 }
 aktuell(g) {
 const st = this.state || {};
@@ -38,7 +38,21 @@ const sel = Object.assign({}, (this.state && this.state.sel) || {});
 const cur = this.aktuell(g).slice();
 if (G.multi) { const j = cur.indexOf(i); if (j >= 0) cur.splice(j, 1); else cur.push(i); sel[g] = cur; }
 else sel[g] = [i];
-this.setState({ sel: sel });
+const nach = { g0: 1, g1: 5 }[g];   // Antwort angetippt: gleich zur nächsten Frage
+this.setState(nach ? { sel: sel, schritt: nach } : { sel: sel });
+}
+// Sechs Fragen nacheinander: Fisch, Gewicht, Uhrzeit, Rute, vorgefüttert, Foto. Antippen einer Antwort geht weiter; „Zurück“ eine Frage zurück.
+fragen(st) {
+const n = st.schritt || 0, N = 6;
+const AN = "display: flex; align-items: center; justify-content: center; height: 56px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 20px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer", AUS = "display: flex; align-items: center; justify-content: center; height: 56px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 20px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer";
+const r = { schritt: n, schrittText: 'Frage ' + (n + 1) + ' von ' + N, fortschritt: Math.round((n + 1) / N * 100) + '%',
+weiterText: n < N - 1 ? 'Weiter' : 'Speichern', zurueckText: n ? 'Zurück' : 'Abbrechen',
+weiter: (e) => { if (n < N - 1) { if (e && e.preventDefault) e.preventDefault(); this.setState({ schritt: n + 1 }); } },
+zurueck: (e) => { if (n) { if (e && e.preventDefault) e.preventDefault(); this.setState({ schritt: n - 1 }); } },
+jetztText: 'Jetzt · 16:05', andereText: 'Andere Uhrzeit', zeitJetztAn: true, zeitAndereAn: false, zeitJetztStil: AN, zeitAndereStil: AUS,
+zeitJetzt: () => this.setState({ schritt: 3 }), zeitAndere: () => this.zeige('In der App stellst du hier die Uhrzeit ein.') };
+for (let k = 0; k < N; k++) r['s' + k] = k === n;
+return r;
 }
 zeige(t) {
 this.setState({ toast: t });

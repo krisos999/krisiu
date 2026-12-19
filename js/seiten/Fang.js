@@ -41,11 +41,29 @@ class Fang extends Basis {
       gewichtAendern: ev => { this.state.gewicht = ev.target.value; },
       fotoText: st.foto ? 'Foto ist dabei ✓' : 'Foto aufnehmen',
       fotoWaehlen: () => auswahl('file', { accept: 'image/*' }, f => this.setState({ foto: f })),
-      ruten: ruten.map(x => ({ nr: x.nr, an: x.nr === nr, stil: x.nr === nr ? AN : AUS, waehle: ev => { ev.preventDefault(); this.setState({ nr: x.nr }); } })),
+      // Frage 3: Uhrzeit – „Jetzt“ oder eine andere; beides geht gleich weiter zur Rute
+      jetztText: 'Jetzt · ' + jetzt().slice(11), andereText: zeit ? zeit + ' Uhr' : 'Andere Uhrzeit',
+      zeitJetztAn: !zeit, zeitAndereAn: !!zeit, zeitJetztStil: (!zeit ? AN : AUS) + '; height: 56px; cursor: pointer', zeitAndereStil: (zeit ? AN : AUS) + '; height: 56px; cursor: pointer',
+      zeitJetzt: () => this.setState({ zeit: undefined, schritt: 3 }),
+      zeitAndere: () => auswahl('time', { value: zeit || jetzt().slice(11) }, v => v && this.setState({ zeit: v, schritt: 3 })),
+      // Frage 4: Rute antippen geht weiter
+      ruten: ruten.map(x => ({ nr: x.nr, an: x.nr === nr, stil: x.nr === nr ? AN : AUS, waehle: ev => { ev.preventDefault(); this.setState({ nr: x.nr, schritt: 4 }); } })),
       neueRute: ev => { ev.preventDefault(); this.weiter(freieRute(s), 'angaben'); },
       vorschlag: teile.length ? `Vorschlag aus deinen Ruten: Rute ${nr} liegt auf ${teile[0]}${teile[1] ? ' mit ' + teile[1] : ''}.` : `Rute ${nr} ist noch nicht eingerichtet – die Angaben fragt die App gleich, freiwillig.`,
-      speichern: async ev => { ev.preventDefault(); this.weiter(nr); }
+      // Unten: „Weiter“ bis zur letzten Frage, dann „Speichern“. Das Gewicht wird beim Weitergehen geprüft.
+      speichern: async ev => {
+        ev.preventDefault();
+        const n = st.schritt || 0;
+        if (n === 1 && !this.gewichtOk()) return;
+        if (n < 5) return this.setState({ schritt: n + 1 });
+        this.weiter(nr);
+      }
     };
+  }
+  gewichtOk() {
+    const g = String((this.state || {}).gewicht || '').replace(',', '.').trim();
+    if (g && !(Number(g) > 0 && Number(g) < 150)) { toast('Das Gewicht wirkt nicht plausibel.', { fehler: true }); return false; }
+    return true;
   }
   async weiter(nr, schritt) {
     const st = this.state || {}, s = this.props.daten.s;
