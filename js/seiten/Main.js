@@ -113,7 +113,6 @@ class Main extends DCLogic {
     const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const d = new Date(t.tag), wann = idx === 0 ? 'heute' : WT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.';
     const f = t.n >= 4 ? '#22d85f' : t.n === 3 ? '#ffc21e' : t.n >= 1 ? '#ff2a2a' : '#3a3a3a';   // gut · ordentlich · schwach · noch keine Vorhersage
-    const led = k => 'width: 12px; height: 12px; border-radius: 50%; background: ' + (k < t.n ? f + '; box-shadow: 0 0 8px 2px ' + f : 'rgba(255,255,255,0.25)');
     const tagStil = an => "flex: 1; min-height: 0; padding: 0 6px 0 12px; border: 0; background: transparent; text-align: right; font: " + (an ? 700 : 600) + " 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? '#00FF5E' : 'rgba(255,255,255,0.78)');
     const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
     const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
@@ -121,7 +120,7 @@ class Main extends DCLogic {
       link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: wann, idx,
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
-      l0: led(0), l1: led(1), l2: led(2), l3: led(3), l4: led(4),
+      n: t.n, b1: t.n >= 1, b2: t.n >= 2, b3: t.n >= 3, b4: t.n >= 4, b5: t.n >= 5,   // Lampen sitzen im Foto: je Stufe ein Bild (Ampel: 1–2 rot, 3 gelb, 4–5 grün)
       seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
       tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), k: () => waehle(i) }))
