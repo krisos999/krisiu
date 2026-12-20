@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.33.0';
+const VERSION = '0.34.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -19,8 +19,6 @@ const SHELL = [
   './bilder/7a040051dacf459ed0355b830ebe4ed8.jpg',
   './bilder/8485a549684280640f6cc809dc19e4db.jpg',
   './bilder/9592e844d4ae503cf0fe35160a86f22c.jpg',
-  './bilder/a59119d3791e9cdc089a1b616aab3724.jpg',
-  './bilder/d2fd7d81b807636428231a79c8bd267a.jpg',
   './bilder/d78cea01fe5e217be406bbf67649435d.jpg',
   './bilder/e3d64bf0140d0e81ffc156a43c5f9f1c.jpg',
   './bilder/e42cd919e0310279cf7dccadeeb4b2c3.jpg',

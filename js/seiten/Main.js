@@ -1,4 +1,4 @@
-// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (Layout A2: Foto oben, Sterne und Frage darauf, darunter nur die Knöpfe).
+// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (20.12.: ohne Foto, Sterne in einer Karte, darunter alle Funktionen als Kacheln).
 import M from '../vorlagen/Main.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
@@ -14,7 +14,7 @@ import { seenFuerStart } from '../ui/seefoto.js';
 import { tagesBewertung, heute0, TAG_WORT } from './wetter.js';
 import { isNum } from '../core/util.js';
 
-const ROT = '#ff1e1e', AUS = 'rgba(236,232,220,0.3)';   // leere Sterne hell durchscheinend – auf dem Foto sichtbar
+const ROT = '#ff1e1e', AUS = '#444444';   // leere Sterne grau
 const iso = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /** Bestes Fenster kurz für das Foto: „11–15 Uhr“, „ganztags“, „abends“. */
 export function fensterKurz(f) {
