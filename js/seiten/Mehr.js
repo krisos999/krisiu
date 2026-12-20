@@ -41,6 +41,10 @@ export function dateiEinlesen(fertig, { nurStart = false } = {}) {
 }
 
 /* ---------- Mehr ---------- */
+const FARBE = () => (window.krisiuFarbe ? window.krisiuFarbe.lesen() : 'dunkel');
+const F_AN = "display: flex; align-items: center; justify-content: center; height: 52px; box-sizing: border-box; border-radius: 10px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 19px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer";
+const F_AUS = "display: flex; align-items: center; justify-content: center; height: 52px; box-sizing: border-box; border-radius: 10px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 19px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer";
+
 class Mehr extends macheM(DCLogic) {
   async neu(text) { this.props.daten = await this.props.neuLaden(); this.forceUpdate(); if (text) toast(text, { ms: 6000 }); }
   /** Selbst angelegtes Gewässer löschen – nach Rückfrage, mit allem, was daran hängt. Nicht während dort ein Ansitz läuft. */
@@ -71,6 +75,9 @@ class Mehr extends macheM(DCLogic) {
       csv: halt(async () => { const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true })); const wie = await sicher(() => handOut('krisiu-eintraege-' + jetzt().slice(0, 10) + '.csv', c, 'text/csv')); if (wie === 'downloaded') toast('Tabelle gespeichert – sie liegt bei deinen Downloads.', { ms: 5000 }); }),
       pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.'
         : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
+      // Farben: hell (Sand) oder dunkel – js/ui/farben.js merkt sich die Wahl und lädt die App neu
+      farbeHellAn: FARBE() === 'hell', farbeDunkelAn: FARBE() === 'dunkel', farbeHellStil: FARBE() === 'hell' ? F_AN : F_AUS, farbeDunkelStil: FARBE() === 'dunkel' ? F_AN : F_AUS,
+      farbeHell: () => { if (FARBE() !== 'hell') window.krisiuFarbe.setzen('hell'); }, farbeDunkel: () => { if (FARBE() !== 'dunkel') window.krisiuFarbe.setzen('dunkel'); },
       server: d.server || '', pushAn: an, pushKnopf: an ? 'Neu verbinden' : 'Mitteilungen einschalten', pushStil: an ? S.grau : S.rot,
       pushEin: halt(async () => {
         const feld = document.getElementById('server'), url = (feld ? feld.value : '').trim();

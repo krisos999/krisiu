@@ -211,3 +211,7 @@ body, #app { overflow-x: clip; }
 .verlauf-gross .vg-rolle { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); box-sizing: border-box; -webkit-overflow-scrolling: touch; }
 .verlauf-gross svg { display: block; height: 100%; width: auto; }
 .verlauf-gross .vg-zu { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #444; background: rgba(0,0,0,.78); color: #ece8dc; font: 600 18px/1 'Barlow', sans-serif; cursor: pointer; }
+
+/* Helle Farben „Sand“ (js/ui/farben.js färbt die Seiten um; hier die Dinge, die nicht in den Seiten stehen) */
+html[data-farbe="hell"] { --bg: #f4f1e8; --s1: #ffffff; --s2: #ffffff; --line: #cfc9b8; --line2: #cfc9b8; --ink: #171717; --ink2: #47443b; --muted: #5f5b50; --green: #0a8f3c; --accent-ink: #fff; color-scheme: light; }
+html[data-farbe="hell"], html[data-farbe="hell"] body { background: #f4f1e8; }
