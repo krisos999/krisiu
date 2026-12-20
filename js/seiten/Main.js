@@ -1,4 +1,4 @@
-// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (20.12.: Bissanzeiger-Foto mit Leuchtrand und Tage-Regler, darunter alle Funktionen als Tasten).
+// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (20.12.: Bissanzeiger-Foto randlos mit Leuchtrand, Gewässer-Wahl und senkrechtem Tage-Regler, darunter alle Funktionen als Tasten).
 import M from '../vorlagen/Main.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
@@ -51,7 +51,9 @@ async function laden() {
   // Karten, Spots und Tiefen sind privat (Startdatei). Fehlen sie noch, sagt Krisiu das zuerst.
   // Luftbild und Ufer sind eingebaut; die eigenen Spots, Tiefen und Kanten kommen aus der Startdatei.
   // Sterne auf dem Foto: nur das Gewässer des letzten Ansitzes (laufender zuerst); ohne Ansitz das erste mit Lage
-  return { lauf, lage, letzter, frage, seen: seenFuerStart(await lakes.list(), lauf, fertig), ohneKarte: !lauf && (await ohneStartdatei()) ? 1 : 0 };
+  const liste = await lakes.list();
+  // alle: Gewässer mit Lage (für sie gibt es Wetter) – auf dem Start wählbar
+  return { lauf, lage, letzter, frage, seen: seenFuerStart(liste, lauf, fertig), alle: liste.filter(l => isNum(l.lat) && isNum(l.lon)), ohneKarte: !lauf && (await ohneStartdatei()) ? 1 : 0 };
 }
 
 function krisiuZeile(lage, frage, ohneKarte) {
@@ -71,11 +73,19 @@ class Main extends DCLogic {
     this.aus = on('data', async () => { this.props.daten = await this.props.neuLaden(); this.forceUpdate(); });
   }
   componentWillUnmount() { clearInterval(this.uhr); if (this.aus) this.aus(); this.weg = true; }
+  /** Das Gewässer im Blick: vom Angler gewählt, sonst nach der Regel (laufender Ansitz, letzter Ansitz, erstes mit Lage). */
+  see() {
+    const d = this.props.daten || {}, alle = d.alle || [];
+    return alle.find(l => l.id === this.seeId) || (d.seen || [])[0] || alle[0] || null;
+  }
   /** Chancen für heute und die sechs Tage danach – im Hintergrund, damit der Start nie aufs Netz wartet.
-   *  Heute zuerst (dann steht der Bissanzeiger schon), die übrigen Tage danach. Ohne Netz bleibt nur Krisius Zeile. */
+   *  Heute zuerst (dann steht die Karte schon), die übrigen Tage danach. Je Gewässer einmal; ohne Netz bleibt nur Krisius Zeile. */
   async chancenLaden() {
-    const see = ((this.props.daten && this.props.daten.seen) || [])[0];
+    const see = this.see();
     if (!see) return;
+    this.tageJeSee = this.tageJeSee || {};
+    if (this.tageJeSee[see.id]) return;
+    this.tageJeSee[see.id] = [];
     const tag0 = heute0();
     const einTag = async i => {
       const d = new Date(tag0); d.setDate(d.getDate() + i);   // Kalendertag, auch über die Zeitumstellung
@@ -84,30 +94,37 @@ class Main extends DCLogic {
       catch (e) { return { tag, n: 0, fenster: null }; }   // kein Netz
     };
     const heute = await einTag(0);
-    if (this.weg || !heute.n) return;
-    this.see = see; this.tage = [heute]; this.forceUpdate();
+    if (this.weg) return;
+    if (!heute.n) { delete this.tageJeSee[see.id]; this.forceUpdate(); return; }
+    this.tageJeSee[see.id] = [heute]; this.forceUpdate();
     const rest = await Promise.all([1, 2, 3, 4, 5, 6].map(einTag));
     if (this.weg) return;
-    this.tage = [heute, ...rest]; this.forceUpdate();
+    this.tageJeSee[see.id] = [heute, ...rest]; this.forceUpdate();
   }
-  /** Der Bissanzeiger: Lämpchen = Sterne des gewählten Tages; Regler und Tage darunter wählen den Tag. */
+  /** Die Foto-Karte: Rand und Lampen = Sterne des gewählten Tages; senkrechter Regler und Tage wählen den Tag, die Schilder oben das Gewässer. */
   bissanzeiger() {
-    const tage = this.tage || [], see = this.see;
-    if (!see || !tage.length) return [];
-    const idx = Math.min(this.tagIdx || 0, tage.length - 1), t = tage[idx];
+    const see = this.see(), alle = (this.props.daten && this.props.daten.alle) || [];
+    const tage = (see && this.tageJeSee && this.tageJeSee[see.id]) || [];
+    if (!see || !tage.length) {
+      // Anderes Gewässer gewählt, Wetter noch unterwegs oder nicht zu haben: Karte bleibt stehen, Lampen aus
+      if (!see || !this.seeId || !Object.values(this.tageJeSee || {}).some(t => t.length)) return [];
+    }
+    const idx = Math.min(this.tagIdx || 0, Math.max(tage.length - 1, 0)), t = tage[idx] || { tag: heute0(), n: 0, fenster: null };
     const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const d = new Date(t.tag), wann = idx === 0 ? 'heute' : WT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.';
     const f = t.n >= 4 ? '#22d85f' : t.n === 3 ? '#ffc21e' : t.n >= 1 ? '#ff2a2a' : '#3a3a3a';   // gut · ordentlich · schwach · noch keine Vorhersage
     const led = k => 'width: 12px; height: 12px; border-radius: 50%; background: ' + (k < t.n ? f + '; box-shadow: 0 0 8px 2px ' + f : 'rgba(255,255,255,0.25)');
-    const stil = an => "width: 40px; padding: 4px 0 6px; border: 0; background: transparent; font: " + (an ? 700 : 600) + " 11px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? '#00FF5E' : '#a39f93');
-    const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, tage.length - 1)); this.forceUpdate(); };
+    const tagStil = an => "flex: 1; min-height: 0; padding: 0 6px 0 12px; border: 0; background: transparent; text-align: right; font: " + (an ? 700 : 600) + " 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? '#00FF5E' : 'rgba(255,255,255,0.78)');
+    const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
+    const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
     return [{
-      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: see.short + ' · ' + wann, idx,
-      rahmen: 'border-radius: 12px; padding: 3px; background: ' + f + (t.n ? '; box-shadow: 0 0 14px 1px ' + f + '99' : ''),
+      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: wann, idx,
+      glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
       l0: led(0), l1: led(1), l2: led(2), l3: led(3), l4: led(4),
+      seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
-      tage: tage.map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: stil(i === idx), k: () => waehle(i) }))
+      tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), k: () => waehle(i) }))
     }];
   }
   renderVals() {
@@ -115,7 +132,7 @@ class Main extends DCLogic {
     return {
       datum: datumLang(jetzt) + ' · ' + uhrzeit(jetzt) + ' Uhr',
       krisiu: krisiuZeile(d.lage, d.frage, d.ohneKarte),
-      titel: d.lauf ? 'Du bist am Wasser.' : 'Bist du am Wasser?',
+      titel: 'Start',
       startText: d.lauf ? 'Zum Ansitz' : 'Angeln starten',
       starten: ev => { ev.preventDefault(); if (d.lauf) go('Ansitz'); else ansitzStarten(); },
       chancen: ba, ohneWetter: !ba.length
