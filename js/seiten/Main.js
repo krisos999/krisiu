@@ -1,4 +1,4 @@
-// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (20.12.: ohne Foto, Sterne in einer Karte, darunter alle Funktionen als Kacheln).
+// Start („Bist du am Wasser?“) – 1:1 wie Entwurf Main (20.12.: Bissanzeiger-Foto mit Leuchtrand und Tage-Regler, darunter alle Funktionen als Tasten).
 import M from '../vorlagen/Main.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
@@ -14,7 +14,6 @@ import { seenFuerStart } from '../ui/seefoto.js';
 import { tagesBewertung, heute0, TAG_WORT } from './wetter.js';
 import { isNum } from '../core/util.js';
 
-const ROT = '#ff1e1e', AUS = '#444444';   // leere Sterne grau
 const iso = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /** Bestes Fenster kurz für das Foto: „11–15 Uhr“, „ganztags“, „abends“. */
 export function fensterKurz(f) {
@@ -72,33 +71,54 @@ class Main extends DCLogic {
     this.aus = on('data', async () => { this.props.daten = await this.props.neuLaden(); this.forceUpdate(); });
   }
   componentWillUnmount() { clearInterval(this.uhr); if (this.aus) this.aus(); this.weg = true; }
-  /** Sterne für heute (Tag, an dem die App geöffnet ist) – im Hintergrund, damit der Start nie aufs Netz wartet.
-   *  Gewässer ohne Wetter fallen weg; ohne Netz bleibt nur die Frage. */
+  /** Chancen für heute und die sechs Tage danach – im Hintergrund, damit der Start nie aufs Netz wartet.
+   *  Heute zuerst (dann steht der Bissanzeiger schon), die übrigen Tage danach. Ohne Netz bleibt nur Krisius Zeile. */
   async chancenLaden() {
-    const seen = (this.props.daten && this.props.daten.seen) || [];
-    const tag = heute0();
-    const liste = await Promise.all(seen.map(async see => {
-      try {
-        const bw = await tagesBewertung(see, tag);
-        if (!bw || !bw.b) return null;
-        const n = bw.b.sterne;
-        return { see: see.short, link: '#/PlanTag/' + see.id + '~' + iso(tag) + '~tn', sterne: [0, 1, 2, 3, 4].map(i => (i < n ? ROT : AUS)),
-          aria: see.short + ' heute: ' + n + ' von 5 Sternen, ' + TAG_WORT[n] + (bw.fenster ? ', ' + fensterKurz(bw.fenster) : '') };   // nur Sterne sichtbar (Wunsch 30.11.)
-      } catch (e) { return null; }   // kein Netz
-    }));
+    const see = ((this.props.daten && this.props.daten.seen) || [])[0];
+    if (!see) return;
+    const tag0 = heute0();
+    const einTag = async i => {
+      const d = new Date(tag0); d.setDate(d.getDate() + i);   // Kalendertag, auch über die Zeitumstellung
+      const tag = d.getTime();
+      try { const bw = await tagesBewertung(see, tag); return { tag, n: bw && bw.b ? bw.b.sterne : 0, fenster: bw && bw.b ? bw.fenster : null }; }
+      catch (e) { return { tag, n: 0, fenster: null }; }   // kein Netz
+    };
+    const heute = await einTag(0);
+    if (this.weg || !heute.n) return;
+    this.see = see; this.tage = [heute]; this.forceUpdate();
+    const rest = await Promise.all([1, 2, 3, 4, 5, 6].map(einTag));
     if (this.weg) return;
-    this.chancen = liste.filter(Boolean);
-    this.forceUpdate();
+    this.tage = [heute, ...rest]; this.forceUpdate();
+  }
+  /** Der Bissanzeiger: Lämpchen = Sterne des gewählten Tages; Regler und Tage darunter wählen den Tag. */
+  bissanzeiger() {
+    const tage = this.tage || [], see = this.see;
+    if (!see || !tage.length) return [];
+    const idx = Math.min(this.tagIdx || 0, tage.length - 1), t = tage[idx];
+    const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const d = new Date(t.tag), wann = idx === 0 ? 'heute' : WT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.';
+    const f = t.n >= 4 ? '#22d85f' : t.n === 3 ? '#ffc21e' : t.n >= 1 ? '#ff2a2a' : '#3a3a3a';   // gut · ordentlich · schwach · noch keine Vorhersage
+    const led = k => 'width: 12px; height: 12px; border-radius: 50%; background: ' + (k < t.n ? f + '; box-shadow: 0 0 8px 2px ' + f : 'rgba(255,255,255,0.25)');
+    const stil = an => "width: 40px; padding: 4px 0 6px; border: 0; background: transparent; font: " + (an ? 700 : 600) + " 11px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? '#00FF5E' : '#a39f93');
+    const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, tage.length - 1)); this.forceUpdate(); };
+    return [{
+      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: see.short + ' · ' + wann, idx,
+      rahmen: 'border-radius: 12px; padding: 3px; background: ' + f + (t.n ? '; box-shadow: 0 0 14px 1px ' + f + '99' : ''),
+      aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
+      l0: led(0), l1: led(1), l2: led(2), l3: led(3), l4: led(4),
+      schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
+      tage: tage.map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: stil(i === idx), k: () => waehle(i) }))
+    }];
   }
   renderVals() {
-    const d = this.props.daten, jetzt = new Date();
+    const d = this.props.daten, jetzt = new Date(), ba = this.bissanzeiger();
     return {
       datum: datumLang(jetzt) + ' · ' + uhrzeit(jetzt) + ' Uhr',
       krisiu: krisiuZeile(d.lage, d.frage, d.ohneKarte),
       titel: d.lauf ? 'Du bist am Wasser.' : 'Bist du am Wasser?',
       startText: d.lauf ? 'Zum Ansitz' : 'Angeln starten',
       starten: ev => { ev.preventDefault(); if (d.lauf) go('Ansitz'); else ansitzStarten(); },
-      chancen: this.chancen || []
+      chancen: ba, ohneWetter: !ba.length
     };
   }
 }
