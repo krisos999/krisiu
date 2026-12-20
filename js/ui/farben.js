@@ -17,12 +17,14 @@
     '#00ff5e': P.akzent, '#ece8dc': P.text, '#f4f1e8': P.text,
     '#333333': '#ffffff', '#161616': '#f3f0e6', '#0b0b0b': '#e6e1d2',            // dunkler Knopf (Verlauf) → heller Knopf
     '#1c2a22': '#edf7ee', '#0c1410': '#e3f1e5', '#050807': '#d9ebdc', '#0f2a18': '#e3f3e6', '#0f6b33': '#0a8f3c', '#14b04f': '#0a8f3c',   // Krisiu-Karten
-    '#6c6c6c': '#d9d4c4', '#8c8c8c': '#fffdf5', '#0a0a0a': '#e7e3d6' };
+    '#6c6c6c': '#d9d4c4', '#8c8c8c': '#fffdf5', '#0a0a0a': '#e7e3d6',
+    '#1f1f1f': '#b9b29c',                                                         // Unterkante der Tasten (Start)
+    '#10243a': '#dfeaf6', '#2e2112': '#f0e4d3', '#3a2010': '#fbe6d2' };            // Füllung der Gruppen-Symbole: Blau, Braun, Orange
   // Schrift und Linien auf (vorher) dunklem Grund
   const SCHRIFT = { '#ece8dc': P.text, '#f4f1e8': P.text, '#ffffff': P.text, '#fff': P.text, '#cfcabb': P.leise2, '#a39f93': P.leise, '#8f8b80': P.leise, '#8a867c': P.leise, '#6e6a60': P.leise, '#6f7a70': P.leise,
     '#5a5a5a': P.blass, '#444444': P.rand, '#2e2e2e': P.rand, '#00ff5e': P.akzent, '#d8d8cc': P.leise2,
     '#ffd21e': '#9a6b00', '#ffd23f': '#9a6b00', '#ffe14d': '#9a6b00', '#f5c518': '#9a6b00', '#3be0ff': '#0b6f8a', '#5ce1e6': '#0b6f8a', '#7ee0ff': '#0b6f8a', '#3b9eff': '#1463c2', '#4da3ff': '#1463c2', '#6fb4ff': '#1463c2', '#6ec6ff': '#1463c2', '#9fd3ff': '#1463c2', '#8ec9ff': '#1463c2', '#4696ff': '#1463c2',
-    '#ff8a8a': '#c21f1f', '#ff1e1e': '#d81414', '#ff8a3d': '#c2560a', '#c792ff': '#7a3fc0', '#ff5fa2': '#c2246a', '#9dff7a': '#3d8a1c' };
+    '#ff8a8a': '#c21f1f', '#ff1e1e': '#d81414', '#ff8a3d': '#c2560a', '#c792ff': '#7a3fc0', '#ff5fa2': '#c2246a', '#9dff7a': '#3d8a1c', '#d9a066': '#8a5a22' };
   const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
   const tausch = (v, m) => v.replace(HEX, c => m[c.toLowerCase()] || c);
   const dunkelFlaeche = v => v.replace(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.[5-9]\d*|1)\s*\)/g, (m, r, g, b, al) => (Math.max(+r, +g, +b) < 60 && Math.max(+r, +g, +b) > 0) ? 'rgba(255,255,255,' + al + ')' : m);
