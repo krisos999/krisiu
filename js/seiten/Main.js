@@ -117,10 +117,10 @@ class Main extends DCLogic {
     const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
     const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
     return [{
-      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: wann, idx,
+      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: wann + (t.n ? ' · ' + t.n + ' ★' : ''), idx,
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
-      n: t.n, b1: t.n >= 1, b2: t.n >= 2, b3: t.n >= 3, b4: t.n >= 4, b5: t.n >= 5,   // Lampen sitzen im Foto: je Stufe ein Bild (Ampel: 1–2 rot, 3 gelb, 4–5 grün)
+      n: t.n, rot: t.n >= 1 && t.n <= 2, gelb: t.n === 3, gruen: t.n >= 4,   // zwei Augen in den Ohren leuchten in der Ampel-Farbe: je Farbe ein Bild
       seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
       tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), k: () => waehle(i) }))
