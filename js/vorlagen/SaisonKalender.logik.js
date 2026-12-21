@@ -30,7 +30,7 @@ if (m === heute.m && d === heute.d) st += '; outline: 1.5px solid #ece8dc; outli
 tage.push(st);
 }
 const an = m === mWahl;
-return { name: n.slice(0, 3), tage, an, farbe: an ? '#00FF5E' : '#a39f93', aria: n + ': ' + anz + ' Tage am Wasser', tipp: () => this.setState({ monat: m, tag: null }),
+return { name: n.slice(0, 3), tage, an, farbe: an ? '#00FF5E' : '#a39f93', aria: n + ': ' + anz + ' Tage am Wasser', tipp: (e) => { this.setState({ monat: m, tag: null }); const k = e && e.currentTarget && e.currentTarget.ownerDocument.querySelector('[aria-label="Monat davor"]'); if (k && k.parentElement && k.parentElement.parentElement) k.parentElement.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' }); },   // Monat oben zeigen
 stil: 'display: flex; align-items: center; gap: 6px; width: 100%; height: 20px; padding: 0 4px; margin: 0 -4px; box-sizing: content-box; border: 0; border-radius: 4px; cursor: pointer; background: ' + (an ? '#0f2a18' : 'transparent') };
 });
 // Monatsansicht
@@ -77,7 +77,7 @@ c_echt: () => this.setState({ modus: 'echt', tag: null, monat: undefined }), c_b
 a_echt: modus === 'echt', a_bsp: modus === 'bsp', s_echt: modus === 'echt' ? chipAn : chipAus, s_bsp: modus === 'bsp' ? chipAn : chipAus,
 c_alle: () => this.setState({ see: 'alle', tag: null }), c_acw: () => this.setState({ see: 'ACW', tag: null }), c_vsa: () => this.setState({ see: 'VSA', tag: null }),
 a_alle: see === 'alle', a_acw: see === 'ACW', a_vsa: see === 'VSA', s_alle: see === 'alle' ? chipAn : chipAus, s_acw: see === 'ACW' ? chipAn : chipAus, s_vsa: see === 'VSA' ? chipAn : chipAus,
-jahr, monat, monatName: MON[mWahl] + ' ' + J, jahrText: String(J),
+jahr, monat, monatName: MON[mWahl] + ' ' + J, jahrText: String(J), zurueckLink: DD.zurueck || 'Main.dc.html',
 zurueck: () => this.setState({ monat: Math.max(0, mWahl - 1), tag: null }), vor: () => this.setState({ monat: Math.min(11, mWahl + 1), tag: null }),
 hatWahl: !!eW, w, zahlen, krisiu
 };

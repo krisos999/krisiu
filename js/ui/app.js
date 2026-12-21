@@ -50,7 +50,8 @@ export const back = fallback => (history.length > 1 ? history.back() : go(fallba
 const ZUGANG = {
   Auswertung: ['Main', 'start', 'Logbuch', 'Ansitz', 'SaisonKalender', 'Rekorde'], Fische: ['Faenge', 'Logbuch'], FangKarte: ['Faenge', 'Rekorde', 'Steckbrief', 'Erweitert'],
   Wecker: ['Planen', 'Mehr'], Nachtragen: ['Main', 'start', 'Logbuch'], Mehr: ['Main', 'start', 'Assistent'], WindSee: ['ChancenHeute', 'Ruten', 'KantenFinder'],
-  PlanTag: ['Main', 'start', 'Assistent', 'Planen', 'PlanErgebnis'], Faenge: ['Main', 'start', 'Ansitz']
+  PlanTag: ['Main', 'start', 'Assistent', 'Planen', 'PlanErgebnis'], Faenge: ['Main', 'start', 'Ansitz'],
+  SaisonKalender: ['Main', 'start', 'Logbuch', 'Auswertung']
 };
 const woher = new Map();
 let davor = null;   // { name, hash } der zuletzt gezeigten Seite

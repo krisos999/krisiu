@@ -168,7 +168,7 @@
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', P.bg);
     if (wache || !document.body) return;
     const css = document.createElement('style');   // Foto läuft unten in den hellen Grund aus
-    css.textContent = 'html[data-farbe="hell"] input[type=range]{accent-color:#0a8f3c}.foto-hell{isolation:isolate}.foto-hell::before{content:"";position:absolute;left:0;right:0;top:calc(var(--foto,240px)*0.5);height:calc(var(--foto,240px)*0.5 + 2px);background:linear-gradient(to bottom,rgba(244,241,232,0) 0%,rgba(244,241,232,0.85) 60%,#f4f1e8 100%);z-index:-1;pointer-events:none}';
+    css.textContent = 'html[data-farbe="hell"] input[type=range]{accent-color:#0a8f3c}html[data-farbe="hell"] x-dc a:not([style*="color"]){color:#171717}.foto-hell{isolation:isolate}.foto-hell::before{content:"";position:absolute;left:0;right:0;top:calc(var(--foto,240px)*0.5);height:calc(var(--foto,240px)*0.5 + 2px);background:linear-gradient(to bottom,rgba(244,241,232,0) 0%,rgba(244,241,232,0.85) 60%,#f4f1e8 100%);z-index:-1;pointer-events:none}';
     document.head.append(css);
     baum(document.body);
     wache = new MutationObserver(liste => {

@@ -7,7 +7,7 @@ import macheS from '../vorlagen/Schneider.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum, HOUR, DAY } from '../core/util.js';
-import { dauer, zahl } from '../ui/app.js';
+import { dauer, zahl, zurueckZu } from '../ui/app.js';
 import { alleSeen, beendeteAnsitze, zahlen } from '../ui/daten.js';
 import { istKarpfen } from '../ui/analyse.js';
 import { wetterKurz } from './Logbuch.js';
@@ -50,7 +50,7 @@ dcSeite(VK, SaisonKalender, async () => {
     const bestT = best.fische ? (n === 1 ? ' – mit ' : ' – der beste mit ') + best.fische + (best.karpfen ? ' Karpfen' : best.fische === 1 ? ' Fisch' : ' Fischen') + '.' : ' – noch ohne Fisch.';
     return anfang + bestT;
   };
-  return { jahr, D: { echt }, krisiu };
+  return { jahr, D: { echt }, krisiu, zurueck: zurueckZu('SaisonKalender', '#/Main') };
 }, { auch: ['saison', 'saisonkalender'] });
 
 /* ---------- Schneider-Analyse ---------- */
