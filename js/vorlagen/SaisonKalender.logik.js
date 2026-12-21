@@ -31,7 +31,7 @@ tage.push(st);
 }
 const an = m === mWahl;
 return { name: n.slice(0, 3), tage, an, farbe: an ? '#00FF5E' : '#a39f93', aria: n + ': ' + anz + ' Tage am Wasser', tipp: (e) => { this.setState({ monat: m, tag: null }); const k = e && e.currentTarget && e.currentTarget.ownerDocument.querySelector('[aria-label="Monat davor"]'); if (k && k.parentElement && k.parentElement.parentElement) k.parentElement.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' }); },   // Monat oben zeigen
-stil: 'display: flex; align-items: center; gap: 6px; width: 100%; height: 20px; padding: 0 4px; margin: 0 -4px; box-sizing: content-box; border: 0; border-radius: 4px; cursor: pointer; background: ' + (an ? '#0f2a18' : 'transparent') };
+stil: 'display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0 4px; margin: -3px -4px; box-sizing: content-box; border: 0; border-radius: 4px; cursor: pointer; background: ' + (an ? '#0f2a18' : 'transparent') };
 });
 // Monatsansicht
 const erster = new Date(J, mWahl, 1); const versatz = (erster.getDay() + 6) % 7; const n = new Date(J, mWahl + 1, 0).getDate();

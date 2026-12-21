@@ -26,7 +26,8 @@ const lang = d => TAGE[d.getDay()] + ', ' + dm(d);
 const minus = v => String(v).replace('-', '−');
 const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
 const WORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
-const sterneListe = n => [0, 1, 2, 3, 4].map(i => (i < n ? '#ff1e1e' : '#2e2e2e'));
+const AMPEL = n => (n >= 4 ? '#22d85f' : n === 3 ? '#ffc21e' : '#ff2a2a');   // wie auf dem Start: 1–2 rot, 3 gelb, 4–5 grün
+const sterneListe = n => [0, 1, 2, 3, 4].map(i => (i < n ? AMPEL(n) : '#2e2e2e'));
 const quelleText = q => (!q ? 'der Wettervorhersage' : /dwd/i.test(q) ? 'des DWD' : 'von ' + q);
 const druckPhrase = (t, b) => {
   const dp = b.druckAenderung, auf = isNum(t.druckBis) ? ' auf ' + Math.round(t.druckBis) : '';

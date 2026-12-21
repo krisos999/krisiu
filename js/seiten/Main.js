@@ -14,6 +14,8 @@ import { seenFuerStart } from '../ui/seefoto.js';
 import { tagesBewertung, heute0, TAG_WORT } from './wetter.js';
 import { isNum } from '../core/util.js';
 
+const MERK_SEE = 'krisiu-start-see';   // zuletzt gewähltes Gewässer auf dem Start
+
 const iso = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /** Bestes Fenster kurz für das Foto: „11–15 Uhr“, „ganztags“, „abends“. */
 export function fensterKurz(f) {
@@ -73,9 +75,11 @@ class Main extends DCLogic {
     this.aus = on('data', async () => { this.props.daten = await this.props.neuLaden(); this.forceUpdate(); });
   }
   componentWillUnmount() { clearInterval(this.uhr); if (this.aus) this.aus(); this.weg = true; }
-  /** Das Gewässer im Blick: vom Angler gewählt, sonst nach der Regel (laufender Ansitz, letzter Ansitz, erstes mit Lage). */
+  /** Das Gewässer im Blick: beim laufenden Ansitz dessen Gewässer, sonst das zuletzt auf dem Start gewählte (bleibt nach dem Schließen),
+   *  sonst nach der Regel (letzter Ansitz, erstes mit Lage). */
   see() {
     const d = this.props.daten || {}, alle = d.alle || [];
+    if (this.seeId === undefined && !d.lauf) { try { this.seeId = localStorage.getItem(MERK_SEE) || null; } catch (e) { this.seeId = null; } }
     return alle.find(l => l.id === this.seeId) || (d.seen || [])[0] || alle[0] || null;
   }
   /** Chancen für heute und die sechs Tage danach – im Hintergrund, damit der Start nie aufs Netz wartet.
@@ -122,7 +126,7 @@ class Main extends DCLogic {
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
       n: t.n, rot: t.n >= 1 && t.n <= 2, gelb: t.n === 3, gruen: t.n >= 4,   // zwei Augen in den Ohren leuchten in der Ampel-Farbe: je Farbe ein Bild
-      seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; this.forceUpdate(); this.chancenLaden(); } })),
+      seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; try { localStorage.setItem(MERK_SEE, l.id); } catch (e) { /* ohne Speicher gilt die Wahl bis zum Schließen */ } this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
       tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), k: () => waehle(i) }))
     }];
