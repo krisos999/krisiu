@@ -10,12 +10,10 @@ import { seeFoto } from '../ui/seefoto.js';   // Wetter-Hintergrund (wetterArt, 
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
-import { settings } from '../core/repo.js';
 import { go, toast, zahl, zurueckZu } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { beissfenster, STERNE_WORT } from '../ui/analyse.js';
 import { bewerte, platzTippWahl } from '../ui/planen.js';
-import { planFuer, planGenau, planText } from '../core/plaene.js';
 
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -46,8 +44,8 @@ const POSITIV = /milde Nacht|Druck fällt|bedeckt|Wind aus (S|SW|W)$|wärmer|lei
 const WAHL = 'plan-wahl';
 class Planen extends macheP(DCLogic) {
   async componentDidMount() {
-    const w = await settings.get('wecker', null), sel = this.gemerkt();
-    this.setState(Object.assign({ wecker: !!(w && w.an) }, sel ? { sel } : {}));
+    const sel = this.gemerkt();
+    if (sel) this.setState({ sel });
   }
   gemerkt() {
     let m = null; try { m = JSON.parse(sessionStorage.getItem(WAHL) || 'null'); } catch (e) { /* nichts gemerkt */ }
@@ -96,7 +94,7 @@ class Planen extends macheP(DCLogic) {
     return {
       seen: chipsSee, zeitraumText: zt,
       tage: tage.map((t, i) => { const an = cur.indexOf(i) >= 0; return { wt: wt(t), tag: t.getDate() + '.', p: an, s: an ? G.g3.an[0] : G.g3.aus[0], k: () => this.wahl('g3', i) }; }),
-      weckerText: st.wecker ? 'an' : 'aus',
+      zieh: this.ziehen(),
       pruefen: ev => {
         if (ev) ev.preventDefault();
         if (!d.seen.length) return toast('Erst ein Gewässer mit Lage – über „Mehr“ die Startdatei einlesen.', { fehler: true });
@@ -124,11 +122,7 @@ class PlanErgebnis extends DCLogic {
     const st = this.state || {}, tage = d.tage;
     const titel = tage.length === 1 ? wt(tage[0]) + ' ' + dm(tage[0]) : tage[0].getDate() + '.–' + dm(tage[tage.length - 1]);
     const unter = d.seen.map(l => l.short).join(' und ') + ' · Tag und Nacht · ' + (tage.length <= 10 ? WORT[tage.length] : tage.length) + (tage.length === 1 ? ' Tag' : ' Tage') + ' geprüft';
-    const pl = lake => { const p = (d.plaene || {})[lake.id], zr = tage[0].getDate() + '.–' + dm(tage[tage.length - 1]);
-      return { planLink: '#/PlanRuten/' + lake.id + '~' + iso(tage[0]) + '~' + iso(tage[tage.length - 1]), planRand: p ? '#00FF5E' : '#2e2e2e',
-        planTitel: p ? 'Dein Plan · ' + p.rods.length + (p.rods.length === 1 ? ' Rute' : ' Ruten') : tage.length === 1 ? 'Ruten für diesen Tag planen' : 'Ruten für den Zeitraum planen',
-        planInfo: p ? lake.short + ' · ' + planText(p) : (tage.length === 1 ? dm(tage[0]) : zr) + ' · ' + lake.short + ' · Spots und Köder vorab festlegen' }; };
-    const basis = Object.assign({ titel, unter, zeilen: [], mitBest: false, bestSterne: [], bestSterneAria: '', bestWort: '', mitLegende: false }, pl(d.seen[0]));
+    const basis = Object.assign({ titel, unter, zeilen: [], mitBest: false, bestSterne: [], bestSterneAria: '', bestWort: '', mitLegende: false });
     if (!st.erg) return Object.assign(basis, { bestTitel: 'Einen Moment …', lage: 'Die Vorhersage wird geholt.', beruht: '' });
     const alle = st.erg.flatMap(r => r.tage.filter(x => x.b).map(x => Object.assign({ lake: r.lake }, x)));
     if (!alle.length) return Object.assign(basis, { bestTitel: 'Keine Vorhersage', lage: navigator.onLine === false ? 'Ohne Netz gibt es keine Vorhersage. Versuch es gleich noch mal.' : 'Für diese Tage liegt noch keine Vorhersage vor – meist reicht sie etwa zehn Tage voraus.', beruht: '' });
@@ -163,7 +157,7 @@ class PlanErgebnis extends DCLogic {
           druckPhrase(t, gut.b), t.wind ? 'Wind ' + t.wind + (isNum(t.windKmh) && t.windKmh < 10 ? ', schwach' : '') : null].filter(Boolean).join(' · ')
       };
     });
-    return Object.assign(basis, pl(best.lake), {
+    return Object.assign(basis, {
       bestTitel: lang(best.tag) + ' · ' + best.lake.short, mitBest: true,
       bestSterne: sterneListe(best.b.sterne), bestSterneAria: best.b.sterne + ' von 5 Sternen', bestWort: best.b.sterne + ' von 5 · ' + STERNE_WORT[best.b.sterne] + (best.tendenz ? ' · nur Tendenz' : ''),
       lage: satz.join(' '),
@@ -177,9 +171,7 @@ dcSeite(VE, PlanErgebnis, async param => {
   const seen = (await alleSeen()).filter(l => isNum(l.lat) && (see === 'alle' || l.id === see));
   const tage = (tageTxt || '').split(',').filter(Boolean).map(ausIso);
   if (!seen.length || !tage.length) return null;
-  const plaene = {};
-  for (const l of seen) { const p = await planGenau(l.id, iso(tage[0]), iso(tage[tage.length - 1])); if (p) plaene[l.id] = p; }
-  return { seen, tage, plaene, param: param || sessionStorage.getItem('plan-ergebnis') };
+  return { seen, tage, param: param || sessionStorage.getItem('plan-ergebnis') };
 }, { auch: ['planergebnis'] });
 
 /* ---------- Ein Tag ---------- */
@@ -193,9 +185,7 @@ class PlanTag extends macheT(DCLogic) {
     const d = this.props.daten; if (!d) return {};
     const st = this.state || {}, x = st.x, tag = d.tag;
     const leer = { pille: wt(tag) + ' ' + dm(tag) + ' · ' + d.lake.short, titel: lang(tag), kurz: d.lake.short, seeName: d.lake.name,
-      planLink: '#/PlanRuten/' + d.lake.id + '~' + (d.plan ? d.plan.von + '~' + d.plan.bis : iso(tag) + '~' + iso(tag)), planRand: d.plan ? '#00FF5E' : '#2e2e2e',
-      planTitel: d.plan ? 'Dein Plan · ' + d.plan.rods.length + (d.plan.rods.length === 1 ? ' Rute' : ' Ruten') : 'Ruten für diesen Tag planen',
-      planInfo: d.plan ? planText(d.plan) : 'Noch kein Plan – Spots und Köder vorab festlegen', sterne: sterneListe(0), sterneAria: '', wort: st.r ? 'Keine Vorhersage' : '…',
+      sterne: sterneListe(0), sterneAria: '', wort: st.r ? 'Keine Vorhersage' : '…',
       nacht: '–', nachtText: '', tag: '–', druck: '–', druckText: '', wind: '–', windText: '', wolken: '–', wolkenText: '', regen: '–', regenText: '',
       fenster: st.r ? 'Keine Vorhersage' : 'Einen Moment …', fensterText: st.r ? 'Für diesen Tag liegt noch keine Vorhersage vor.' : 'Die Vorhersage wird geholt.', beruht: '',
       zurueckLink: zurueckZu('PlanTag', sessionStorage.getItem('plan-ergebnis') ? '#/PlanErgebnis/' + sessionStorage.getItem('plan-ergebnis') : '#/Planen'),
@@ -228,5 +218,5 @@ dcSeite(VT, PlanTag, async param => {
   const [lakeId, tagTxt] = String(param || '').split('~');
   const lake = (await alleSeen()).find(l => l.id === lakeId);
   if (!lake || !tagTxt) return null;
-  return { lake, tag: ausIso(tagTxt), plan: await planFuer(lake.id, tagTxt) };
+  return { lake, tag: ausIso(tagTxt) };
 }, { auch: ['plantag'] });

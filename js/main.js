@@ -35,7 +35,6 @@ import './seiten/Fische.js';
 import './seiten/Kontext.js';
 import './seiten/BissKarte.js';
 import './seiten/Planen.js';
-import './seiten/PlanRuten.js';
 import './seiten/RutenTipp.js';
 import './seiten/Beobachtung.js';
 import './seiten/Beobachtungen.js';

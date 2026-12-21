@@ -72,7 +72,7 @@ dcSeite(V, RutenTipp, async param => {
   }
   if (!lake) return null;
   const map = await mapOf(lake.id);
-  const zurueck = s ? '#/Ruten' : '#/PlanRuten/' + lake.id + '~' + von + '~' + bis;
+  const zurueck = s ? '#/Ruten' : '#/Planen';   // „Ruten planen“ gibt es seit 0.42.0 nicht mehr
   if (!map) return { ohneKarte: true, lake, s, von, bis, map: { w: 1, h: 1, lines: [] }, spots: [], auf: [], platz: null, view: { sc: 1, x0: 0, y0: 0 },
     T: { kurz: lake.short, wann: s ? 'Heute · Ansitz läuft' : 'Planung', pille: 'Krisiu', zurueckLink: zurueck, satz: sag('tipp.ohne'), lageText: '', mitWind: false, platz: null, n: 2, ruten: [], ohneStellen: true,
       leerText: 'Für ' + lake.name + ' ist noch keine Karte auf dem Handy. Ohne Karte kann ich dir keine Stelle zeigen.', leerLink: '#/Mehr', regelText: '', beruht: '', knopf: '', weiterLink: zurueck, selbstText: 'Zurück', selbstLink: zurueck, linkText: '' } };

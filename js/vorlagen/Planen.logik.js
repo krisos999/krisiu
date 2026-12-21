@@ -55,9 +55,22 @@ else if (d.length > 1) {
 const amStueck = d[d.length - 1] - d[0] === d.length - 1;
 t = (amStueck ? T[d[0]] + ' – ' + T[d[d.length - 1]] : d.length + ' Tage gewählt') + ' · ' + d.length + ' Tage und Nächte';
 }
-return { zeitraumText: t };
+return { zeitraumText: t, zieh: this.ziehen() };
+}
+/** Zeitraum mit dem Finger: auf einem Tag aufsetzen und über die Tage ziehen – alles dazwischen ist gewählt. Antippen geht weiter wie bisher. */
+ziehen() {
+const idx = (e) => { const g = e.currentTarget, el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest ? el.closest('button') : null; return b && g && g.contains(b) ? Array.prototype.indexOf.call(g.querySelectorAll('button'), b) : -1; };
+return {
+ab: (e) => { const i = idx(e); this._z = i >= 0 ? { von: i, bis: i, zog: false } : null; },
+zu: (e) => { const z = this._z; if (!z) return; const i = idx(e); if (i < 0 || i === z.bis) return; z.zog = true; z.bis = i;
+const sel = Object.assign({}, (this.state && this.state.sel) || {}); sel.g2 = [1]; sel.g3 = [];
+for (let k = Math.min(z.von, i); k <= Math.max(z.von, i); k++) sel.g3.push(k);
+this.setState({ sel: sel }); },
+ende: () => { const z = this._z; this._z = null; if (z && z.zog) { this._zog = Date.now(); if (this.merken) setTimeout(() => this.merken(), 0); } }
+};
 }
 wahlSpezial(g, i) {
+if (g === 'g3' && this._zog && Date.now() - this._zog < 400) return true;   // der Tipp am Ende des Ziehens zählt nicht noch einmal
 const sel = Object.assign({}, (this.state && this.state.sel) || {});
 if (g === 'g3' && this.aktuell('g2')[0] === 0) { sel.g3 = [i]; this.setState({ sel: sel }); return true; }
 if (g === 'g2' && i === 0) { const d = this.aktuell('g3'); sel.g2 = [0]; sel.g3 = d.length ? [Math.min.apply(null, d)] : []; this.setState({ sel: sel }); return true; }
