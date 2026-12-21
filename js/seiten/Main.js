@@ -117,7 +117,7 @@ class Main extends DCLogic {
     const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
     const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
     return [{
-      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', tag: wann + (t.n ? ' · ' : ''), stern: t.n ? t.n + ' ★' : '', sternStil: 'color: ' + f, idx,
+      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', tag: wann, stern: t.n ? '★★★★★' : '', sternStil: 'display: block; width: max-content; margin-top: 7px; font-size: 17px; letter-spacing: 0.12em; text-shadow: none; color: transparent; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8)); background-image: linear-gradient(90deg, ' + f + ' ' + t.n * 20 + '%, rgba(255,255,255,0.32) 0)', idx,   // fünf Sterne unter dem Tag, gefüllt bis zur Zahl
       reglerStil: 'writing-mode: vertical-lr; direction: ltr; width: 34px; height: auto; margin: 4px 0; --punkt: ' + (t.n ? f : '#bdbdbd'),   // nur der Punkt, in der Ampel-Farbe
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
