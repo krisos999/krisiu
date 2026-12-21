@@ -182,6 +182,11 @@ route('plantag', async param => {
 });
 
 /* ---------- Krisius Frage auf dem Start: „Wann gehen wir angeln?“ (nur ab ★★★★) ---------- */
+const START_ANSAGEN = [
+  'Da müssen wir angeln gehen:', 'Den Tag hältst du dir frei:', 'Besser wird es diese Woche nicht:', 'Wenn nicht da, wann dann:',
+  'Trag dir das ein:', 'Da will ich ans Wasser:', 'Ruten schon mal bereitlegen:', 'An dem Tag bleibt die Couch leer:',
+  'Das Wetter spielt mit:', 'Mein Tipp für diese Woche:', 'Da geht was:', 'Ausreden gelten da nicht:'
+];
 export async function krisiuFrage() {
   const best = await besteChance(5).catch(() => null);
   if (!best || best.b.sterne < 4) return null;
@@ -190,6 +195,9 @@ export async function krisiuFrage() {
   return {
     text: sag('frage.wann', { tag: lang(best.tag), see: best.lake.short, sterne: '★'.repeat(best.b.sterne) }, woche + '|' + iso(best.tag)),
     kurz: lang(best.tag) + ' ' + '★'.repeat(best.b.sterne) + ' am ' + best.lake.short,
+    // Auf dem Start: klare Ansage mit Tag und Gewässer, ohne Sterne (die stehen dort schon beim Tag). Je Woche und Tag dieselbe Fassung.
+    ansage: START_ANSAGEN[[...(woche + '|' + iso(best.tag))].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % START_ANSAGEN.length],
+    wo: lang(best.tag) + ' am ' + best.lake.short,
     planen: () => go('plantag', best.lake.id + '~' + iso(best.tag) + '~tn'),
     link: '#/PlanTag/' + best.lake.id + '~' + iso(best.tag) + '~tn',
     keineZeit: async () => { await settings.set('krisiuFrageZu', woche); toast(sag('frage.keineZeit')); }

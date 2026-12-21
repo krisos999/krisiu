@@ -19,10 +19,10 @@
     '#1c2a22': '#edf7ee', '#0c1410': '#e3f1e5', '#050807': '#d9ebdc', '#0f2a18': '#e3f3e6', '#0f6b33': '#0a8f3c', '#14b04f': '#0a8f3c',   // Krisiu-Karten
     '#6c6c6c': '#d9d4c4', '#8c8c8c': '#fffdf5', '#0a0a0a': '#e7e3d6',
     '#1f1f1f': '#b9b29c',                                                         // Unterkante der Tasten (Start)
-    '#10243a': '#dfeaf6', '#2e2112': '#f0e4d3', '#3a2010': '#fbe6d2' };            // Füllung der Gruppen-Symbole: Blau, Braun, Orange
+    '#10243a': '#dfeaf6', '#2e2112': '#f0e4d3', '#3a2010': '#fbe6d2', '#2b2117': '#ead9c0' };            // Füllung der Gruppen-Symbole: Blau, Braun, Orange
   // Schrift und Linien auf (vorher) dunklem Grund
   const SCHRIFT = { '#ece8dc': P.text, '#f4f1e8': P.text, '#ffffff': P.text, '#fff': P.text, '#cfcabb': P.leise2, '#a39f93': P.leise, '#8f8b80': P.leise, '#8a867c': P.leise, '#6e6a60': P.leise, '#6f7a70': P.leise,
-    '#5a5a5a': P.blass, '#444444': P.rand, '#2e2e2e': P.rand, '#00ff5e': P.akzent, '#d8d8cc': P.leise2,
+    '#5a5a5a': '#857f6e', '#444444': P.rand, '#2e2e2e': P.rand, '#00ff5e': P.akzent, '#7ee0a0': '#1c7a44', '#d8d8cc': P.leise2,
     '#ffd21e': '#9a6b00', '#ffd23f': '#9a6b00', '#ffe14d': '#9a6b00', '#f5c518': '#9a6b00', '#3be0ff': '#0b6f8a', '#5ce1e6': '#0b6f8a', '#7ee0ff': '#0b6f8a', '#3b9eff': '#1463c2', '#4da3ff': '#1463c2', '#6fb4ff': '#1463c2', '#6ec6ff': '#1463c2', '#9fd3ff': '#1463c2', '#8ec9ff': '#1463c2', '#4696ff': '#1463c2',
     '#ff8a8a': '#c21f1f', '#ff1e1e': '#d81414', '#ff8a3d': '#c2560a', '#c792ff': '#7a3fc0', '#ff5fa2': '#c2246a', '#9dff7a': '#3d8a1c', '#d9a066': '#8a5a22' };
   const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
@@ -68,11 +68,12 @@
   }
   function stilNeu(st, el) {
     const g = grund(el), eg = eigenerGrund(el), aus = [];
+    const kreis = /background:\s*#2e2e2e/i.test(st) && /color:\s*#00ff5e/i.test(st);   // Krisius „K“: weißer Grund, damit das grüne K lesbar ist
     teile(st).forEach(([p, v]) => {
       let w = v;
       if (p === 'color' || p === 'caret-color' || p === '-webkit-text-fill-color') w = schriftFarbe(v, g);
       else if (p === 'text-shadow') w = g === 'dunkel' ? ' none' : v;
-      else if (p === 'background' || p === 'background-color' || p === 'background-image') w = eg === 'bunt' ? v : tausch(schatten(dunkelFlaeche(v)), FLAECHE);
+      else if (p === 'background' || p === 'background-color' || p === 'background-image') w = kreis ? ' #ffffff' : eg === 'bunt' ? v : tausch(schatten(dunkelFlaeche(v)), FLAECHE);
       else if (p === 'box-shadow') w = schatten(tausch(v, FLAECHE));
       else if (p.startsWith('border') || p === 'outline') w = eg === 'bunt' ? v : tausch(v, FLAECHE);
       aus.push(p + ':' + w);
@@ -122,8 +123,10 @@
     return false;
   }
   const NAMEN = ['style', 'fill', 'stroke', 'stop-color'];
+  // Bleibt dunkel: Karten, Großansichten und Seiten, die ganz auf einem Bild liegen (Wetter-Hintergrund, Sperrbildschirm)
+  const DUNKEL = '[data-zoomrahmen], [data-dunkel], .verlauf-gross, .vollkarte, [data-vollkarte], :has(> canvas[style*="z-index: -1"]), :has(> img[style*="height: 844px"])';
   // Nur die Seiten selbst (App: #app; Entwurf: x-dc) – nie die Umgebung, in der sie stehen. Karten und Großansichten bleiben dunkel.
-  function bleibt(el) { return !el.closest || !el.closest('#app, x-dc, [data-dc]') || !!el.closest('[data-zoomrahmen], [data-dunkel], .verlauf-gross, .vollkarte, [data-vollkarte]'); }
+  function bleibt(el) { return !el.closest || !el.closest('#app, x-dc, [data-dc]') || !!el.closest(DUNKEL); }
   function faerbe(el) {
     if (el.nodeType !== 1 || bleibt(el)) return;
     let u = URS.get(el); if (!u) { u = { neu: {} }; URS.set(el, u); }

@@ -45,7 +45,7 @@ if (e) {
 if (auto === null) auto = d;
 const gew = (s.tag || auto) === d || (s.tag && tagMap[mWahl + '-' + s.tag] && tagMap[mWahl + '-' + s.tag].idx === e.idx && false);
 const f = e.a.fische;
-const hell = f > 5;
+const hell = f > 2;
 monat.push({ knopf: true, feld: false, tag: d, zahl: f === 0 ? '0' : f + (e.a.tage > 1 ? '*' : ''), an: gew,
 aria: d + '. ' + MON[mWahl] + ', ' + e.a.see + ', ' + (f === 0 ? 'Schneider' : f + ' Fische'),
 tipp: () => this.setState({ tag: d }),

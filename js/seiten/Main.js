@@ -59,7 +59,7 @@ async function laden() {
 function krisiuZeile(lage, frage, ohneKarte) {
   // Die Zeile führt immer zu Krisiu – dort steht der Hinweis mit den passenden Knöpfen (Tag ansehen, Keine Zeit, Startdatei).
   if (ohneKarte) return { titel: 'Deine Spots und Tiefen fehlen noch', rest: ' · Startdatei einlesen', link: '#/Assistent' };
-  if (frage) return { titel: 'Wann gehen wir angeln?', rest: frage.kurz ? ' · ' + frage.kurz : '', link: '#/Assistent' };
+  if (frage) return { titel: frage.ansage, rest: ' ' + frage.wo, link: '#/Assistent' };   // Ansage mit Tag und Gewässer, ohne Sterne
   const t = lage.text || '';
   const m = /^(.*?)( · | – )(.*)$/.exec(t);
   if (m) return { titel: m[1], rest: m[2] + m[3], link: '#/Assistent' };   // Trennzeichen bleibt, wie Krisiu es gesagt hat
@@ -113,11 +113,12 @@ class Main extends DCLogic {
     const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const d = new Date(t.tag), wann = idx === 0 ? 'heute' : WT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.';
     const f = t.n >= 4 ? '#22d85f' : t.n === 3 ? '#ffc21e' : t.n >= 1 ? '#ff2a2a' : '#3a3a3a';   // gut · ordentlich · schwach · noch keine Vorhersage
-    const tagStil = an => "flex: 1; min-height: 0; padding: 0 6px 0 12px; border: 0; background: transparent; text-align: right; font: " + (an ? 700 : 600) + " 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? '#00FF5E' : 'rgba(255,255,255,0.78)');
+    const tagStil = an => "flex: 1; min-height: 0; padding: 0 6px 0 12px; border: 0; background: transparent; text-align: right; font: " + (an ? 700 : 600) + " 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? (t.n ? f : '#ffffff') : 'rgba(255,255,255,0.78)');
     const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
     const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
     return [{
-      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', chip: wann + (t.n ? ' · ' + t.n + ' ★' : ''), idx,
+      link: '#/PlanTag/' + see.id + '~' + iso(t.tag) + '~tn', tag: wann + (t.n ? ' · ' : ''), stern: t.n ? t.n + ' ★' : '', sternStil: 'color: ' + f, idx,
+      reglerStil: 'writing-mode: vertical-lr; direction: ltr; width: 34px; height: auto; margin: 4px 0; --punkt: ' + (t.n ? f : '#bdbdbd'),   // nur der Punkt, in der Ampel-Farbe
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
       n: t.n, rot: t.n >= 1 && t.n <= 2, gelb: t.n === 3, gruen: t.n >= 4,   // zwei Augen in den Ohren leuchten in der Ampel-Farbe: je Farbe ein Bild
