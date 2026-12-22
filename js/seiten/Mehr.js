@@ -9,6 +9,7 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { lakes, entries, mapOf, spotsOf } from '../core/repo.js';
 import { istStartdatei, importStart, startText } from '../core/startdatei.js';
+import { istPaket, paketEinlesen } from '../core/karte3d.js';
 import { exportData, importData, toCsv, handOut } from '../core/backup.js';
 import { installState, promptInstall } from '../core/pwa.js';
 import { syncWeather } from '../core/weather-sync.js';
@@ -25,8 +26,14 @@ const ART = { weiher: 'Weiher', baggersee: 'Baggersee', fluss: 'Fluss' };
 
 /** Datei wählen und einlesen: Startdatei (Karten, Spots) oder Sicherung. Liefert den Text für die Meldung. */
 export function dateiEinlesen(fertig, { nurStart = false } = {}) {
-  auswahl('file', { accept: '.json,application/json' }, async f => {
+  auswahl('file', { accept: '.json,application/json,.zip,application/zip' }, async f => {
     if (!f) return;
+    if (await istPaket(f)) {                                       // 3D-Kartenpaket (krisiu-3d-acw.zip …)
+      toast('Kartenpaket wird eingelesen …', { ms: 2500 });
+      const r = await sicher(() => paketEinlesen(f));
+      if (r) fertig('3D-Karte ' + r.see + ' eingelesen (' + String(r.mb).replace('.', ',') + ' MB). Du findest sie unter „Maps“.');
+      return;
+    }
     const d = await sicher(async () => { try { return JSON.parse(await f.text()); } catch (e) { throw new Error('Die Datei ist nicht lesbar.'); } });
     if (!d) return;
     if (istStartdatei(d)) {

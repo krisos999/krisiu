@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.45.0';
+const VERSION = '0.46.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -43,6 +43,7 @@ const SHELL = [
   './js/core/db.js',
   './js/core/geo.js',
   './js/core/karte.js',
+  './js/core/karte3d.js',
   './js/core/krisiu-knoepfe.js',
   './js/core/krisiu-texte.js',
   './js/core/mitteilungen.js',
@@ -213,6 +214,9 @@ const SHELL = [
   './js/vorlagen/Wiederfang.js',
   './js/vorlagen/Wiederfang.logik.js',
   './js/vorlagen/WindSee.js',
+  './karte3d/lib/LICENSE-three.txt',
+  './karte3d/lib/OrbitControls.js',
+  './karte3d/lib/three.min.js',
   './karten/seen.json',
   './worker/krisiu-mitteilungen.js'
 ];
@@ -296,6 +300,22 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.origin !== self.location.origin) return; // Wetterdienste gehen direkt ins Netz
+
+  // 3D-Karten: kommen aus dem Kartenpaket, das auf dem Handy eingelesen wurde (nie aus dem Netz).
+  const rel = url.href.split(/[?#]/)[0].slice(self.registration.scope.length);
+  if (rel.startsWith('karte3d/') && !rel.startsWith('karte3d/lib/')) {
+    event.respondWith((async () => {
+      const k = await caches.open('krisiu-3d');
+      const hit = await k.match(self.registration.scope + (rel.endsWith('/') ? rel + 'index.html' : rel));
+      if (hit) return hit;
+      if (req.mode === 'navigate') return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D-Karte</title>' +
+        '<body style="margin:0;padding:32px 24px;background:#000;color:#ece8dc;font:17px/1.45 Barlow,system-ui,sans-serif">' +
+        '<p>Für diesen See ist noch keine 3D-Karte auf dem Handy. Lies das Kartenpaket in der App unter „Mehr“ ein.</p>' +
+        '<p><a href="../../#/Mehr" style="color:#00FF5E;font-weight:700">Zur App</a></p></body>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return new Response('', { status: 404 });
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

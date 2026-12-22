@@ -5,6 +5,8 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { lakes, mapOf, spotsOf } from '../core/repo.js';
 import { alleSeen, laufenderAnsitz } from '../ui/daten.js';
+import { hat3d, adresse3d } from '../core/karte3d.js';
+import { toast } from '../ui/app.js';
 
 const W = 342, H = 400;
 const f1 = v => Math.round(v * 10) / 10;
@@ -36,6 +38,11 @@ class KantenFinder extends mache(DCLogic) {
         : 'Für ' + (d.lake ? d.lake.name : 'dieses Gewässer') + ' sind noch keine Kanten aus dem Deeper auf dem Handy. Sie kommen mit deiner Startdatei – lies sie unter „Mehr“ ein.',
       lbl_alle: 'Alle ' + n, lbl_damm: gr('damm') ? (gr('damm').filter || 'Gruppe 1') + ' ' + zahl('damm') : '–', lbl_nord: gr('nord') ? (gr('nord').filter || 'Gruppe 2') : '–',
       karteRef: el => this.karte(el),
+      offen3d: async () => {                       // 3D-Ansicht kommt aus dem privaten Kartenpaket (Mehr → Einlesen)
+        const k = d.lake ? d.lake.short : '';
+        if (await hat3d(k)) location.href = adresse3d(k);
+        else toast('Die 3D-Karte für ' + (k || 'dieses Gewässer') + ' ist noch nicht auf dem Handy. Lies das Kartenpaket unter „Mehr“ ein.', { ms: 5000 });
+      },
       quelle: d.map ? [(d.map.source || '').split(' · ')[0], d.map.layers && d.map.layers.gefaelle ? 'Gefälle aus deinem Deeper' : null].filter(Boolean).join(' · ') : '',
       tippKopf: (K && K.tippKopf) || 'Krisiu-Tipp',
       tipp: (K && K.tipp) || 'Leg eine Rute an die stärkste Kante und eine an eine Kuppe oder Rinne – so lernst du am schnellsten, wo die Fische ziehen.',
