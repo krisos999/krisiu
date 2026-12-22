@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.46.0';
+const VERSION = '0.47.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -159,7 +159,6 @@ const SHELL = [
   './js/vorlagen/GewaesserNeu.js',
   './js/vorlagen/GewaesserNeu.logik.js',
   './js/vorlagen/KantenFinder.js',
-  './js/vorlagen/KantenFinder.logik.js',
   './js/vorlagen/KeinNetz.js',
   './js/vorlagen/KeineKarte.js',
   './js/vorlagen/KeineKarte.logik.js',

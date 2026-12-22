@@ -64,3 +64,13 @@ export async function paketEinlesen(f) {
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* egal */ }
   return { see: info.see, titel: info.titel, dateien: Object.keys(z).length - 1, mb: Math.round(f.size / 1e5) / 10 };
 }
+
+/** Kurzinfo aus dem Paket (Unterzeile der 3D-Seite, z. B. „Deeper an 14 Tagen, 26.02. bis 19.12.2026“). */
+export async function info3d(see) {
+  try {
+    const c = await caches.open(CACHE), r = await c.match(basis(see) + 'index.html');
+    if (!r) return '';
+    const m = (await r.text()).match(/<div id="top"><h1>[^<]*<span>([^<]*)<\/span>/);
+    return m ? m[1] : '';
+  } catch (e) { return ''; }
+}
