@@ -21,21 +21,28 @@ export async function plaetzeFuerBoot(lake) {
   return aus.slice(0, 40);
 }
 
+/** In Krisiu gelöschte Spots dieses Sees, für Boot Live: die Kennung, unter der Boot Live den Platz kennt. Neueste zuerst. */
+export async function wegFuerBoot(lake) {
+  return (await spots.list({ withDeleted: true })).filter(s => s.lakeId === lake.id && s.deletedAt)
+    .sort((a, b) => b.deletedAt - a.deletedAt).slice(0, 60).map(s => s.bootId || s.id).filter(k => /^[A-Za-z0-9_-]{2,40}$/.test(k));
+}
+
 /** Link, der Boot Live beim richtigen See öffnet. Fehlt die App, kommt man auf Maps mit einem Hinweis zurück. */
-export function bootLink(see, plaetze = []) {
+export function bootLink(see, plaetze = [], weg = []) {
   const zurueck = new URL('#/KantenFinder/bootfehlt', document.baseURI).href;
-  return 'intent://see/' + encodeURIComponent(see.toUpperCase()) + (plaetze.length ? '?p=' + packen({ s: see.toUpperCase(), p: plaetze }) : '') +
+  return 'intent://see/' + encodeURIComponent(see.toUpperCase()) + (plaetze.length || weg.length ? '?p=' + packen(Object.assign({ s: see.toUpperCase(), p: plaetze }, weg.length ? { w: weg } : {})) : '') +
     '#Intent;scheme=bootlive;package=de.krisiu.boot;S.browser_fallback_url=' + encodeURIComponent(zurueck) + ';end';
 }
 
-/** Was Boot Live geschickt hat, geprüft: { s: Kürzel, p: [{ id, name, lat, lon, tiefe, gemessen, zeit, art, notiz, favorit }] }. Wirft, wenn es nicht passt. */
+/** Was Boot Live geschickt hat, geprüft: { s: Kürzel, p: [{ id, name, lat, lon, tiefe, gemessen, zeit, art, notiz, favorit, grund, gruppe }], w: [in Boot Live gelöschte Kennungen] }. Wirft, wenn es nicht passt. */
 export function bootLesen(text) {
   let o = null; try { o = auspacken(text); } catch (e) { /* unten */ }
   if (!o || !/^[A-Z0-9]{2,8}$/.test(o.s || '') || !Array.isArray(o.p)) throw new Error('Das sind keine Plätze aus Boot Live.');
   const p = o.p.slice(0, 60).filter(q => Array.isArray(q) && /^[a-z0-9]{4,20}$/.test(q[0]) && typeof q[1] === 'string' && q[1].trim() && Math.abs(q[2]) <= 90 && Math.abs(q[3]) <= 180)
     .map(q => ({ id: q[0], name: q[1].trim().slice(0, 60), lat: +q[2], lon: +q[3], tiefe: typeof q[4] === 'number' && q[4] > 0 && q[4] < 100 ? q[4] : null, gemessen: q[5] === 1, zeit: +q[6] || 0,
-      art: typeof q[7] === 'string' ? q[7].trim().slice(0, 20) : '', notiz: typeof q[8] === 'string' ? q[8].trim().slice(0, 200) : '', favorit: q[9] === 1, grund: ['weich', 'mittel', 'hart'].includes(q[10]) ? q[10] : '' }));
-  return { s: o.s, p };
+      art: typeof q[7] === 'string' ? q[7].trim().slice(0, 20) : '', notiz: typeof q[8] === 'string' ? q[8].trim().slice(0, 200) : '', favorit: q[9] === 1, grund: ['weich', 'mittel', 'hart'].includes(q[10]) ? q[10] : '', gruppe: typeof q[11] === 'string' ? q[11].trim().slice(0, 40) : '' }));
+  const w = Array.isArray(o.w) ? o.w.filter(k => typeof k === 'string' && /^[a-z0-9]{4,20}$/.test(k)).slice(0, 200) : [];
+  return { s: o.s, p, w };
 }
 
 /** Plätze als Spots speichern. Derselbe Platz wird aktualisiert, nicht doppelt angelegt. */
@@ -46,10 +53,17 @@ export async function bootSpeichern(lake, liste) {
     const v = da.find(s => s.bootId === q.id), k = geoZuKarte(map, q.lat, q.lon);
     const her = 'Aus Boot Live' + (q.zeit ? ' vom ' + new Date(q.zeit).toLocaleDateString('de-DE') : '') + (q.tiefe != null ? (q.gemessen ? ', Tiefe mit dem Deeper gemessen' : ', Tiefe aus der Seekarte') : '') + '.';
     // Art, Favorit und deine Notiz aus Boot Live stehen vorn. Eine in Krisiu selbst geänderte Notiz bleibt, wie sie ist.
-    const note = [q.favorit ? 'Favorit.' : '', q.art && q.art !== 'Platz' ? q.art + '.' : '', q.notiz, her].filter(Boolean).join(' ');
+    const note = [q.favorit ? 'Favorit.' : '', q.gruppe ? 'Gruppe ' + q.gruppe + '.' : '', q.art && q.art !== 'Platz' ? q.art + '.' : '', q.notiz, her].filter(Boolean).join(' ');
     const darf = !v || !v.note || v.note === v.bootNote;
-    await spots.save(Object.assign(v ? { ...v } : { kind: 'punkt' }, darf ? { note, bootNote: note } : {}, q.grund && !(v && v.ground) ? { ground: q.grund } : {}, { lakeId: lake.id, bootId: q.id, name: q.name, lat: q.lat, lon: q.lon, depthM: q.tiefe, x: k ? k.x : null, y: k ? k.y : null }));
+    await spots.save(Object.assign(v ? { ...v } : { kind: 'punkt' }, darf ? { note, bootNote: note } : {}, q.grund && !(v && v.ground) ? { ground: q.grund } : {}, { lakeId: lake.id, bootId: q.id, bootGroup: q.gruppe || '', name: q.name, lat: q.lat, lon: q.lon, depthM: q.tiefe, x: k ? k.x : null, y: k ? k.y : null }));
     if (v) alt++; else neu++;
   }
   return { neu, alt };
 }
+
+/** Spots, die aus Boot Live kamen und dort gelöscht wurden. Wer „Behalten“ gesagt hat, wird nicht noch einmal gefragt. */
+export async function bootGeloeschte(lake, w) {
+  return w.length ? (await spotsOf(lake.id)).filter(s => s.bootId && w.includes(s.bootId) && !s.bootBleibt) : [];
+}
+export async function bootLoeschen(liste) { let n = 0; for (const s of liste) if (await spots.remove(s.id)) n++; return n; }
+export async function bootBehalten(liste) { for (const s of liste) await spots.patch(s.id, { bootBleibt: true }); }
