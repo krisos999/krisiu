@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.47.0';
+const VERSION = '0.48.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -44,6 +44,7 @@ const SHELL = [
   './js/core/geo.js',
   './js/core/karte.js',
   './js/core/karte3d.js',
+  './js/core/bootlive.js',
   './js/core/krisiu-knoepfe.js',
   './js/core/krisiu-texte.js',
   './js/core/mitteilungen.js',
