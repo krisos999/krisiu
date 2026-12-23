@@ -42,6 +42,7 @@ import './seiten/Saison.js';
 import './seiten/WetterZwilling.js';
 import './seiten/WindSee.js';
 import './seiten/KantenFinder.js';
+import './seiten/BootPlaetze.js';
 import './seiten/Replay.js';
 import './seiten/KrisiuLernt.js';
 import './seiten/DeeperImport.js';
