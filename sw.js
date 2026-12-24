@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.51.1';
+const VERSION = '0.52.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -39,12 +39,12 @@ const SHELL = [
   './js/main.js',
   './js/core/astro.js',
   './js/core/backup.js',
+  './js/core/bootlive.js',
   './js/core/bus.js',
   './js/core/db.js',
   './js/core/geo.js',
   './js/core/karte.js',
   './js/core/karte3d.js',
-  './js/core/bootlive.js',
   './js/core/krisiu-knoepfe.js',
   './js/core/krisiu-texte.js',
   './js/core/mitteilungen.js',
@@ -66,6 +66,7 @@ const SHELL = [
   './js/seiten/Beobachtung.js',
   './js/seiten/Beobachtungen.js',
   './js/seiten/BissKarte.js',
+  './js/seiten/BootPlaetze.js',
   './js/seiten/ChancenHeute.js',
   './js/seiten/Countdown.js',
   './js/seiten/DeeperImport.js',
@@ -74,7 +75,6 @@ const SHELL = [
   './js/seiten/Fische.js',
   './js/seiten/Futter.js',
   './js/seiten/Gewaesser.js',
-  './js/seiten/BootPlaetze.js',
   './js/seiten/KantenFinder.js',
   './js/seiten/Kontext.js',
   './js/seiten/Krisiu.js',

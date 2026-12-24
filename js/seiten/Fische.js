@@ -245,7 +245,7 @@ class Rekorde extends macheR(DCLogic) {
       seen: seeChips(this, d.seen, wahl),
       zeigListe: liste.some(r => r.hat), leer: !liste.some(r => r.hat),
       leerText: lake ? 'Am ' + lake.short + ' gibt es noch keine Rekorde – dafür fehlen noch Fänge.' : 'Leg zuerst ein Gewässer an.',
-      rekorde: liste.map(r => ({ titel: r.titel, info: r.info, wert: r.wert, link: r.hat && r.link ? r.link : null, hat: !!(r.hat && r.link), farbe: r.hat ? '#ece8dc' : '#5a5a5a', rand: r.neu ? '#00FF5E' : '#2e2e2e' }))   // leer: kein Link, kein Pfeil
+      rekorde: liste.map(r => ({ foto: r.foto || null, titel: r.titel, info: r.info, wert: r.wert, link: r.hat && r.link ? r.link : null, hat: !!(r.hat && r.link), farbe: r.hat ? '#ece8dc' : '#5a5a5a', rand: r.neu ? '#00FF5E' : '#2e2e2e' }))   // leer: kein Link, kein Pfeil
     };
   }
 }
@@ -260,8 +260,11 @@ dcSeite(VR, Rekorde, async param => {
       const zz = await zahlen(s);
       if (zz.fische && (!meist || zz.fische > meist.z.fische)) meist = { s, z: zz };
     }
+    // Foto beim „Meiste Fische“-Ansitz: der schwerste Fisch dieses Ansitzes, der ein Foto hat
+    let meistFoto = null;
+    if (meist) for (const e of faenge.filter(e => e.sessionId === meist.s.id).sort((a, b) => (b.weightKg || 0) - (a.weightKg || 0))) { meistFoto = await fotoVon(e.id).catch(() => null); if (meistFoto) break; }
     z.push(meist
-      ? { titel: 'Meiste Fische an einem Ansitz', info: [zeitraumKurz(meist.s) + new Date(meist.s.endTs || meist.s.startTs).getFullYear(), wetterKurz(meist.s.weather)].filter(Boolean).join(' · '), wert: fischTextKurz(meist.z), hat: true, neu: frisch(meist.s.endTs || meist.s.startTs), link: '#/Auswertung/' + meist.s.id }
+      ? { foto: meistFoto, titel: 'Meiste Fische an einem Ansitz', info: [zeitraumKurz(meist.s) + new Date(meist.s.endTs || meist.s.startTs).getFullYear(), wetterKurz(meist.s.weather)].filter(Boolean).join(' · '), wert: fischTextKurz(meist.z), hat: true, neu: frisch(meist.s.endTs || meist.s.startTs), link: '#/Auswertung/' + meist.s.id }
       : { titel: 'Meiste Fische an einem Ansitz', info: 'noch kein Ansitz mit Fisch', wert: '–' });
     const arten = [['Schwerster Spiegler', /spieg/i, 'w'], ['Schwerster Schuppi', /schupp/i, 'w'], ['Längster Graser', /gras/i, 'l']];
     for (const [t, re, art] of arten) {
@@ -269,7 +272,7 @@ dcSeite(VR, Rekorde, async param => {
       const feld = art === 'w' ? 'weightKg' : 'lengthCm';
       const best = passend.filter(e => isNum(e[feld])).sort((a, b) => b[feld] - a[feld])[0];
       z.push(best
-        ? { titel: t, info: [datumKurz(new Date(best.ts)), best.spotName || best.rod].filter(Boolean).join(' · '), wert: art === 'w' ? kg(best.weightKg) : zahl(best.lengthCm, 0) + ' cm', hat: true, neu: frisch(best.ts), link: '#/FangKarte/' + best.id }
+        ? { foto: await fotoVon(best.id).catch(() => null), titel: t, info: [datumKurz(new Date(best.ts)), best.spotName || best.rod].filter(Boolean).join(' · '), wert: art === 'w' ? kg(best.weightKg) : zahl(best.lengthCm, 0) + ' cm', hat: true, neu: frisch(best.ts), link: '#/FangKarte/' + best.id }
         : { titel: t, info: passend.length ? (art === 'w' ? 'noch kein Gewicht eingetragen' : 'noch keine Länge eingetragen') : 'noch keiner gefangen', wert: '–' });
     }
     // Meiste Bisse in einer Nacht (18–8 Uhr zählt zur Nacht davor)
