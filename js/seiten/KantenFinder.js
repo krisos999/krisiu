@@ -31,8 +31,8 @@ class Maps extends DCLogic {
 }
 
 dcSeite(V, Maps, async param => {
-  // Boot Live ließ sich nicht öffnen: einmal sagen, dann ist die Adresse wieder sauber
-  if (param === 'bootfehlt') { history.replaceState(null, '', '#/KantenFinder'); setTimeout(() => toast('Boot Live lässt sich nicht öffnen. Installiere zuerst Boot Live ab Version 1.2.', { fehler: true, ms: 7000 }), 300); }
+  // KrisiuBoot ließ sich nicht öffnen: einmal sagen, dann ist die Adresse wieder sauber
+  if (param === 'bootfehlt') { history.replaceState(null, '', '#/KantenFinder'); setTimeout(() => toast('KrisiuBoot lässt sich nicht öffnen. Installiere zuerst KrisiuBoot ab Version 1.2.', { fehler: true, ms: 7000 }), 300); }
   const seen = await alleSeen();
   const karten = [];
   for (const lake of seen) { const da = await hat3d(lake.short); karten.push({ lake, da, info: da ? await info3d(lake.short) : '', plaetze: da && bootMoeglich() ? await plaetzeFuerBoot(lake).catch(() => []) : [], weg: da && bootMoeglich() ? await wegFuerBoot(lake).catch(() => []) : [] }); }

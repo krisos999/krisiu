@@ -1,4 +1,4 @@
-// Plätze aus Boot Live übernehmen. Die App öffnet diese Seite mit den Plätzen in der Adresse (hinter #, bleibt auf dem Handy).
+// Plätze aus KrisiuBoot übernehmen. Die App öffnet diese Seite mit den Plätzen in der Adresse (hinter #, bleibt auf dem Handy).
 import { h, route, seite, kopf, toast, go, sicher } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { bootLesen, bootSpeichern, bootGeloeschte, bootLoeschen, bootBehalten } from '../core/bootlive.js';
@@ -24,8 +24,8 @@ route('BootPlaetze', async param => {
       ende();
     } }, einer ? 'Hier auch löschen' : 'Alle ' + m + ' hier auch löschen');
     return seite([
-      h('div', { class: 'block' }, kopf({ zurueck: ende, pille: lake.short }), h('h1', {}, 'In Boot Live gelöscht'),
-        h('p', { class: 'unter' }, einer ? 'Diesen Platz hast du in Boot Live gelöscht. Soll er auch im Fangbuch weg?' : 'Diese Plätze hast du in Boot Live gelöscht. Sollen sie auch im Fangbuch weg?'),
+      h('div', { class: 'block' }, kopf({ zurueck: ende, pille: lake.short }), h('h1', {}, 'In KrisiuBoot gelöscht'),
+        h('p', { class: 'unter' }, einer ? 'Diesen Platz hast du in KrisiuBoot gelöscht. Soll er auch im Fangbuch weg?' : 'Diese Plätze hast du in KrisiuBoot gelöscht. Sollen sie auch im Fangbuch weg?'),
         ...weg.map(q => h('div', { class: 'karte' }, h('strong', {}, q.name), h('span', { class: 'unter' }, q.depthM != null ? String(q.depthM.toFixed(2)).replace('.', ',') + ' m' : 'ohne Tiefe')))),
       h('div', { class: 'block' }, loe, h('button', { class: 'btn neutral', type: 'button', onclick: async () => { await sicher(() => bootBehalten(weg)); ende(); } }, 'Behalten'))
     ]);
@@ -39,7 +39,7 @@ route('BootPlaetze', async param => {
     fertig();
   } }, eins ? 'Platz übernehmen' : n + ' Plätze übernehmen');
   return seite([
-    h('div', { class: 'block' }, kopf({ zurueck: fertig, pille: lake.short }), h('h1', {}, 'Aus Boot Live'),
+    h('div', { class: 'block' }, kopf({ zurueck: fertig, pille: lake.short }), h('h1', {}, 'Aus KrisiuBoot'),
       h('p', { class: 'unter' }, eins ? 'Diesen Platz als Spot ins Fangbuch übernehmen?' : 'Diese Plätze als Spots ins Fangbuch übernehmen?'),
       ...d.p.map(q => h('div', { class: 'karte' }, h('strong', {}, q.name), h('span', { class: 'unter' },
         [q.tiefe != null ? q.tiefe.toFixed(2).replace('.', ',') + ' m ' + (q.gemessen ? 'gemessen' : 'laut Karte') : 'ohne Tiefe', q.lat.toFixed(5) + ', ' + q.lon.toFixed(5)].join(' · '))))),
