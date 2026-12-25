@@ -52,7 +52,8 @@ class Logbuch extends mache(DCLogic) {
         const neu = laeuft ? 'Läuft' : zuletzt && zuletzt.s.id === s.id && Date.now() - s.endTs < 36 * 3600e3 ? 'Neu' : null;
         return Object.assign({ da: true }, laeuft ? OHNE : halten(this, 'a:' + s.id, () => this.ansitzWeg(x)), {
           link: laeuft ? '#/Ansitz' : '#/Auswertung/' + s.id, titel: ansitzTitel(s), neu, rand: neu ? '#00FF5E' : '#2e2e2e',
-          info: [l ? l.short : null, dauer((s.endTs || Date.now()) - s.startTs), rutenVon(s).length + (rutenVon(s).length === 1 ? ' Rute' : ' Ruten'), wetterKurz(s.weather)].filter(Boolean).join(' · '),
+          info: [l ? l.short : null, dauer((s.endTs || Date.now()) - s.startTs), rutenVon(s).length + (rutenVon(s).length === 1 ? ' Rute' : ' Ruten')].filter(Boolean).join(' · '),
+          wetter: wetterKurz(s.weather) ? wetterKurz(s.weather).replace(/^./, c => c.toUpperCase()) : null,   // eigene Zeile, besser lesbar
           fische: fischText(x.z)
         });
       }),

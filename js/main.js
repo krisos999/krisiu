@@ -28,6 +28,7 @@ import './seiten/Futter.js';
 import './seiten/Beenden.js';
 import './seiten/Sprache.js';
 import './seiten/Auswertung.js';
+import './seiten/AuswertungGesamt.js';
 import './seiten/Logbuch.js';
 import './seiten/Nachtragen.js';
 import './seiten/Faenge.js';
