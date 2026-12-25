@@ -3,5 +3,5 @@ import { alias } from '../ui/app.js';
 [['Ansitz', 'ansitz'], 
 
  ['Fang', 'fang'], 
- ['Rute', 'rute'], ['RuteWieVorher', 'rutewie']]
+ ['Rute', 'rute']]
   .forEach(([neu, alt]) => alias(neu, alt));

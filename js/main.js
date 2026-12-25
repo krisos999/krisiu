@@ -20,7 +20,6 @@ import './seiten/Ansitz.js';
 import './seiten/ChancenHeute.js';
 import './seiten/Fang.js';
 import './seiten/Rute.js';
-import './seiten/RuteWieVorher.js';
 import './seiten/Ruten.js';
 import './seiten/RuteEinrichten.js';
 import './seiten/Spot.js';

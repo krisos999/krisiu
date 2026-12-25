@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.53.3';
+const VERSION = '0.53.4';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -89,7 +89,6 @@ const SHELL = [
   './js/seiten/Replay.js',
   './js/seiten/Rute.js',
   './js/seiten/RuteEinrichten.js',
-  './js/seiten/RuteWieVorher.js',
   './js/seiten/Ruten.js',
   './js/seiten/RutenTipp.js',
   './js/seiten/Saison.js',
@@ -194,7 +193,6 @@ const SHELL = [
   './js/vorlagen/Rute.logik.js',
   './js/vorlagen/RuteEinrichten.js',
   './js/vorlagen/RuteEinrichten.logik.js',
-  './js/vorlagen/RuteWieVorher.js',
   './js/vorlagen/Ruten.js',
   './js/vorlagen/RutenTipp.js',
   './js/vorlagen/RutenTipp.logik.js',
