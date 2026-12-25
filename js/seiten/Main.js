@@ -118,6 +118,7 @@ class Main extends DCLogic {
     const d = new Date(t.tag), wann = idx === 0 ? 'heute' : WT[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.';
     const f = t.n >= 4 ? '#22d85f' : t.n === 3 ? '#ffc21e' : t.n >= 1 ? '#ff2a2a' : '#3a3a3a';   // gut · ordentlich · schwach · noch keine Vorhersage
     const tagStil = an => "flex: 1; min-height: 0; padding: 0 6px 0 12px; border: 0; background: transparent; text-align: right; font: " + (an ? 700 : 600) + " 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: " + (an ? (t.n ? f : '#ffffff') : 'rgba(255,255,255,0.78)');
+    const punktStil = m => 'display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,0.5); background: ' + (m >= 4 ? '#22d85f' : m === 3 ? '#ffc21e' : m >= 1 ? '#ff2a2a' : 'transparent');   // Farbpunkt je Tag (25.12.)
     const seeStil = an => "min-height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8); background: " + (an ? '#ffffff' : 'rgba(0,0,0,0.4)') + "; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: " + (an ? '#111111' : '#ffffff');
     const waehle = i => { this.tagIdx = Math.max(0, Math.min(i, Math.max(tage.length - 1, 0))); this.forceUpdate(); };
     return [{
@@ -128,7 +129,7 @@ class Main extends DCLogic {
       n: t.n, rot: t.n >= 1 && t.n <= 2, gelb: t.n === 3, gruen: t.n >= 4,   // zwei Augen in den Ohren leuchten in der Ampel-Farbe: je Farbe ein Bild
       seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; try { localStorage.setItem(MERK_SEE, l.id); } catch (e) { /* ohne Speicher gilt die Wahl bis zum Schließen */ } this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
-      tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), k: () => waehle(i) }))
+      tage: (tage.length ? tage : [t]).map((x, i) => ({ n: i === 0 ? 'Heute' : WT[new Date(x.tag).getDay()], s: tagStil(i === idx), punkt: punktStil(x.n), k: () => waehle(i) }))
     }];
   }
   renderVals() {

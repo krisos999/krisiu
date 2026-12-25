@@ -25,6 +25,12 @@ class Faenge extends DCLogic {
     document.addEventListener('click', this._k);
   }
   componentWillUnmount() { document.removeEventListener('click', this._k); }
+  /** Fang aus der Liste löschen (2 s halten → Mülleimer antippen), mit seinen Fotos. */
+  async fangWeg(e) {
+    const ok = await sicher(async () => { for (const p of await photosOf(e.id)) await removePhoto(p.id); await entries.remove(e.id); return true; });
+    if (!ok) return;
+    this.props.daten = await this.props.neuLaden(); this.forceUpdate(); toast((e.species || 'Fang') + ' gelöscht.');
+  }
   renderVals() {
     const d = this.props.daten, letzter = d.faenge[0];
     return {
@@ -32,7 +38,8 @@ class Faenge extends DCLogic {
       anzahl: d.faenge.length + (d.faenge.length === 1 ? ' Fang' : ' Fänge'),
       karteLink: letzter ? '#/FangKarte/' + letzter.e.id : '#/Faenge',
       erkennenLink: d.kandidat ? '#/Wiederfang/' + d.kandidat.id : letzter ? '#/Wiederfang/' + letzter.e.id : '#/Fische',
-      faenge: d.faenge.slice(0, 12).map(x => ({ id: x.e.id, art: x.e.species, info: [x.lake ? x.lake.short : null, datumKurz(new Date(x.e.ts)), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
+      hatFaenge: d.faenge.length > 0,
+      faenge: d.faenge.slice(0, 12).map(x => Object.assign(halten(this, 'f:' + x.e.id, () => this.fangWeg(x.e)), { id: x.e.id, art: x.e.species, info: [x.lake ? x.lake.short : null, datumKurz(new Date(x.e.ts)), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
       keine: !d.faenge.length,
       krisiuText: d.kandidat ? `Den ${d.kandidat.species} vom ${new Date(d.kandidat.ts).getDate()}.${new Date(d.kandidat.ts).getMonth() + 1}. kennst du vielleicht schon.` : null
     };
