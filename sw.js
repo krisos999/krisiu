@@ -2,7 +2,7 @@
 // Bei jeder Veröffentlichung VERSION erhöhen (gleich wie APP_VERSION in js/core/version.js)
 // und neue Dateien in SHELL eintragen. Sonst bekommen installierte Geräte die Änderung nicht.
 
-const VERSION = '0.55.3';
+const VERSION = '0.56.0';
 const CACHE = 'fangbuch-' + VERSION;
 const FONTS = 'schrift-1';
 const SHELL = [
@@ -42,6 +42,7 @@ const SHELL = [
   './js/core/bootlive.js',
   './js/core/bus.js',
   './js/core/db.js',
+  './js/core/futter.js',
   './js/core/geo.js',
   './js/core/karte.js',
   './js/core/karte3d.js',
@@ -76,6 +77,7 @@ const SHELL = [
   './js/seiten/FischNachtragen.js',
   './js/seiten/Fische.js',
   './js/seiten/Futter.js',
+  './js/seiten/Futterplatz.js',
   './js/seiten/Gewaesser.js',
   './js/seiten/KantenFinder.js',
   './js/seiten/Kontext.js',
@@ -161,6 +163,7 @@ const SHELL = [
   './js/vorlagen/Fische.logik.js',
   './js/vorlagen/Futter.js',
   './js/vorlagen/Futter.logik.js',
+  './js/vorlagen/Futterplatz.js',
   './js/vorlagen/Gewaesser.js',
   './js/vorlagen/Gewaesser.logik.js',
   './js/vorlagen/GewaesserNeu.js',

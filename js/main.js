@@ -24,6 +24,7 @@ import './seiten/Ruten.js';
 import './seiten/RuteEinrichten.js';
 import './seiten/Spot.js';
 import './seiten/Futter.js';
+import './seiten/Futterplatz.js';
 import './seiten/Beenden.js';
 import './seiten/Sprache.js';
 import './seiten/Auswertung.js';

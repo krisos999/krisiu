@@ -3,7 +3,8 @@ import V from '../vorlagen/Logbuch.js';
 import mache from '../vorlagen/Logbuch.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
-import { entries } from '../core/repo.js';
+import { entries, sessions } from '../core/repo.js';
+import { gaben, seit } from '../core/futter.js';
 import { isNum } from '../core/util.js';
 import { dauer, toast, sicher } from '../ui/app.js';
 import { alleSeen, laufenderAnsitz, beendeteAnsitze, zahlen, rutenVon, ansitzLoeschen } from '../ui/daten.js';
@@ -44,6 +45,8 @@ class Logbuch extends mache(DCLogic) {
     return {
       anzahl: liste.length + (liste.length === 1 ? ' Ansitz' : ' Ansitze'),
       beobLink: '#/Beobachtungen/g~' + (lake ? lake.id : 'alle'), beobText: (n => (n ? n + ' notiert' : 'noch keine'))(d.beobN.filter(e => !lake || e.lakeId === lake.id).length),
+      futterLink: '#/Futterplatz' + (lake ? '/' + lake.id : ''),
+      futterText: (ts => (ts ? 'zuletzt ' + seit(ts) : 'noch nichts eingetragen'))(Math.max(0, ...d.futter.filter(f => !lake || f.id === lake.id).map(f => f.ts || 0))),
       seen: [{ text: 'Alle' }].concat(d.seen.map(l => ({ text: l.short }))).map((c, i) => ({ text: c.text, p: i === wahl, s: i === wahl ? G.g0.an[0] : G.g0.aus[0], k: () => this.wahl('g0', i) })),
       zeigListe: liste.length > 0, leer: !liste.length,
       leerText: lake ? 'Am ' + lake.short + ' hast du noch keinen Ansitz gespeichert.' : 'Noch kein Ansitz gespeichert. Starte einen oder trag einen nach.',
@@ -69,5 +72,6 @@ dcSeite(V, Logbuch, async param => {
   const liste = await Promise.all([lauf, ...fertig].filter(Boolean).map(async s => ({ s, z: await zahlen(s) })));
   const fertigZ = liste.filter(x => x.s.endTs);
   const beobN = (await entries.list()).filter(e => e.type === 'beobachtung');
-  return { seen, liste, beobN, start: param || null, rekord: fertigZ.reduce((m, x) => Math.max(m, x.z.fische), 0), rekordKarpfen: (b => !b || / Karpfen$/.test(fischText(b.z)))(fertigZ.slice().sort((a, b) => b.z.fische - a.z.fische)[0]), schneider: fertigZ.filter(x => !x.z.fische).length };
+  const alleA = await sessions.list(), futter = seen.map(l => ({ id: l.id, ts: (gaben(l, alleA)[0] || {}).ts || null }));   // letzte Futter-Gabe je Gewässer
+  return { seen, liste, beobN, futter, start: param || null, rekord: fertigZ.reduce((m, x) => Math.max(m, x.z.fische), 0), rekordKarpfen: (b => !b || / Karpfen$/.test(fischText(b.z)))(fertigZ.slice().sort((a, b) => b.z.fische - a.z.fische)[0]), schneider: fertigZ.filter(x => !x.z.fische).length };
 }, { auch: ['logbuch'] });
