@@ -71,14 +71,14 @@ export async function fangSpeichern({ ohneAngaben = false } = {}) {
 }
 
 /* ---------- Entwurf einer Rute (Spot von der Karte, Fotos), bis „übernehmen“ / „speichern“ ---------- */
-let rutenEntwurf = null;   // { sid, nr, spot, entfernungM, kx, ky, fotos: { spot, screenshot, montage } }
+let rutenEntwurf = null;   // { sid, nr, spot, entfernungM, kx, ky, fotos: { spot, montage } }
 export function rutenEntwurfVon(s, nr) {
   if (!rutenEntwurf || rutenEntwurf.sid !== s.id || rutenEntwurf.nr !== nr) rutenEntwurf = { sid: s.id, nr, fotos: {} };
   return rutenEntwurf;
 }
 export const rutenEntwurfWeg = () => { rutenEntwurf = null; };
 
-/** Speichert die Fotos eines Rutensetups (Spot, Screenshot, Montage) – sie hängen an „rute:<Ansitz>:<Rute>:<Art>“. */
+/** Speichert die Fotos eines Rutensetups (Spot, Montage) – sie hängen an „rute:<Ansitz>:<Rute>:<Art>“. */
 export async function rutenFotosSpeichern(s, nr, fotos) {
   for (const [art, f] of Object.entries(fotos || {})) if (f) await sicher(() => savePhoto('rute:' + s.id + ':' + nr + ':' + art, f));
 }

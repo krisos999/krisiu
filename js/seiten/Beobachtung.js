@@ -1,5 +1,5 @@
 // 3h · Beobachtung eintragen – 1:1 wie Entwurf Beobachtung. Text tippen oder diktieren (Spracherkennung des Handys),
-// Foto oder Screenshot dazu, Zeit und Spot. Gespeichert als Eintrag 'beobachtung'; Wetter holt die App wie bei Fängen nach.
+// Foto dazu, Zeit und Spot. Gespeichert als Eintrag 'beobachtung'; Wetter holt die App wie bei Fängen nach.
 // Wege: #/Beobachtung (laufender Ansitz), #/Beobachtung/a~<ansitz>, #/Beobachtung/g~<gewässer> (ohne Ansitz).
 import V from '../vorlagen/Beobachtung.js';
 import mache from '../vorlagen/Beobachtung.logik.js';
@@ -26,6 +26,8 @@ class Beobachtung extends mache(DCLogic) {
       satz: sag('beob.frage', {}, 'beob-frage'), zeit: d.zeit, orte: d.spots.map(s => s.name), text: '', bilder: [] };
   }
   artenNamen() { return ARTEN; }
+  /** Läuft der Ansitz (oder gibt es keinen), gilt „jetzt“ – dann bleibt „Wann · Wo“ zugeklappt. Beim alten Ansitz ist es offen. */
+  jetztGilt() { const s = this.props.daten.s; return !s || s.endTs == null; }
   /** Diktat: Spracherkennung des Handys schreibt ins Textfeld (an den vorhandenen Text angehängt).
    *  Pro Satz eine Runde (continuous ist auf Android-Chrome unzuverlässig: bricht ab oder doppelt Wörter); solange du sprichst,
    *  startet die nächste Runde von selbst. Geht die Erkennung nicht, springt die Tastatur auf – deren Mikrofon diktiert immer. */
@@ -125,9 +127,8 @@ class Beobachtung extends mache(DCLogic) {
     v.arten = ARTEN.map((t, i) => ({ text: t, p: i === geraten, s: i === geraten ? chipAn : chipAus, k: () => this.setState({ art: i }) }));
     v.text = text;
     v.diktieren = halt(() => (st.hoert ? (this.mikAus(), this.setState({ hoert: false })) : this.mikAn()));   // beim Beenden bleibt stehen, was du siehst
-    v.mikHinweis = st.hoert ? 'Sprich einfach – die App schreibt mit. Nochmal tippen zum Beenden.' : st.mikInfo ? st.mikInfo : Erkenner ? 'Du sprichst, die App schreibt mit.' : 'Mikrofon deiner Tastatur benutzen.';
+    v.mikHinweis = st.hoert ? 'Sprich einfach – die App schreibt mit. Nochmal tippen zum Beenden.' : st.mikInfo ? st.mikInfo : Erkenner ? '' : 'Mikrofon deiner Tastatur benutzen.';
     v.foto = halt(() => this.bildWaehlen('Foto'));
-    v.screenshot = halt(() => this.bildWaehlen('Screenshot'));
     const bilder = st.bilder || [];
     v.hatBilder = bilder.length > 0;
     v.bilder = bilder.map((b, i) => ({ url: b.url, alt: b.alt, weg: halt(() => { URL.revokeObjectURL(b.url); this.setState({ bilder: bilder.filter((x, j) => j !== i) }); }) }));

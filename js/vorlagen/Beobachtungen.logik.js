@@ -43,7 +43,8 @@ const weg = st.weg || [];
 const liste = S.liste.map((b, i) => Object.assign({ i: i }, b)).filter((b) => weg.indexOf(b.i) < 0);
 return Object.assign({
 kurz: S.kurz, wann: S.wann, pille: S.pille, zurueckLink: S.zurueckLink, neuLink: S.neuLink, satz: S.satz, arten: S.arten, vergleich: S.vergleich, hatVergleich: !!S.vergleich, grundlage: S.grundlage,
-zeigSeen: S.seen.length > 1, seen: S.seen.map((t, i) => ({ text: t, p: i === wahl, s: i === wahl ? chipAn : chipAus, k: () => this.setState({ see: i }) })),
+zeigSeen: S.seen.length > 1, zeigKopf: S.seen.length <= 1,   // Gewässer-Wahl sagt schon, was gezeigt wird – die Zeile darüber nur beim einzelnen Ansitz
+ seen: S.seen.map((t, i) => ({ text: t, p: i === wahl, s: i === wahl ? chipAn : chipAus, k: () => this.setState({ see: i }) })),
 hatListe: liste.length > 0, leer: liste.length === 0, leerText: 'Noch keine Beobachtung. Was du am Wasser siehst, zählt – Springer, Blasen, Vögel. Ich werte es aus.',
 liste: liste.map((b) => Object.assign({ art: b.art, zeit: b.zeit, text: b.text, hatText: !!b.text, bilder: [], hatBilder: false, kontext: b.kontext, danach: b.danach, danachFarbe: b.gut ? '#00FF5E' : '#a39f93' },
 haltenFuer(this, 'b' + b.i, () => { this.setState({ weg: weg.concat([b.i]) }); this.zeige('Beobachtung gelöscht.'); }))),

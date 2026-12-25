@@ -62,7 +62,7 @@ export const rutenFormular = Basis => class extends Basis {
   }
   formular() {
     const { s, nr, r, e } = this.ruteDaten();
-    const foto = art => () => auswahl('file', { accept: 'image/*' }, f => { if (f) { e.fotos[art] = f; this.zeige(art === 'montage' ? 'Montage-Foto ist dabei ✓' : art === 'spot' ? 'Foto vom Spot ist dabei ✓' : 'Screenshot ist dabei ✓'); } });
+    const foto = art => () => auswahl('file', { accept: 'image/*' }, f => { if (f) { e.fotos[art] = f; this.zeige(art === 'montage' ? 'Montage-Foto ist dabei ✓' : 'Foto vom Spot ist dabei ✓'); } });
     return {
       nr,
       spotLink: '#/Spot/' + nr + '~' + this.zweck,
