@@ -26,6 +26,7 @@ beginnNeu: (e) => this.setState({ beginn: e.target.value }),
 endeNeu: (e) => this.setState({ ende: e.target.value }),
 dauerText: dauerText, dauerFarbe: dauerFarbe,
 fische: fische, bisse: bisse,
+weiter: fische > 0 ? 'FischNachtragen.dc.html' : 'Logbuch.dc.html',   // mit Karpfen geht es zu „Fisch nachtragen“
 fischMinus: () => this.setState({ fische: Math.max(0, fische - 1) }),
 fischPlus: () => this.setState({ fische: fische + 1 }),
 bissMinus: () => this.setState({ bisse: Math.max(0, bisse - 1) }),

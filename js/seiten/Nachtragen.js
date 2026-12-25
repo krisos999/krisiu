@@ -37,7 +37,7 @@ class Nachtragen extends mache(DCLogic) {
           lakeId: lake.id, start: s2.beginn, end: s2.ende, fishCount: s2.fische || 0, bitesCount: (s2.fische || 0) + (s2.bisse || 0), notes: s2.notiz || null,
           rods: wie ? ruten.length : null, rodSetups: wie ? ruten.map((r, k) => Object.assign({}, r, { nr: k + 1 })) : [], nachgetragen: true
         }));
-        if (neu) { syncWeather(); toast('Ansitz nachgetragen – das Wetter holt Krisiu.'); go('Logbuch'); }
+        if (neu) { syncWeather(); toast('Ansitz nachgetragen.'); if (neu.fishCount > 0) go('FischNachtragen', neu.id); else go('Logbuch'); }   // mit Karpfen: gleich einzeln eintragen
       }
     });
   }

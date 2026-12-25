@@ -73,7 +73,7 @@ class Auswertung extends DCLogic {
       id: s.id, bissParam: s.lakeId + '~' + s.id, lernParam: s.lakeId + '~a~' + s.id,
       beobLink: '#/Beobachtungen/a~' + s.id, beobText: (n => (n ? n + ' notiert' : 'noch keine'))(z.eintraege.filter(e => e.type === 'beobachtung').length),
       kopf: 'Ansitz · ' + zeitraumKurz(s),
-      hinweis: ohneZeit ? `${ohneZeit} ${ohneZeit === 1 ? 'Fisch hat' : 'Fische haben'} noch keine Uhrzeit. Trag die Bisszeiten nach – dann rechnet die Auswertung mit allen.` : null,
+      hinweis: ohneZeit ? `${ohneZeit} ${ohneZeit === 1 ? 'Fisch hat' : 'Fische haben'} noch keine Uhrzeit. Einzeln nachtragen – dann rechnet die Auswertung mit allen.` : null,
       titel: m.titel, zeile,
       mitFaktoren: f.length > 0,
       faktoren: f.map(x => ({ label: x.label, wert: x.wert, anteil: x.detail || (x.k + ' von ' + x.n), farbe: x.n >= 3 && x.k / x.n >= 0.6 ? '#00FF5E' : '#ece8dc' })),

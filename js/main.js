@@ -30,6 +30,7 @@ import './seiten/Auswertung.js';
 import './seiten/AuswertungGesamt.js';
 import './seiten/Logbuch.js';
 import './seiten/Nachtragen.js';
+import './seiten/FischNachtragen.js';
 import './seiten/Faenge.js';
 import './seiten/Fische.js';
 import './seiten/Kontext.js';

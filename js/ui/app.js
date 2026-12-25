@@ -49,7 +49,7 @@ export const back = fallback => (history.length > 1 ? history.back() : go(fallba
    Nach einem Neustart der App gilt wieder der feste Weg aus dem Entwurf. */
 const ZUGANG = {
   Auswertung: ['Main', 'start', 'AuswertungGesamt', 'Logbuch', 'Ansitz', 'SaisonKalender', 'Rekorde'], AuswertungGesamt: ['Main', 'start', 'Logbuch'], Fische: ['Faenge', 'Logbuch'], FangKarte: ['Faenge', 'Rekorde', 'Steckbrief', 'Erweitert'],
-  Wecker: ['Planen', 'Mehr'], Nachtragen: ['Main', 'start', 'Logbuch'], Mehr: ['Main', 'start', 'Assistent'], WindSee: ['Main', 'start', 'ChancenHeute', 'Ruten', 'KantenFinder'],
+  Wecker: ['Planen', 'Mehr'], Nachtragen: ['Main', 'start', 'Logbuch'], FischNachtragen: ['Auswertung', 'Logbuch'], Mehr: ['Main', 'start', 'Assistent'], WindSee: ['Main', 'start', 'ChancenHeute', 'Ruten', 'KantenFinder'],
   PlanTag: ['Main', 'start', 'Assistent', 'Planen', 'PlanErgebnis'], Faenge: ['Main', 'start', 'Ansitz'],
   SaisonKalender: ['Main', 'start', 'Logbuch', 'Auswertung']
 };

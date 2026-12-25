@@ -42,6 +42,30 @@ export async function ruteEntfernen(s, nr) {
   return sicher(() => sessions.save(Object.assign({}, s, { rodSetups: rest, rods: rest.length, rodSetupsVerlauf: verlauf })));
 }
 
+/** Foto an einen Fang hängen. Der erste Fisch dieser Art mit Foto bekommt gleich einen Steckbrief; sonst fragt „Meine Fänge“: Kennst du den? */
+async function fotoZumFang(e, foto) {
+  await sicher(() => savePhoto(e.id, foto));
+  const { kandidaten } = await import('../ui/fische.js');
+  if (!(await kandidaten(e)).length) {
+    const fi = await sicher(() => fish.save({ lakeId: e.lakeId, species: e.species }));
+    if (fi) await sicher(() => entries.save({ id: e.id, fishId: fi.id }));
+  }
+}
+
+/** Fisch eines beendeten Ansitzes einzeln nachtragen (Seite „Fisch nachtragen“). rute = Setup aus dem Ansitz oder null. */
+export async function fangNachtragen(s, { art, gewichtKg, zeit, foto, rute }) {
+  const r = rute || {};
+  const e = await sicher(() => entries.save({
+    lakeId: s.lakeId, sessionId: s.id, type: 'fang', species: art, weightKg: gewichtKg, time: zeit,
+    rod: rute ? 'Rute ' + rute.nr : null, bait: (r.koeder || []).join(' + ') || null, spotName: r.spot || null, rig: r.montage || null,
+    spotXY: r.kx != null ? { x: r.kx, y: r.ky } : null, entfernungM: r.entfernungM || null, nachgetragen: true
+  }));
+  if (!e) return null;
+  if (foto) await fotoZumFang(e, foto);
+  syncWeather();
+  return e;
+}
+
 /** Speichert den offenen Fang mit dem Setup der Rute (oder ohne Angaben). */
 export async function fangSpeichern({ ohneAngaben = false } = {}) {
   const f = offen; if (!f) return go('Ansitz');
@@ -56,15 +80,7 @@ export async function fangSpeichern({ ohneAngaben = false } = {}) {
   // Ein offener Schnell-Biss dieser Rute (aus der Mitteilung) war genau dieser Fisch – der fällt weg.
   const schnell = (await zahlen(s)).eintraege.filter(x => x.notes === 'Schnell-Biss (offen)' && x.id !== e.id && (!x.rod || x.rod === e.rod) && e.ts - x.ts >= -10 * 60000 && e.ts - x.ts < 6 * 3600e3);
   if (schnell.length) await sicher(() => entries.remove(schnell[schnell.length - 1].id));
-  if (f.foto) {
-    await sicher(() => savePhoto(e.id, f.foto));
-    // Erster Fisch dieser Art mit Foto bekommt gleich einen Steckbrief; sonst fragt „Meine Fänge“: Kennst du den?
-    const { kandidaten } = await import('../ui/fische.js');
-    if (!(await kandidaten(e)).length) {
-      const fi = await sicher(() => fish.save({ lakeId: e.lakeId, species: e.species }));
-      if (fi) await sicher(() => entries.save({ id: e.id, fishId: fi.id }));
-    }
-  }
+  if (f.foto) await fotoZumFang(e, f.foto);
   offen = null;
   syncWeather();
   go('Ansitz');
