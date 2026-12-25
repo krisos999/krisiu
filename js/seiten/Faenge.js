@@ -21,6 +21,12 @@ export function fangDatum(ts, jetztMs = Date.now()) {
   const d = new Date(ts);
   return d.getFullYear() === new Date(jetztMs).getFullYear() ? datumKurz(d) : d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
 }
+/** Kleines Foto für eine Zeile der Liste. Eigene Adresse je Bild, die beim Verlassen der Seite wieder freigegeben wird
+ *  (fotoVon() hält nur die letzten 60 Bilder – zu wenig, seit die Liste alle Fänge zeigt). */
+async function listenFoto(entryId) {
+  const p = (await photosOf(entryId))[0], b = p && (p.thumb || p.blob);
+  return b ? URL.createObjectURL(b) : null;
+}
 let seeGemerkt = null;   // gewähltes Gewässer bleibt, solange die App offen ist (z. B. nach dem Blick auf eine Fangkarte)
 export function istRekord(e, alle) {
   const frueher = alle.filter(x => x.id !== e.id && x.lakeId === e.lakeId && x.type === 'fang' && x.species === e.species && isNum(x.weightKg) && x.ts < e.ts);
@@ -31,8 +37,24 @@ class Faenge extends DCLogic {
   componentDidMount() {   // ohne Fang gibt es nichts zu teilen – das sagen, statt nichts zu tun
     this._k = ev => { const a = ev.target.closest && ev.target.closest('[data-seite="Faenge"] a[href="#/Faenge"]'); if (a) { ev.preventDefault(); this.zeige('Noch kein Fang eingetragen – nach dem ersten Fang kannst du ihn als Karte teilen.'); } };
     document.addEventListener('click', this._k);
+    this._fotos = {}; this.fotosLaden();
   }
-  componentWillUnmount() { document.removeEventListener('click', this._k); }
+  componentWillUnmount() {
+    document.removeEventListener('click', this._k);
+    this._weg = true; Object.values(this._fotos || {}).forEach(u => { if (u) URL.revokeObjectURL(u); });
+  }
+  /** Lädt die kleinen Fotos nach, in Päckchen von oben nach unten – die Liste steht sofort da, die Bilder kommen dazu. */
+  async fotosLaden() {
+    const offen = this.props.daten.faenge.filter(x => !(x.e.id in this._fotos));
+    for (let i = 0; i < offen.length; i += 12) {
+      await Promise.all(offen.slice(i, i + 12).map(async x => {
+        let u = null; try { u = await listenFoto(x.e.id); } catch (err) { u = null; }
+        if (this._weg) { if (u) URL.revokeObjectURL(u); } else this._fotos[x.e.id] = u;
+      }));
+      if (this._weg) return;
+      this.forceUpdate();
+    }
+  }
   /** Fang aus der Liste löschen (2 s halten → Mülleimer antippen), mit seinen Fotos. */
   async fangWeg(e) {
     const ok = await sicher(async () => { for (const p of await photosOf(e.id)) await removePhoto(p.id); await entries.remove(e.id); return true; });
@@ -51,7 +73,7 @@ class Faenge extends DCLogic {
       karteLink: letzter ? '#/FangKarte/' + letzter.e.id : '#/Faenge',
       erkennenLink: d.kandidat ? '#/Wiederfang/' + d.kandidat.id : letzter ? '#/Wiederfang/' + letzter.e.id : '#/Fische',
       hatFaenge: liste.length > 0,
-      faenge: liste.map(x => Object.assign(halten(this, 'f:' + x.e.id, () => this.fangWeg(x.e)), { id: x.e.id, art: x.e.species, info: [x.lake ? x.lake.short : null, fangDatum(x.e.ts), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
+      faenge: liste.map(x => Object.assign(halten(this, 'f:' + x.e.id, () => this.fangWeg(x.e)), { id: x.e.id, foto: (this._fotos && this._fotos[x.e.id]) || null, ohneFoto: !(this._fotos && this._fotos[x.e.id]), art: x.e.species, info: [x.lake ? x.lake.short : null, fangDatum(x.e.ts), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
       keine: !liste.length, keineText: see && d.faenge.length ? 'Am ' + see.short + ' ist noch kein Fang eingetragen.' : 'Noch kein Fang eingetragen.',
       krisiuText: d.kandidat ? `Den ${d.kandidat.species} vom ${new Date(d.kandidat.ts).getDate()}.${new Date(d.kandidat.ts).getMonth() + 1}. kennst du vielleicht schon.` : null
     };
