@@ -57,9 +57,9 @@ class KrisiuLernt extends DCLogic {
   renderVals() {
     const d = this.props.daten || {}, st = this.state || {}, { lake, stand } = d;
     const rest = (d.herkunft ? '~' + d.herkunft : '') + (d.sid ? '~' + d.sid : '');
-    const zurueck = d.herkunft === 'c' && lake ? '#/ChancenHeute/' + lake.id : '#/Auswertung' + (d.sid ? '/' + d.sid : '');
+    const zurueck = d.herkunft === 'c' && lake ? '#/ChancenHeute/' + lake.id : d.herkunft === 'k' ? '#/Assistent' : '#/Auswertung' + (d.sid ? '/' + d.sid : '');   // k = von der Krisiu-Seite
     const basis = {
-      zurueck, zurueckText: d.herkunft === 'c' ? 'Chancen heute' : 'Auswertung',
+      zurueck, zurueckText: d.herkunft === 'c' ? 'Chancen heute' : d.herkunft === 'k' ? 'Krisiu' : 'Auswertung',
       seen: (d.seen || []).map(l => ({ name: l.short || l.name, p: !!lake && l.id === lake.id, s: lake && l.id === lake.id ? CHIP_AN : CHIP_AUS, k: () => (lake && l.id === lake.id ? null : go('KrisiuLernt', l.id + rest)) })),
       mitBeispiel: false, istBsp: false
     };
