@@ -7,7 +7,7 @@ import { lakes, entries, settings } from '../core/repo.js';
 import { syncWeather } from '../core/weather-sync.js';
 import { go, sicher, uhrzeit, datumKurz, dauer } from '../ui/app.js';
 import { jetzt, laufenderAnsitz, zahlen, rutenVon, wetterJetzt, krisiuHinweise, STIMMUNG } from '../ui/daten.js';
-import { tagesBewertung } from './wetter.js';
+import { tagesBewertung, fensterKurz } from './wetter.js';
 import { knoepfe } from '../core/krisiu-knoepfe.js';
 
 export const ROT = '#ff1e1e', AUS = '#2e2e2e';
@@ -27,6 +27,15 @@ export async function fehlbissSpeichern(s, nr) {
   return e;
 }
 
+/** Zweite Zeile unter den Zahlen: „Letzter Biss 21:54 · Rute 1“ (Fang, Fehlbiss oder verlorener Fisch). Liegt er nicht heute, steht der Wochentag davor.
+ *  Ohne Biss bleibt es bei der Rutenzahl. */
+export function letzterBiss(eintraege, sonst, heute = jetzt().slice(0, 10)) {
+  const e = (eintraege || []).filter(x => ['fang', 'fehlbiss', 'verloren'].includes(x.type)).sort((a, b) => b.ts - a.ts)[0];
+  if (!e) return sonst;
+  const tag = e.time.slice(0, 10) === heute ? '' : ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(e.ts).getDay()] + ' ';
+  return '\nLetzter Biss ' + tag + e.time.slice(11, 16) + (e.rod ? ' · ' + e.rod : '');
+}
+
 async function laden() {
   const s = await laufenderAnsitz();
   if (!s) return null;
@@ -42,7 +51,8 @@ class Ansitz extends DCLogic {
     if (!this.props.daten) { go('Main'); return; }
     this.uhr = setInterval(() => this.forceUpdate(), 30000);
     this.aus = on('data', async () => { const d = await this.props.neuLaden(); if (d) { this.props.daten = d; this.forceUpdate(); } });
-    if (this.props.daten.lake) tagesBewertung(this.props.daten.lake).then(bw => this.setState({ bw })).catch(() => {});
+    if (this.props.daten.lake) tagesBewertung(this.props.daten.lake).then(bw => this.setState({ bw })).catch(() => this.setState({ bw: null }));
+    else this.setState({ bw: null });
     this.hinweiseHolen(); this.hUhr = setInterval(() => this.hinweiseHolen(), 5 * 60000);
     this.mitteilung(); this.mUhr = setInterval(() => this.mitteilung(), 10 * 60000);
     this.erl = () => this.mitteilung(); window.addEventListener('krisiu-erlaubnis', this.erl);
@@ -147,7 +157,8 @@ class Ansitz extends DCLogic {
       kEmo: emo, kAria: 'Krisiu-Assistent öffnen – Krisiu ' + txt + ', er ist am Wasser',
       dauer: dauer(Date.now() - s.startTs),
       seeName: lake ? lake.name : 'Ansitz',
-      heute: datumKurz(new Date()),
+      // Unter „Chancen heute“ steht das beste Beißfenster (25.12.: das Datum ist selbstverständlich). Solange das Wetter kommt: leer; ohne Wetter: das Datum.
+      fenster: st.bw && st.bw.b && st.bw.fenster ? fensterKurz(st.bw.fenster) : st.bw === undefined ? '' : datumKurz(new Date()),
       sterne: sternFarben(n),
       sterneAria: n ? n + ' von 5 Sternen' : 'Wetter wird geholt',
       chancenAria: n ? `Chancen heute: ${n} von 5 Sternen. Antippen für alle Werte des Tages und warum.` : 'Chancen heute: Wetter wird geholt',
@@ -163,7 +174,7 @@ class Ansitz extends DCLogic {
       eingerichtetText: anzahl + ' eingerichtet',
       auswertungLink: '#/Auswertung/' + s.id,   // die Auswertung dieses (laufenden) Ansitzes, nicht des letzten beendeten
       beobNeuLink: '#/Beobachtung', beobText: (n => (n ? n + ' notiert' : 'Text, Foto, Sprache'))(z.eintraege.filter(e => e.type === 'beobachtung').length),
-      statsText: `${z.fische} ${z.fische === 1 ? 'Fisch' : 'Fische'} · ${z.bisse} ${z.bisse === 1 ? 'Biss' : 'Bisse'} · ${ruten.length} ${ruten.length === 1 ? 'Rute' : 'Ruten'}`,
+      statsText: `${z.fische} ${z.fische === 1 ? 'Fisch' : 'Fische'} · ${z.bisse} ${z.bisse === 1 ? 'Biss' : 'Bisse'}` + letzterBiss(z.eintraege, ` · ${ruten.length} ${ruten.length === 1 ? 'Rute' : 'Ruten'}`),
       fehlbiss: () => this.setState({ schritt: 'rute' }),
       abbrechen: () => this.setState({ schritt: '' }),
       eintragen: async () => {

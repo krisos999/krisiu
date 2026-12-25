@@ -91,6 +91,15 @@ export function faktoren(t, v, b, lakeArt) {
   return out;
 }
 
+/** Das beste Beißfenster in ein, zwei Wörtern – für Start und Ansitz. */
+export function fensterKurz(f) {
+  if (!f) return '';
+  if (/^11 bis 15 Uhr/.test(f.zeit)) return '11–15 Uhr';
+  if (/^ganztags/.test(f.zeit)) return 'ganztags';
+  if (/^je später/.test(f.zeit)) return 'abends';
+  return f.zeit;
+}
+
 /** Stunden-Balken 8–22 Uhr (alle 2 Stunden) mit Chance 1–4 nach dem Beißfenster. */
 export function stunden(bw, lake) {
   const { t, b, hours, fenster, tagMs } = bw;

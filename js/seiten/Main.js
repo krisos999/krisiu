@@ -11,20 +11,14 @@ import { krisiuFrage } from '../ui/planen.js';
 import { ansitzStarten } from './gemeinsam.js';
 import { istKarpfen } from '../ui/analyse.js';
 import { seenFuerStart } from '../ui/seefoto.js';
-import { tagesBewertung, heute0, TAG_WORT } from './wetter.js';
+import { tagesBewertung, heute0, TAG_WORT, fensterKurz } from './wetter.js';
 import { isNum } from '../core/util.js';
 
 const MERK_SEE = 'krisiu-start-see';   // zuletzt gewähltes Gewässer auf dem Start
 
 const iso = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /** Bestes Fenster kurz für das Foto: „11–15 Uhr“, „ganztags“, „abends“. */
-export function fensterKurz(f) {
-  if (!f) return '';
-  if (/^11 bis 15 Uhr/.test(f.zeit)) return '11–15 Uhr';
-  if (/^ganztags/.test(f.zeit)) return 'ganztags';
-  if (/^je später/.test(f.zeit)) return 'abends';
-  return f.zeit;
-}
+export { fensterKurz };   // steht jetzt in wetter.js, weil auch die Ansitz-Seite das beste Fenster zeigt
 
 /** „14 Karpfen“ – die App ist eine Karpfen-App; andere Arten nur, wenn sie eingetragen sind. */
 export function fischText(z) {
