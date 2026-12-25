@@ -11,6 +11,7 @@ import { krisiuFrage } from '../ui/planen.js';
 import { ansitzStarten } from './gemeinsam.js';
 import { istKarpfen } from '../ui/analyse.js';
 import { seenFuerStart } from '../ui/seefoto.js';
+import { fotoWetter, schnurStil, schnurTakt } from '../ui/fotowetter.js';
 import { tagesBewertung, heute0, TAG_WORT, fensterKurz } from './wetter.js';
 import { isNum } from '../core/util.js';
 
@@ -88,7 +89,7 @@ class Main extends DCLogic {
     const einTag = async i => {
       const d = new Date(tag0); d.setDate(d.getDate() + i);   // Kalendertag, auch über die Zeitumstellung
       const tag = d.getTime();
-      try { const bw = await tagesBewertung(see, tag); return { tag, n: bw && bw.b ? bw.b.sterne : 0, fenster: bw && bw.b ? bw.fenster : null }; }
+      try { const bw = await tagesBewertung(see, tag); return { tag, n: bw && bw.b ? bw.b.sterne : 0, fenster: bw && bw.b ? bw.fenster : null, fw: bw ? fotoWetter(bw.hours, tag) : '' }; }   // fw: Regen oder Schnee für das Bild
       catch (e) { return { tag, n: 0, fenster: null }; }   // kein Netz
     };
     const heute = await einTag(0);
@@ -120,6 +121,7 @@ class Main extends DCLogic {
       reglerStil: 'writing-mode: vertical-lr; direction: ltr; width: 34px; height: auto; margin: 4px 0; --punkt: ' + (t.n ? f : '#bdbdbd'),   // nur der Punkt, in der Ampel-Farbe
       glow: 'position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px ' + f + (t.n ? ', inset 0 0 26px 4px ' + f + 'aa' : ''),
       aria: t.n ? see.short + ' ' + wann + ': ' + t.n + ' von 5 Sternen, ' + TAG_WORT[t.n] + (t.fenster ? ', ' + fensterKurz(t.fenster) : '') : see.short + ' ' + wann + ': noch keine Vorhersage',
+      fw: t.fw || '', schnur: schnurTakt(t.n), schnurStil: schnurStil(Math.min(390, document.documentElement.clientWidth || 390)),   // Wetter im Bild · Schnur läuft (an guten Tagen öfter)
       n: t.n, rot: t.n >= 1 && t.n <= 2, gelb: t.n === 3, gruen: t.n >= 4,   // zwei Augen in den Ohren leuchten in der Ampel-Farbe: je Farbe ein Bild
       seen: (alle.length ? alle : [see]).map(l => ({ n: l.short, p: l.id === see.id ? 'true' : 'false', s: seeStil(l.id === see.id), k: () => { this.seeId = l.id; try { localStorage.setItem(MERK_SEE, l.id); } catch (e) { /* ohne Speicher gilt die Wahl bis zum Schließen */ } this.forceUpdate(); this.chancenLaden(); } })),
       schieb: ev => waehle(parseInt(ev.target.value, 10) || 0),
