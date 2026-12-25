@@ -7,10 +7,10 @@ import VK from '../vorlagen/KeineKarte.js';
 import macheK from '../vorlagen/KeineKarte.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
-import { lakes, entries, mapOf, spotsOf } from '../core/repo.js';
+import { lakes, entries, mapOf, spotsOf, settings } from '../core/repo.js';
 import { istStartdatei, importStart, startText } from '../core/startdatei.js';
 import { istPaket, paketEinlesen } from '../core/karte3d.js';
-import { exportData, importData, toCsv, handOut } from '../core/backup.js';
+import { exportData, importData, toCsv, handOut, sicherungGemerkt } from '../core/backup.js';
 import { installState, promptInstall } from '../core/pwa.js';
 import { syncWeather } from '../core/weather-sync.js';
 import { getPosition } from '../core/geo.js';
@@ -23,6 +23,13 @@ import * as M from '../core/mitteilungen.js';
 import { auswahl } from './Fang.js';
 
 const ART = { weiher: 'Weiher', baggersee: 'Baggersee', fluss: 'Fluss' };
+/** „Letzte Sicherung: vor 12 Tagen (13.12.).“ – nach Kalendertagen, nicht nach Stunden. */
+export function sicherungSatz(ts, jetztMs = Date.now()) {
+  if (!ts) return 'Noch keine Sicherung – deine Daten liegen nur auf diesem Handy.';
+  const tag = ms => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const n = Math.round((tag(jetztMs) - tag(ts)) / 86400000), d = new Date(ts);
+  return 'Letzte Sicherung: ' + (n <= 0 ? 'heute' : n === 1 ? 'gestern' : 'vor ' + n + ' Tagen (' + d.getDate() + '.' + (d.getMonth() + 1) + '.)') + '.';
+}
 
 /** Datei wählen und einlesen: Startdatei (Karten, Spots) oder Sicherung. Liefert den Text für die Meldung. */
 export function dateiEinlesen(fertig, { nurStart = false } = {}) {
@@ -78,8 +85,10 @@ class Mehr extends macheM(DCLogic) {
       startRand: mit.length ? '#00FF5E' : '#444444', startKnopf: mit.length ? S.grau : S.rot,
       einlesen: halt(() => dateiEinlesen(t => this.neu(t))),
       sichern: halt(async () => { const b = await sicher(() => exportData({ photos: true })); if (!b) return; const wie = await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json'));
+        if (wie === 'downloaded' || wie === 'shared') { await sicherungGemerkt(); await this.neu(); }   // erst jetzt zählt sie als „Letzte Sicherung“
         if (wie === 'downloaded') toast('Sicherung gespeichert – sie liegt bei deinen Downloads (krisiu-sicherung-' + jetzt().slice(0, 10) + '.json).', { ms: 6000 }); else if (wie === 'shared') toast('Sicherung weitergegeben ✓'); }),
       csv: halt(async () => { const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true })); const wie = await sicher(() => handOut('krisiu-eintraege-' + jetzt().slice(0, 10) + '.csv', c, 'text/csv')); if (wie === 'downloaded') toast('Tabelle gespeichert – sie liegt bei deinen Downloads.', { ms: 5000 }); }),
+      sicherungText: sicherungSatz(d.letzte),
       pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.'
         : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
       // Farben: hell (Sand) oder dunkel – js/ui/farben.js merkt sich die Wahl und lädt die App neu
@@ -103,7 +112,7 @@ class Mehr extends macheM(DCLogic) {
 dcSeite(VM, Mehr, async () => {
   const seen = [];
   for (const l of await alleSeen()) { const m = await mapOf(l.id), n = (await spotsOf(l.id)).length; seen.push(Object.assign({}, l, { karte: !!m, spots: n, privat: n > 0 || kartePrivat(m) })); }
-  return { seen, server: await M.serverHolen(), inst: installState() };
+  return { seen, server: await M.serverHolen(), inst: installState(), letzte: await settings.get('lastBackupAt') };
 }, { auch: ['einstellungen', 'mehr'] });
 
 /* ---------- Neues Gewässer ---------- */

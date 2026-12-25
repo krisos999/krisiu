@@ -33,7 +33,6 @@ export async function exportData({ photos = false } = {}) {
   }
   const counts = {};
   Object.keys(data).forEach(k => { counts[k] = data[k].filter(r => !r.deletedAt).length; });
-  await settings.set('lastBackupAt', Date.now());
   const plaene = await settings.get('plaene', []);           // Ruten-Pläne (Planung) gehören mit in die Sicherung
   return {
     format: BACKUP_FORMAT, version: BACKUP_VERSION, app: APP_VERSION, schema: db.DB_VERSION,
@@ -129,6 +128,10 @@ export function toCsv(entries, lakes) {
  * Gibt eine Datei heraus: auf dem Handy über "Teilen" (WhatsApp, Mail, Dateien),
  * sonst als Download. Liefert "shared", "downloaded" oder "cancelled".
  */
+/** Merkt den Zeitpunkt, wenn eine Sicherung wirklich als Datei übergeben wurde – für „Letzte Sicherung“ unter Mehr.
+ *  Bewusst nicht in exportData(): der Technik-Test und ein abgebrochenes Teilen sind keine Sicherung. */
+export const sicherungGemerkt = () => settings.set('lastBackupAt', Date.now());
+
 export async function handOut(filename, content, mime) {
   const file = new File([content], filename, { type: mime });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {

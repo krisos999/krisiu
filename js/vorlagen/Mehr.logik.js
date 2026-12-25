@@ -33,7 +33,7 @@ seen: [Object.assign({ kurz: 'ACW', name: 'ACW Großer Weiher', info: 'Weiher ·
   Object.assign({ kurz: 'BSN', name: 'Baggersee Nord', info: 'Baggersee · Wetter ✓ · ohne Karte' }, haltenFuer(this, 'see:BSN', () => { this.setState({ ohneBsn: true }); this.zeige('Baggersee Nord gelöscht.'); }))].filter(x => !(st.ohneBsn && x.kurz === 'BSN')),
 hatLoeschbar: !st.ohneBsn,
 startTitel: 'Eingelesen ✓ – Spots und Tiefen für ACW und VSA', startRand: '#00FF5E', startKnopf: this.stile().grau,
-einlesen: info('In der App öffnet sich hier die Dateiauswahl.'), sichern: info('In der App wird hier die Sicherung als Datei gespeichert.'), csv: info('In der App wird hier die Tabelle gespeichert.'),
+einlesen: info('In der App öffnet sich hier die Dateiauswahl.'), sichern: info('In der App wird hier die Sicherung als Datei gespeichert.'), sicherungText: 'Letzte Sicherung: vor 12 Tagen (13.12.).', csv: info('In der App wird hier die Tabelle gespeichert.'),
 pushInfo: an ? 'An ✓ – welche Meldungen kommen, stellst du im Beißphasen-Wecker ein.' : 'Biss- und Sprechen-Mitteilung gehen auch so. Für Wecker, Front-Warnung und „daheim melden“: Adresse deines Cloudflare-Servers eintragen.',
 server: an ? 'https://krisiu.beispiel.workers.dev' : '', pushAn: an, pushKnopf: an ? 'Neu verbinden' : 'Mitteilungen einschalten',
 pushStil: an ? this.stile().grau : this.stile().rot,

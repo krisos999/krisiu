@@ -3,7 +3,7 @@
 import { lakes, sessions, entries, mapOf, spotsOf } from '../core/repo.js';
 import { istStartdatei, importStart, startText } from '../core/startdatei.js';
 import { getPosition, nearestLake } from '../core/geo.js';
-import { exportData, importData, toCsv, handOut } from '../core/backup.js';
+import { exportData, importData, toCsv, handOut, sicherungGemerkt } from '../core/backup.js';
 import { installState, promptInstall } from '../core/pwa.js';
 import { syncWeather } from '../core/weather-sync.js';
 import { APP_NAME, APP_VERSION } from '../core/version.js';
@@ -211,7 +211,8 @@ route('einstellungen', async () => {
   } });
   const sichern = async () => {
     const b = await sicher(() => exportData({ photos: true }));
-    if (b) await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json'));
+    const wie = b ? await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json')) : null;
+    if (wie === 'downloaded' || wie === 'shared') await sicherungGemerkt();
   };
   const csv = async () => {
     const c = toCsv(await entries.list(), await lakes.list({ withDeleted: true }));
