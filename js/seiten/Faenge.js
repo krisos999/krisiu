@@ -14,6 +14,14 @@ import { druckKlasse, tagesKlasse, regenKlasse } from '../ui/analyse.js';
 import { fotoVon, wetterZeile, kandidaten } from '../ui/fische.js';
 
 const kg = n => (isNum(n) ? zahl(n) + ' kg' : '');
+const CHIP_AN = "height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 16px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap";
+const CHIP_AUS = CHIP_AN.replace('border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000', 'border: 1px solid #444444; background-color: #141414; color: #ece8dc');
+/** Datum in der Liste: dieses Jahr „Mi 23.12.“, ältere Fänge mit Jahr „14.6.2025“ – die Liste zeigt alle Fänge, nicht nur die letzten. */
+export function fangDatum(ts, jetztMs = Date.now()) {
+  const d = new Date(ts);
+  return d.getFullYear() === new Date(jetztMs).getFullYear() ? datumKurz(d) : d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+}
+let seeGemerkt = null;   // gewähltes Gewässer bleibt, solange die App offen ist (z. B. nach dem Blick auf eine Fangkarte)
 export function istRekord(e, alle) {
   const frueher = alle.filter(x => x.id !== e.id && x.lakeId === e.lakeId && x.type === 'fang' && x.species === e.species && isNum(x.weightKg) && x.ts < e.ts);
   return isNum(e.weightKg) && frueher.length > 0 && e.weightKg > Math.max(...frueher.map(x => x.weightKg));
@@ -33,14 +41,18 @@ class Faenge extends DCLogic {
   }
   renderVals() {
     const d = this.props.daten, letzter = d.faenge[0];
+    const wahl = Math.max(0, d.seen.findIndex(l => l.id === seeGemerkt) + 1), see = wahl ? d.seen[wahl - 1] : null;
+    const liste = see ? d.faenge.filter(x => x.e.lakeId === see.id) : d.faenge;   // alle Fänge (bis 0.55.0 nur die letzten 12)
     return {
       zurueckLink: zurueckZu('Faenge', '#/Main'),
-      anzahl: d.faenge.length + (d.faenge.length === 1 ? ' Fang' : ' Fänge'),
+      anzahl: liste.length + (liste.length === 1 ? ' Fang' : ' Fänge'),
+      zeigSeen: d.seen.length > 1 && d.faenge.length > 0,
+      seen: ['Alle'].concat(d.seen.map(l => l.short)).map((t, i) => ({ text: t, p: i === wahl, s: i === wahl ? CHIP_AN : CHIP_AUS, k: () => { seeGemerkt = i ? d.seen[i - 1].id : null; this.setState({ muell: null, drueckt: null }); } })),
       karteLink: letzter ? '#/FangKarte/' + letzter.e.id : '#/Faenge',
       erkennenLink: d.kandidat ? '#/Wiederfang/' + d.kandidat.id : letzter ? '#/Wiederfang/' + letzter.e.id : '#/Fische',
-      hatFaenge: d.faenge.length > 0,
-      faenge: d.faenge.slice(0, 12).map(x => Object.assign(halten(this, 'f:' + x.e.id, () => this.fangWeg(x.e)), { id: x.e.id, art: x.e.species, info: [x.lake ? x.lake.short : null, datumKurz(new Date(x.e.ts)), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
-      keine: !d.faenge.length,
+      hatFaenge: liste.length > 0,
+      faenge: liste.map(x => Object.assign(halten(this, 'f:' + x.e.id, () => this.fangWeg(x.e)), { id: x.e.id, art: x.e.species, info: [x.lake ? x.lake.short : null, fangDatum(x.e.ts), x.e.rod, x.rekord ? 'Rekord' : null].filter(Boolean).join(' · '), gewicht: kg(x.e.weightKg) })),
+      keine: !liste.length, keineText: see && d.faenge.length ? 'Am ' + see.short + ' ist noch kein Fang eingetragen.' : 'Noch kein Fang eingetragen.',
       krisiuText: d.kandidat ? `Den ${d.kandidat.species} vom ${new Date(d.kandidat.ts).getDate()}.${new Date(d.kandidat.ts).getMonth() + 1}. kennst du vielleicht schon.` : null
     };
   }
@@ -51,7 +63,7 @@ dcSeite(VF, Faenge, async () => {
   const faenge = alle.map(e => ({ e, lake: seen[e.lakeId], rekord: istRekord(e, alle) }));
   let kandidat = null;
   for (const x of faenge.slice(0, 5)) if (!x.e.fishId && (await photosOf(x.e.id)).length && (await kandidaten(x.e)).length) { kandidat = x.e; break; }
-  return { faenge, kandidat };
+  return { faenge, kandidat, seen: Object.values(seen).sort((a, b) => a.name.localeCompare(b.name, 'de')) };
 }, { auch: ['faenge'] });
 
 class FangKarte extends macheK(DCLogic) {
