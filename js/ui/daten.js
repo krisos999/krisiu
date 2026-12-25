@@ -217,7 +217,7 @@ export async function stundenFuer(lake, fromMs, toMs, { merken = true } = {}) {
   if (navigator.onLine === false) return alt ? alt.data : { hours: [], grund: 'offline' };
   try {
     const d = await loadHours(lake.lat, lake.lon, fromMs, toMs);
-    const data = { hours: d.hours.map(x => ({ t: x.t, tempC: x.tempC, pressureHpa: x.pressureHpa, windKmh: x.windKmh, gustKmh: x.gustKmh, windDeg: x.windDeg, cloudPct: x.cloudPct, precipMm: x.precipMm, measured: x.measured })), quelle: d.provider };
+    const data = { hours: d.hours.map(x => ({ t: x.t, tempC: x.tempC, pressureHpa: x.pressureHpa, windKmh: x.windKmh, gustKmh: x.gustKmh, windDeg: x.windDeg, cloudPct: x.cloudPct, precipMm: x.precipMm, sichtM: x.sichtM, art: x.art, measured: x.measured })), quelle: d.provider };
     const fertig = toMs < Date.now() - 6 * HOUR && data.hours.every(x => x.measured);
     if (merken) await settings.set(key, { at: Date.now(), fertig, data });
     return data;

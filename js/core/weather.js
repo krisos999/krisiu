@@ -41,6 +41,7 @@ const brightSky = {
       tempC: r.temperature, pressureHpa: r.pressure_msl,
       windKmh: r.wind_speed, gustKmh: r.wind_gust_speed, windDeg: r.wind_direction,
       cloudPct: r.cloud_cover, precipMm: r.precipitation,
+      sichtM: r.visibility, art: r.condition || null,   // Sichtweite und Wetterlage (fog, thunderstorm …) für „Wetter im Bild“
       measured: !sources[r.source_id] || sources[r.source_id].observation_type !== 'forecast',
       sourceId: r.source_id
     })).filter(h => Number.isFinite(h.t)).sort((a, b) => a.t - b.t);
@@ -60,11 +61,12 @@ const openMeteo = {
   async hours(lat, lon, fromMs, toMs) {
     const day = ms => new Date(ms).toISOString().slice(0, 10);
     // Die letzten Wochen liefert die Vorhersage-Adresse, Älteres das Archiv.
-    const host = Date.now() - fromMs < 80 * DAY
+    const vorhersage = Date.now() - fromMs < 80 * DAY;
+    const host = vorhersage
       ? 'https://api.open-meteo.com/v1/forecast'
       : 'https://archive-api.open-meteo.com/v1/archive';
     const url = host + '?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) +
-      '&hourly=' + OPEN_METEO_FIELDS + '&start_date=' + day(fromMs) + '&end_date=' + day(toMs) +
+      '&hourly=' + OPEN_METEO_FIELDS + (vorhersage ? ',visibility,weather_code' : '') + '&start_date=' + day(fromMs) + '&end_date=' + day(toMs) +
       '&timeformat=unixtime&timezone=GMT';
     const json = await getJson(url);
     const h = json.hourly || {}, now = Date.now();
@@ -74,6 +76,7 @@ const openMeteo = {
       tempC: col('temperature_2m')[i], pressureHpa: col('pressure_msl')[i],
       windKmh: col('wind_speed_10m')[i], gustKmh: col('wind_gusts_10m')[i], windDeg: col('wind_direction_10m')[i],
       cloudPct: col('cloud_cover')[i], precipMm: col('precipitation')[i],
+      sichtM: col('visibility')[i], art: (c => (c === 45 || c === 48 ? 'fog' : c >= 95 ? 'thunderstorm' : null))(col('weather_code')[i]),
       measured: sec * 1000 <= now
     })).filter(x => x.t >= fromMs - HOUR && x.t <= toMs + HOUR && isNum(x.tempC));
     return { hours, stations: [] };
