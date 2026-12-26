@@ -11,7 +11,6 @@ import { jetzt, laufenderAnsitz, zahlen, rutenVon, wetterJetzt, krisiuHinweise, 
 import { tagesBewertung, heute0 } from './wetter.js';
 import { HOUR, isNum, compass } from '../core/util.js';
 import { sunTimes, moonAt } from '../core/astro.js';
-import { fotoWetter } from '../ui/fotowetter.js';
 import { ansitzKopf, ansitzTakt, alTippen, alDauer, alUhr, alSterne, alChStil, alFrageStil, alToastStil, alMarkeStil, alChancen, alKurve } from '../ui/ansitzlive.js';
 import { knoepfe } from '../core/krisiu-knoepfe.js';
 
@@ -55,6 +54,17 @@ export function fensterZeiten(fenster, sonne, tagMs) {
   const zeiten = [];   // Fenster, die sich berühren, zu einem machen
   roh.sort((a, b) => a[0] - b[0]).forEach(w => { const l = zeiten[zeiten.length - 1]; if (l && w[0] <= l[1]) l[1] = Math.max(l[1], w[1]); else zeiten.push(w.slice()); });
   return { art: 'zeiten', zeiten };
+}
+/** Wetter im Kopf-Foto: das, was in dieser Stunde ist – nicht die Vorhersage der nächsten Stunden wie auf dem Start.
+ *  Gewitter · Schnee oder Regen (ab 0,2 mm; Stärke 2 ab 0,5 mm, 3 ab 2 mm; Schnee bei höchstens 0,5 °C) · Nebel · bedeckt (ab 75 %) · wolkig (ab 35 %) · sonst klar. */
+export function himmelJetzt(hours, jetzt) {
+  const h = gilt(stunden(hours), jetzt);
+  if (!h || jetzt - h.t > 2 * HOUR) return '';
+  const mm = h.precipMm || 0, wolken = h.cloudPct || 0;
+  if (h.art === 'thunderstorm') return 'gewitter';
+  if (mm >= 0.2) return (isNum(h.tempC) && h.tempC <= 0.5 ? 'schnee' : 'regen') + (mm >= 2 ? 3 : mm >= 0.5 ? 2 : 1);
+  if (h.art === 'fog' || (isNum(h.sichtM) && h.sichtM < 1000)) return 'nebel';
+  return wolken >= 75 ? 'bedeckt' : wolken >= 35 ? 'wolkig' : '';
 }
 /** Wetter jetzt aus den Stunden: Temperatur, Druck mit Tendenz über 3 Stunden (wie druckKlasse: ab ±0,5 hPa), Wind. */
 export function wetterAus(hours, jetzt) {
@@ -273,10 +283,9 @@ class Ansitz extends DCLogic {
     // Ereignisse: für den Ring (letzte 24 Stunden), die Ruten und „Was bisher war“
     const ev = ereignisse(s, z.eintraege), biss = ev.filter(e => ['fang', 'fehl', 'verloren'].includes(e.art));
     const wx = wetterAus(hours, jetzt), wk = wetterSeitStart(hours, s.startTs, jetzt), kommt = wasKommt(hours, sonne, sonneMorgen, jetzt);
-    const dunkel = !!(sonne && ms(sonne.dawn) && ms(sonne.dusk) && (jetzt < ms(sonne.dawn) || jetzt > ms(sonne.dusk)));
     const feier = this._feier && jetzt - this._feier.ab < 4500 ? this._feier : null;
     this._basis = {
-      start: s.startTs, see: lake ? lake.name : 'Ansitz', auf, unter, mond: ort ? moonAt(jetzt) : null, fw: hours && hours.length ? fotoWetter(hours, tag, jetzt, dunkel) : '',
+      start: s.startTs, see: lake ? lake.name : 'Ansitz', auf, unter, mond: ort ? moonAt(jetzt) : null, fw: himmelJetzt(hours, jetzt),
       fenster: fz.zeiten, ev: ev.filter(e => e.art !== 'futter' && e.ts > jetzt - 24 * HOUR && e.ts <= jetzt).map(e => ({ ts: e.ts, art: e.art === 'verloren' ? 'fehl' : e.art, neu: !!(feier && feier.id === e.id) })),
       fische: z.fische, bisse: z.bisse, letzterBiss: biss.length ? biss[biss.length - 1].ts : null,
       wx, wxText: wx ? '' : bw === undefined && ort ? 'Wetter wird geholt …' : '',
