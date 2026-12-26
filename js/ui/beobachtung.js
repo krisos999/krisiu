@@ -9,6 +9,11 @@ import { datumKurz, zahl } from './app.js';
 import { sag } from '../core/krisiu-texte.js';
 
 export const ARTEN = ['Karpfen springen', 'Fressblasen', 'Karpfen gesehen', 'Vögel', 'Wasser', 'Wetter', 'Andere Angler', 'Sonstiges'];
+/** Kurzname je Art (Felder beim Eintragen) – gleiche Reihenfolge wie ARTEN. */
+export const ART_KURZ = ['Springen', 'Blasen', 'Gesehen', 'Vögel', 'Wasser', 'Wetter', 'Angler', 'Sonstiges'];
+const ZEICHEN = ['springen', 'blasen', 'gesehen', 'voegel', 'wasser', 'wetter', 'angler', 'sonstiges'];
+/** Zeichen einer Art (Schlüssel für data-art); alles Unbekannte bekommt das Blatt von „Sonstiges“. */
+export const zeichenVon = art => ZEICHEN[ARTEN.indexOf(art)] || 'sonstiges';
 // Reihenfolge zählt: das Erste, was passt, gewinnt
 const WORTE = [
   [/spring|springer|sprung|platsch|klatsch/i, 'Karpfen springen'],
@@ -63,10 +68,10 @@ export function auswerten(beob, bisse, { seeText = '' } = {}) {
       temps.length ? (Math.round(Math.min(...temps)) === Math.round(Math.max(...temps)) ? Math.round(temps[0]) + ' °C' : Math.round(Math.min(...temps)) + '–' + Math.round(Math.max(...temps)) + ' °C') : null].filter(Boolean);
     const mit = L.filter(b => b.sessionId), k = mit.filter(b => bissDanach(b, bisse)).length;
     return {
-      art, n, nMit: mit.length, k,
+      art, zk: zeichenVon(art), n, nMit: mit.length, k,
       titel: art + ' · ' + n + '×',
       wann: teile.length ? teile.join(' · ') : 'Wetter wird noch nachgeladen',
-      danach: mit.length ? 'Biss binnen 3 h danach: ' + k + ' von ' + mit.length : 'Ohne Ansitz notiert – Biss danach unbekannt',
+      danach: mit.length ? 'Biss binnen 3 h danach: ' + k + ' von ' + mit.length : '',   // ohne Ansitz weiß niemand, ob danach ein Biss kam – das sagt einmal der Hinweis unten
       farbe: mit.length >= 3 && k / mit.length >= 0.6 ? '#00FF5E' : k > 0 ? '#ece8dc' : '#a39f93'
     };
   }).sort((a, b) => b.n - a.n);
@@ -87,24 +92,34 @@ export function auswerten(beob, bisse, { seeText = '' } = {}) {
     const L = gruppen[top.art], bd = L.map(b => druckKlasse(b.weather)).filter(Boolean), gleich = bd.filter(x => x === fd.k).length;
     if (bd.length) vergleich = 'Deine Fänge' + (seeText ? ' ' + seeText : '') + ' kamen ' + fd.n + ' von ' + fd.von + ' Mal bei ' + ADJ[fd.k] + ' Druck – deine Beobachtungen „' + top.art + '“ ' + gleich + ' von ' + bd.length + ' Mal auch.';
   }
-  const ohneWetter = beob.filter(b => !b.weather).length;
-  const grundlage = beob.length ? 'Beruht auf: ' + beob.length + (beob.length === 1 ? ' Beobachtung' : ' Beobachtungen') + ', Wetter vom DWD zu jedem Zeitpunkt' + (ohneWetter ? ' (bei ' + ohneWetter + ' noch offen)' : '') + ', Bisse aus deinem Logbuch. Biss „danach“ zählt nur während eines Ansitzes.' : '';
-  return { arten, satz, vergleich, grundlage };
+  const hinweis = arten.some(a => !a.nMit) ? 'Ob danach ein Biss kam, zählt nur bei Beobachtungen im Ansitz.' : '';
+  return { arten, satz, vergleich, hinweis };
 }
 
-/** Eine Zeile der Liste: Zeit, Art, Text, Bilder, Wetter, was danach kam. */
-export async function listenZeile(b, bisse, spots) {
+/** „Heute · Sa 26.12.“, „Gestern · Fr 25.12.“, sonst „Do 24.12.“ (in anderen Jahren mit Jahr). */
+export function tagTitel(ts, jetzt = Date.now()) {
+  const d = new Date(ts), h = new Date(jetzt), tag = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((tag(h) - tag(d)) / (24 * HOUR));
+  const text = datumKurz(d) + (d.getFullYear() !== h.getFullYear() ? d.getFullYear() : '');
+  return (diff === 0 ? 'Heute · ' : diff === 1 ? 'Gestern · ' : '') + text;
+}
+/** Schlüssel des Kalendertags (Ortszeit) – zum Gruppieren der Liste. */
+export const tagKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+
+/** Eine Zeile im Tagebuch: Zeichen der Art, Uhrzeit (und Spot), Notiz, Bilder, Wetter in einer Zeile, Biss danach. */
+export async function listenZeile(b, bisse, see) {
   const w = b.weather || null, c = b.ctx || {};
-  const kontext = [b.spotName ? 'Spot ' + b.spotName : null,
-    w && druckKlasse(w) ? 'Druck ' + druckKlasse(w) : null, w && isNum(w.pressureHpa) ? zahl(w.pressureHpa, 0) + ' hPa' : null, w && isNum(w.tempC) ? zahl(w.tempC) + ' °C' : null,
-    w && w.windDir ? 'Wind ' + w.windDir + (isNum(w.windKmh) ? ' ' + Math.round(w.windKmh) + ' km/h' : '') : null, c.dayPhase || null, c.moonName || null].filter(Boolean);
+  const druck = w ? druckKlasse(w) : null;
+  const wetter = !w ? (b.weatherState === 'ohne-ort' ? '' : 'Wetter wird nachgeladen …') : [
+    isNum(w.tempC) ? zahl(w.tempC) + ' °C' : null,
+    isNum(w.pressureHpa) ? zahl(w.pressureHpa, 0) + ' hPa' + (druck ? ' ' + druck : '') : druck ? 'Druck ' + druck : null,
+    w.windDir ? 'Wind ' + w.windDir + (isNum(w.windKmh) ? ' ' + Math.round(w.windKmh) + ' km/h' : '') : null].filter(Boolean).join(' · ');
   const x = b.sessionId ? bissDanach(b, bisse) : null;
   const bilder = (await photosOf(b.id)).map(p => ({ url: URL.createObjectURL(p.thumb || p.blob), alt: 'Bild zur Beobachtung' }));
   return {
-    id: b.id, art: b.kind || 'Beobachtung', zeit: datumKurz(new Date(b.ts)) + ' · ' + uhr(b.ts), text: b.notes || '', hatText: !!b.notes,
-    bilder, hatBilder: bilder.length > 0,
-    kontext: kontext.length ? kontext.join(' · ') : (b.weatherState === 'ohne-ort' ? 'Ohne Wetter – das Gewässer hat keine Lage.' : 'Wetter wird nachgeladen …'),
-    danach: !b.sessionId ? 'Ohne Ansitz notiert' : x ? 'Biss nach ' + dauerKurz(x.ts - b.ts) + ' – ' + (x.type === 'fang' ? x.species || 'Fang' : x.type === 'fehlbiss' ? 'Fehlbiss' : 'verloren') : 'Kein Biss in den 3 Stunden danach',
-    danachFarbe: x ? '#00FF5E' : '#a39f93'
+    id: b.id, ts: b.ts, tag: tagKey(b.ts), mond: c.moonName || '',
+    zk: zeichenVon(b.kind), art: b.kind || 'Beobachtung', meta: uhr(b.ts) + ' Uhr' + (b.spotName ? ' · ' + b.spotName : ''), see: see || '',
+    text: b.notes || '', bilder, wetter, ansitz: !!b.sessionId,
+    biss: x ? 'Biss nach ' + dauerKurz(x.ts - b.ts) + ' · ' + (x.type === 'fang' ? x.species || 'Fang' : x.type === 'fehlbiss' ? 'Fehlbiss' : 'verloren') : ''
   };
 }

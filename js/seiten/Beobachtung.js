@@ -12,7 +12,7 @@ import { sag } from '../core/krisiu-texte.js';
 import { toLocalIso } from '../core/util.js';
 import { toast, sicher } from '../ui/app.js';
 import { jetzt, alleSeen, laufenderAnsitz } from '../ui/daten.js';
-import { ARTEN, artAus } from '../ui/beobachtung.js';
+import { ARTEN, ART_KURZ, artAus, zeichenVon } from '../ui/beobachtung.js';
 import { auswahl } from './Fang.js';
 import { zeitraumKurz } from './Auswertung.js';
 
@@ -122,9 +122,7 @@ class Beobachtung extends mache(DCLogic) {
     const text = st.text !== undefined ? st.text : '';
     const geraten = st.art === undefined ? ARTEN.indexOf(artAus(text)) : st.art;   // Art aus dem Text vorschlagen, bis du selbst wählst
     const v = {};
-    const chipAn = "height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 16px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap";
-    const chipAus = chipAn.replace('border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000', 'border: 1px solid #444444; background-color: #141414; color: #ece8dc');
-    v.arten = ARTEN.map((t, i) => ({ text: t, p: i === geraten, s: i === geraten ? chipAn : chipAus, k: () => this.setState({ art: i }) }));
+    v.arten = ARTEN.map((t, i) => ({ text: t, kurz: ART_KURZ[i], zk: zeichenVon(t), p: i === geraten, k: () => this.setState({ art: i }) }));
     v.text = text;
     v.diktieren = halt(() => (st.hoert ? (this.mikAus(), this.setState({ hoert: false })) : this.mikAn()));   // beim Beenden bleibt stehen, was du siehst
     v.mikHinweis = st.hoert ? 'Sprich einfach – die App schreibt mit. Nochmal tippen zum Beenden.' : st.mikInfo ? st.mikInfo : Erkenner ? '' : 'Mikrofon deiner Tastatur benutzen.';

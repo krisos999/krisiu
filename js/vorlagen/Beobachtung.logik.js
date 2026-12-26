@@ -6,6 +6,8 @@ start() { return { kurz: 'ACW', wann: 'Heute · Ansitz läuft', pille: 'Ansitz l
 satz: 'Was siehst du? Ich merk’s mir – mit Uhrzeit und Wetter.', zeit: '2026-11-28T16:40', orte: ['Rinne', 'Spot Ost', 'Kuppe', 'tiefes Loch'],
 text: 'Drei Springer kurz hintereinander am Damm, Richtung Insel.', bilder: [{ url: '/_blob/9af36610baebc0ceb4746e5858a2767c', alt: 'Foto' }] }; }
 artenNamen() { return ['Karpfen springen', 'Fressblasen', 'Karpfen gesehen', 'Vögel', 'Wasser', 'Wetter', 'Andere Angler', 'Sonstiges']; }
+artenKurz() { return ['Springen', 'Blasen', 'Gesehen', 'Vögel', 'Wasser', 'Wetter', 'Angler', 'Sonstiges']; }
+artenZeichen() { return ['springen', 'blasen', 'gesehen', 'voegel', 'wasser', 'wetter', 'angler', 'sonstiges']; }
 renderVals() {
 const st = this.state || {}, S = this.start(), A = this.artenNamen();
 const chipAn = "height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 16px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap";
@@ -18,7 +20,7 @@ const info = (t) => (e) => { if (e && e.preventDefault) e.preventDefault(); this
 const woAuf = st.woAuf !== undefined ? st.woAuf : !this.jetztGilt();
 const v = Object.assign({
 kurz: S.kurz, wann: S.wann, pille: S.pille, zurueckLink: S.zurueckLink, listeLink: S.listeLink, listeText: S.listeText, satz: S.satz,
-arten: A.map((t, i) => ({ text: t, p: i === art, s: i === art ? chipAn : chipAus, k: () => this.setState({ art: i }) })),
+arten: A.map((t, i) => ({ text: t, kurz: this.artenKurz()[i], zk: this.artenZeichen()[i], p: i === art, k: () => this.setState({ art: i }) })),   // Felder mit Zeichen statt Text-Knöpfen
 text: st.text !== undefined ? st.text : S.text, textAendern: (e) => this.setState({ text: e.target.value }),
 diktieren: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ hoert: !st.hoert }); },
 mikText: st.hoert ? 'Hört zu …' : 'Diktieren', mikStil: st.hoert ? mikAn : mikAus,

@@ -1,23 +1,27 @@
 // 7e · Beobachtungen – 1:1 wie Entwurf Beobachtungen. Pro Ansitz (#/Beobachtungen/a~<ansitz>) oder pro Gewässer
-// (#/Beobachtungen/g~<gewässer>, g~alle). Krisius Blick rechnet aus den echten Einträgen: Wetter dazu, Biss danach, Vergleich mit Fängen.
+// (#/Beobachtungen/g~<gewässer>, g~alle). Tagebuch nach Tagen; Krisius Blick (eine Zeile, klappt auf) rechnet aus den echten Einträgen:
+// Wetter dazu, Biss danach, Vergleich mit Fängen.
 import V from '../vorlagen/Beobachtungen.js';
 import mache from '../vorlagen/Beobachtungen.logik.js';
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { lakes, sessions, entries } from '../core/repo.js';
 import { photosOf, removePhoto } from '../core/photos.js';
-import { sag } from '../core/krisiu-texte.js';
 import { go, toast, sicher } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { halten } from '../ui/halten.js';
-import { beobLaden, auswerten, listenZeile } from '../ui/beobachtung.js';
+import { beobLaden, auswerten, listenZeile, tagTitel } from '../ui/beobachtung.js';
 import { zeitraumKurz } from './Auswertung.js';
 
 class Beobachtungen extends mache(DCLogic) {
   async componentDidMount() { await this.zeilenLaden(); }
+  componentWillUnmount() { super.componentWillUnmount(); this.bilderFrei(); }
+  bilderFrei() { (this._urls || []).forEach(u => URL.revokeObjectURL(u)); this._urls = []; }
   async zeilenLaden() {
     const d = this.props.daten; if (!d) return;
-    const zeilen = []; for (const b of d.beob) zeilen.push(await listenZeile(b, d.bisse));
+    const kurz = {}; d.seen.forEach(l => { kurz[l.id] = l.short; });
+    const zeilen = []; for (const b of d.beob) zeilen.push(await listenZeile(b, d.bisse, kurz[b.lakeId] || ''));
+    this.bilderFrei(); this._urls = [].concat(...zeilen.map(z => z.bilder.map(i => i.url)));
     this.setState({ zeilen });
   }
   async weg(id) {
@@ -26,15 +30,22 @@ class Beobachtungen extends mache(DCLogic) {
   }
   start() {
     const d = this.props.daten, A = d.A;
-    return { kurz: d.kurz, wann: d.wann, pille: d.pille, zurueckLink: d.zurueck, neuLink: d.neu, seen: d.seenChips, seeWahl: d.seeWahl,
-      satz: A.satz, arten: A.arten, vergleich: A.vergleich, grundlage: A.grundlage, liste: [] };
+    return { kurz: d.kurz, wann: d.wann, zurueckLink: d.zurueck, neuLink: d.neu, seen: d.seenChips, seeWahl: d.seeWahl,
+      satz: A.satz, arten: A.arten, vergleich: A.vergleich, hinweis: A.hinweis, tage: [] };
   }
   extra(st) {
     const d = this.props.daten, zeilen = st.zeilen || [];
+    const mitSee = d.seenChips.length > 1 && d.seeWahl === 0;   // Gewässer nur nennen, wenn alle gezeigt werden
+    const tage = [];   // Tagebuch: neueste zuerst, ein Kasten je Tag; der Mond steht einmal am Tag
+    zeilen.forEach(z => {
+      let t = tage[tage.length - 1];
+      if (!t || t.key !== z.tag) { t = { key: z.tag, titel: tagTitel(z.ts), mond: z.mond, zeilen: [] }; tage.push(t); }
+      t.zeilen.push(this.zeile(z, t.zeilen.length, mitSee, halten(this, 'b:' + z.id, () => this.weg(z.id))));
+    });
     return {
+      pille: d.beob.length + ' notiert',
       seen: d.seenChips.map((t, i) => ({ text: t, p: i === d.seeWahl, s: this.chip(i === d.seeWahl), k: () => go('Beobachtungen', 'g~' + (i ? d.seen[i - 1].id : 'alle')) })),
-      hatListe: zeilen.length > 0, leer: !d.beob.length, leerText: sag('beob.leer', {}, 'beob-leer-liste'),
-      liste: zeilen.map(z => Object.assign({}, z, halten(this, 'b:' + z.id, () => this.weg(z.id))))
+      hatListe: zeilen.length > 0, tage
     };
   }
   chip(an) {
@@ -58,7 +69,6 @@ dcSeite(V, Beobachtungen, async param => {
   return {
     s, lake, seen, beob, bisse, A,
     kurz: lake ? lake.short : 'Alle', wann: s ? (laeuft ? 'Heute · Ansitz läuft' : 'Ansitz ' + zeitraumKurz(s)) : 'Alle Ansitze',
-    pille: s ? (laeuft ? 'Ansitz läuft' : 'Auswertung') : 'Logbuch',
     zurueck: s ? (laeuft ? '#/Ruten' : '#/Auswertung/' + s.id) : '#/Logbuch',
     neu: s ? '#/Beobachtung/a~' + s.id : '#/Beobachtung/g~' + neuSee.id,
     seenChips: s ? [] : ['Alle'].concat(seen.map(l => l.short)), seeWahl: s ? 0 : lake ? seen.indexOf(lake) + 1 : 0
