@@ -1,4 +1,4 @@
-// Die Gewässer dieser App: Name und Lage, dazu – wo vorhanden – Luftbild und Ufer (karten/seen.json),
+// Die Gewässer dieser App: Name und Lage, dazu Luftbild und Ufer (karten/seen.json),
 // damit Wetter, Chancen, Planen und die Karte sofort gehen.
 // Spots, Fangzonen, Tiefen, Kanten und Tipps stehen NICHT hier – die kommen aus der privaten Startdatei
 // (Abgleich über das Kürzel, siehe startdatei.js; sie ersetzt die eingebaute Karte durch die vollständige).
@@ -32,7 +32,7 @@ export async function seenEinbauen() {
 }
 
 /** Stand der eingebauten Luftbilder. Erhöhen, wenn karten/seen.json bessere Bilder bringt – dann holt jedes Gerät sie einmal nach. */
-export const BILD_STAND = 4;   // 4: schärfere Luftbilder (ACW 0,58 m, VSA 0,5 m je Pixel, 29.11.) · 3: Uferlinie ACW mit der Spitze des Westarms (28.11.)
+export const BILD_STAND = 5;   // 5: Karte für die Erle (0,4 m je Pixel, 29.12.) · 4: schärfere Luftbilder (ACW 0,58 m, VSA 0,5 m je Pixel, 29.11.) · 3: Uferlinie ACW mit der Spitze des Westarms (28.11.)
 const unserBild = m => /^Luftbild © HVBG Hessen/.test(m.source || '');
 
 /** Einmal je Gerät und Bild-Stand: Luftbild und Ufer für die eingebauten Gewässer.
