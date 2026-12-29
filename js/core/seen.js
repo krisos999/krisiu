@@ -1,25 +1,33 @@
-// Die beiden Gewässer dieser App: Name und Lage, dazu Luftbild und Ufer (karten/seen.json),
+// Die Gewässer dieser App: Name und Lage, dazu – wo vorhanden – Luftbild und Ufer (karten/seen.json),
 // damit Wetter, Chancen, Planen und die Karte sofort gehen.
 // Spots, Fangzonen, Tiefen, Kanten und Tipps stehen NICHT hier – die kommen aus der privaten Startdatei
 // (Abgleich über das Kürzel, siehe startdatei.js; sie ersetzt die eingebaute Karte durch die vollständige).
 import { lakes, maps, mapOf, settings, sessions, entries, spots, fish } from './repo.js';
 import { plaene } from './plaene.js';
 
+/** `ab` = Stand, mit dem das Gewässer dazukam (ohne Angabe: 1). */
 export const EINGEBAUT = [
   { short: 'ACW', name: 'ACW Großer Weiher', lat: 50.294, lon: 9.247, art: 'weiher' },
-  { short: 'VSA', name: 'VSA Angelsee', lat: 50.568, lon: 8.623, art: 'baggersee' }
+  { short: 'VSA', name: 'VSA Angelsee', lat: 50.568, lon: 8.623, art: 'baggersee' },
+  { short: 'ERLE', name: 'Erle ACW', lat: 50.289, lon: 9.254, art: 'weiher', ab: 2 }   // 0.62.0: zweites Gewässer des ACW; Name vom Angler gewählt
 ];
+/** Stand der eingebauten Gewässer. Erhöhen, wenn ein Gewässer dazukommt (und ihm dieses `ab` geben). */
+export const SEEN_STAND = 2;
 
-/** Einmal je Gerät: fehlende Gewässer anlegen. Später Gelöschtes kommt nicht von selbst zurück. */
+/** Einmal je Gerät und Stand: neu dazugekommene Gewässer anlegen. Ein Gerät, das schon einen älteren Stand hat,
+ *  bekommt nur die Gewässer danach – später Gelöschtes kommt nicht von selbst zurück. */
 export async function seenEinbauen() {
-  if (await settings.get('seen-eingebaut')) return 0;
+  const stand = Number(await settings.get('seen-eingebaut')) || 0;
+  if (stand >= SEEN_STAND) return 0;
   const da = await lakes.list();
   let neu = 0;
   for (const L of EINGEBAUT) {
+    if ((L.ab || 1) <= stand) continue;
     if (da.some(l => l.short === L.short || l.name.toLowerCase() === L.name.toLowerCase())) continue;
-    await lakes.save(Object.assign({}, L)); neu++;
+    const { ab, ...see } = L;
+    await lakes.save(see); neu++;
   }
-  await settings.set('seen-eingebaut', 1);
+  await settings.set('seen-eingebaut', SEEN_STAND);
   return neu;
 }
 
@@ -55,7 +63,7 @@ export const kartePrivat = m => !!(m && ((m.layers && (m.layers.tiefe || m.layer
 
 /* ---------- Gewässer löschen ---------- */
 const DAZU = { sessions, entries, spots, maps, fish };
-/** ACW und VSA sind fest eingebaut und werden nicht gelöscht – nur selbst angelegte Gewässer. */
+/** Die eingebauten Gewässer (ACW, VSA, Erle) werden nicht gelöscht – nur selbst angelegte. */
 export const istEingebaut = l => !!l && EINGEBAUT.some(E => E.short === l.short);
 /** Was an einem Gewässer hängt (ohne Gelöschtes): Ansitze, Einträge, Spots, Karte, Fische, Pläne. */
 export async function seeInhalt(lakeId) {

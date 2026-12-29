@@ -22,7 +22,7 @@ losLink: 'Countdown.dc.html', los: () => {},
 toastAn: !!st.toast, toastText: st.toast || ''
 }, this.extra(st, see, ruten));
 }
-daten(st) { const seen = [{ kurz: 'ACW', name: 'ACW Großer Weiher' }, { kurz: 'VSA', name: 'VSA Angelsee' }]; return { seen: seen, see: 0, ruten: 2, hinweis: 'Ohne Standort – bitte selbst wählen.', rutenText: 'Wie beim letzten Ansitz am ' + seen[st.see || 0].kurz + ': Köder und Spots der Ruten sind schon eingetragen.' }; }
+daten(st) { const seen = [{ kurz: 'ACW', name: 'ACW Großer Weiher' }, { kurz: 'ERLE', name: 'Erle ACW' }, { kurz: 'VSA', name: 'VSA Angelsee' }]; return { seen: seen, see: 0, ruten: 2, hinweis: 'Ohne Standort – bitte selbst wählen.', rutenText: 'Wie beim letzten Ansitz am ' + seen[st.see || 0].kurz + ': Köder und Spots der Ruten sind schon eingetragen.' }; }
 zeige(t) {
 this.setState({ toast: t });
 clearTimeout(this._t);

@@ -28,8 +28,8 @@ const st = this.state || {};
 const info = (t) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.zeige(t); };
 const an = st.pushAn === undefined ? true : st.pushAn;
 return Object.assign({
-// ACW und VSA sind fest eingebaut und lassen sich nicht löschen; selbst angelegte Gewässer schon (Beispiel: BSN) – 2 Sekunden halten, dann Mülleimer.
-seen: [Object.assign({ kurz: 'ACW', name: 'ACW Großer Weiher', info: 'Weiher · Wetter ✓ · Karte ✓ · 6 Spots' }, OHNE_HALTEN), Object.assign({ kurz: 'VSA', name: 'VSA Angelsee', info: 'Baggersee · Wetter ✓ · Karte ✓ · 5 Spots' }, OHNE_HALTEN),
+// ACW, Erle und VSA sind fest eingebaut und lassen sich nicht löschen; selbst angelegte Gewässer schon (Beispiel: BSN) – 2 Sekunden halten, dann Mülleimer.
+seen: [Object.assign({ kurz: 'ACW', name: 'ACW Großer Weiher', info: 'Weiher · Wetter ✓ · Karte ✓ · 6 Spots' }, OHNE_HALTEN), Object.assign({ kurz: 'ERLE', name: 'Erle ACW', info: 'Weiher · Wetter ✓ · ohne Karte' }, OHNE_HALTEN), Object.assign({ kurz: 'VSA', name: 'VSA Angelsee', info: 'Baggersee · Wetter ✓ · Karte ✓ · 5 Spots' }, OHNE_HALTEN),
   Object.assign({ kurz: 'BSN', name: 'Baggersee Nord', info: 'Baggersee · Wetter ✓ · ohne Karte' }, haltenFuer(this, 'see:BSN', () => { this.setState({ ohneBsn: true }); this.zeige('Baggersee Nord gelöscht.'); }))].filter(x => !(st.ohneBsn && x.kurz === 'BSN')),
 hatLoeschbar: !st.ohneBsn,
 startTitel: 'Eingelesen ✓ – Spots und Tiefen für ACW und VSA', startRand: '#00FF5E', startKnopf: this.stile().grau,

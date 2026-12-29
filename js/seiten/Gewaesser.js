@@ -21,9 +21,10 @@ class Gewaesser extends mache(DCLogic) {
     }).catch(() => this.setState({ ort: 'Ohne Standort – bitte selbst wählen.' }));
   }
   daten(st) {
-    const d = this.props.daten, see = st.see || 0, l = d.seen[see], p = l ? d.plan[l.id] : null, v = p || (l ? d.vorher[l.id] : null);
+    // Vorauswahl ohne Standort: das Gewässer, an dem zuletzt geangelt wurde – nicht einfach das erste der Liste.
+    const d = this.props.daten, see = st.see === undefined ? d.zuletzt : st.see, l = d.seen[see], p = l ? d.plan[l.id] : null, v = p || (l ? d.vorher[l.id] : null);
     return {
-      seen: d.seen.map(x => ({ kurz: x.short, name: x.name })), see: 0, ruten: v ? Math.min(4, v) : 2,
+      seen: d.seen.map(x => ({ kurz: x.short, name: x.name })), see: d.zuletzt, ruten: v ? Math.min(4, v) : 2,
       hinweis: st.ort === undefined ? 'Standort wird gesucht …' : st.ort,
       rutenText: p ? 'Dein Plan für heute am ' + l.short + ': ' + p + (p === 1 ? ' Rute' : ' Ruten') + ' mit Spot und Köder.' : v ? 'Wie beim letzten Ansitz am ' + l.short + ': Köder und Spots der Ruten sind schon eingetragen.' : 'Köder und Spot je Rute trägst du gleich am Wasser ein.'
     };
@@ -44,9 +45,11 @@ class Gewaesser extends mache(DCLogic) {
 }
 dcSeite(V, Gewaesser, async () => {
   const seen = await alleSeen(), vorher = {};
-  if (!seen.length) { go('GewaesserNeu', 'start'); return { seen: [], vorher, plan: {} }; }
-  for (const s of await beendeteAnsitze()) if (!(s.lakeId in vorher) && Array.isArray(s.rodSetups) && s.rodSetups.length) vorher[s.lakeId] = s.rodSetups.length;
+  if (!seen.length) { go('GewaesserNeu', 'start'); return { seen: [], vorher, plan: {}, zuletzt: 0 }; }
+  const fertig = await beendeteAnsitze();
+  for (const s of fertig) if (!(s.lakeId in vorher) && Array.isArray(s.rodSetups) && s.rodSetups.length) vorher[s.lakeId] = s.rodSetups.length;
+  const zuletzt = Math.max(0, seen.findIndex(l => fertig[0] && l.id === fertig[0].lakeId));
   const plan = {}, heute = jetzt().slice(0, 10);
   for (const l of seen) { const p = await planFuer(l.id, heute); if (p && p.rods.length) plan[l.id] = Math.min(4, p.rods.length); }
-  return { seen, vorher, plan };
+  return { seen, vorher, plan, zuletzt };
 });

@@ -50,8 +50,8 @@ async function laden() {
   // Luftbild und Ufer sind eingebaut; die eigenen Spots, Tiefen und Kanten kommen aus der Startdatei.
   // Sterne auf dem Foto: nur das Gewässer des letzten Ansitzes (laufender zuerst); ohne Ansitz das erste mit Lage
   const liste = await lakes.list();
-  // alle: Gewässer mit Lage (für sie gibt es Wetter) – auf dem Start wählbar
-  return { lauf, lage, letzter, frage, seen: seenFuerStart(liste, lauf, fertig), alle: liste.filter(l => isNum(l.lat) && isNum(l.lon)), ohneKarte: !lauf && (await ohneStartdatei()) ? 1 : 0 };
+  // alle: Gewässer mit Lage (für sie gibt es Wetter) – auf dem Start wählbar, in fester Reihenfolge nach Namen (wie in allen anderen Listen)
+  return { lauf, lage, letzter, frage, seen: seenFuerStart(liste, lauf, fertig), alle: liste.filter(l => isNum(l.lat) && isNum(l.lon)).sort((a, b) => a.name.localeCompare(b.name, 'de')), ohneKarte: !lauf && (await ohneStartdatei()) ? 1 : 0 };
 }
 
 function krisiuZeile(lage, frage, ohneKarte) {

@@ -24,7 +24,7 @@ function haltenFuer(self, k, weg) {
 const OHNE_HALTEN = { runter: () => {}, bewegt: () => {}, hoch: () => {}, menue: () => {}, klick: () => {}, weg: () => {}, drueckt: false, muell: false, fuell: 'display: none' };
 class Component extends DCLogic {
 // Beispiel im Entwurf (frei erfunden). Die App baut dieselben Felder aus deinen echten Beobachtungen, dem Wetter dazu und deinen Bissen.
-start() { return { kurz: 'ACW', wann: 'Alle Ansitze', zurueckLink: 'Logbuch.dc.html', neuLink: 'Beobachtung.dc.html', seen: ['Alle', 'ACW', 'VSA'], seeWahl: 0,
+start() { return { kurz: 'ACW', wann: 'Alle Ansitze', zurueckLink: 'Logbuch.dc.html', neuLink: 'Beobachtung.dc.html', seen: ['Alle', 'ACW', 'ERLE', 'VSA'], seeWahl: 0,
 satz: 'Auf „Karpfen springen“ folgte bei dir 3 von 4 Mal binnen 3 Stunden ein Biss. Wenn du das siehst: Ruten scharf machen.',
 arten: [{ zk: 'springen', titel: 'Karpfen springen · 4×', wann: 'Meist Dämmerung (3 von 4) · Druck fallend (3 von 4) · 6–9 °C', danach: 'Biss binnen 3 h danach: 3 von 4', farbe: '#00FF5E' },
 { zk: 'blasen', titel: 'Fressblasen · 2×', wann: 'Nacht · Druck fallend (2 von 2) · 7 °C', danach: 'Biss binnen 3 h danach: 1 von 2', farbe: '#ece8dc' },
