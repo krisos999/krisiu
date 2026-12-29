@@ -40,11 +40,13 @@ export async function besteChance(anzahl = 5) {
   const seen = (await alleSeen()).filter(l => isNum(l.lat));
   if (!seen.length || navigator.onLine === false) return null;
   const tage = Array.from({ length: anzahl }, (_, i) => new Date(heute0().getTime() + i * DAY + 2 * HOUR)).map(d => { d.setHours(0, 0, 0, 0); return d; });
-  let best = null;
+  let best = null; const alle = [];
   for (const lake of seen) {
     const r = await bewerte(lake, tage);
-    r.tage.forEach(x => { if (x.b && (!best || x.b.roh > best.b.roh)) best = Object.assign({ lake }, x); });
+    r.tage.forEach(x => { if (!x.b) return; alle.push(Object.assign({ lake }, x)); if (!best || x.b.roh > best.b.roh) best = Object.assign({ lake }, x); });
   }
+  // Gleich gute Gewässer am selben Tag (zwei Weiher im selben Wetter, z. B. ACW und Erle) nennt Krisiu beide.
+  if (best) best.seen = alle.filter(x => x.tag.getTime() === best.tag.getTime() && Math.abs(x.b.roh - best.b.roh) < 0.05).map(x => x.lake.short);
   return best;
 }
 
@@ -192,12 +194,13 @@ export async function krisiuFrage() {
   if (!best || best.b.sterne < 4) return null;
   const woche = (() => { const d = new Date(); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / DAY + j.getDay() + 1) / 7); })();
   if ((await settings.get('krisiuFrageZu')) === woche) return null;
+  const wo = (best.seen && best.seen.length ? best.seen : [best.lake.short]).join(' oder ');   // „ACW“ oder bei gleich guten Gewässern „ACW oder ERLE“
   return {
-    text: sag('frage.wann', { tag: lang(best.tag), see: best.lake.short, sterne: '★'.repeat(best.b.sterne) }, woche + '|' + iso(best.tag)),
-    kurz: lang(best.tag) + ' ' + '★'.repeat(best.b.sterne) + ' am ' + best.lake.short,
+    text: sag('frage.wann', { tag: lang(best.tag), see: wo, sterne: '★'.repeat(best.b.sterne) }, woche + '|' + iso(best.tag)),
+    kurz: lang(best.tag) + ' ' + '★'.repeat(best.b.sterne) + ' am ' + wo,
     // Auf dem Start: klare Ansage mit Tag und Gewässer, ohne Sterne (die stehen dort schon beim Tag). Je Woche und Tag dieselbe Fassung.
     ansage: START_ANSAGEN[[...(woche + '|' + iso(best.tag))].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % START_ANSAGEN.length],
-    wo: lang(best.tag) + ' am ' + best.lake.short,
+    wo: lang(best.tag) + ' am ' + wo,
     planen: () => go('plantag', best.lake.id + '~' + iso(best.tag) + '~tn'),
     link: '#/PlanTag/' + best.lake.id + '~' + iso(best.tag) + '~tn',
     keineZeit: async () => { await settings.set('krisiuFrageZu', woche); toast(sag('frage.keineZeit')); }

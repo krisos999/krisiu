@@ -6,6 +6,7 @@ import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
 import { isNum } from '../core/util.js';
 import { lakes, entries } from '../core/repo.js';
+import { seeOrdnung } from '../core/seen.js';
 import { photosOf, removePhoto } from '../core/photos.js';
 import { syncWeather } from '../core/weather-sync.js';
 import { go, toast, sicher, zahl, datumKurz, zurueckZu } from '../ui/app.js';
@@ -85,7 +86,7 @@ dcSeite(VF, Faenge, async () => {
   const faenge = alle.map(e => ({ e, lake: seen[e.lakeId], rekord: istRekord(e, alle) }));
   let kandidat = null;
   for (const x of faenge.slice(0, 5)) if (!x.e.fishId && (await photosOf(x.e.id)).length && (await kandidaten(x.e)).length) { kandidat = x.e; break; }
-  return { faenge, kandidat, seen: Object.values(seen).sort((a, b) => a.name.localeCompare(b.name, 'de')) };
+  return { faenge, kandidat, seen: Object.values(seen).sort(seeOrdnung) };
 }, { auch: ['faenge'] });
 
 class FangKarte extends macheK(DCLogic) {

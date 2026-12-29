@@ -15,11 +15,12 @@ const std = (Date.parse(ende) - Date.parse(beginn)) / 3600000;
 let dauerText = 'Dauer: ' + String(Math.round(std * 2) / 2).replace('.', ',') + ' Std.';
 let dauerFarbe = '#a39f93';
 if (!(std > 0)) { dauerText = 'Das Ende liegt vor dem Beginn.'; dauerFarbe = '#ff4a4a'; }
-const RUTEN = { ACW: 'Rute 1 West · Boilie, Rute 2 Ost · Pop-up', VSA: 'Noch keine Ruten am VSA eingetragen' };
+const RUTEN = { ACW: 'Rute 1 West · Boilie, Rute 2 Ost · Pop-up', ERLE: 'Noch keine Ruten am ERLE eingetragen', VSA: 'Noch keine Ruten am VSA eingetragen' };
 return {
-istACW: see === 'ACW', istVSA: see === 'VSA',
-stilACW: see === 'ACW' ? AN : AUS, stilVSA: see === 'VSA' ? AN : AUS,
+istACW: see === 'ACW', istERLE: see === 'ERLE', istVSA: see === 'VSA',
+stilACW: see === 'ACW' ? AN : AUS, stilERLE: see === 'ERLE' ? AN : AUS, stilVSA: see === 'VSA' ? AN : AUS,
 seeACW: () => this.setState({ see: 'ACW' }),
+seeERLE: () => this.setState({ see: 'ERLE' }),
 seeVSA: () => this.setState({ see: 'VSA' }),
 beginn: beginn, ende: ende,
 beginnNeu: (e) => this.setState({ beginn: e.target.value }),

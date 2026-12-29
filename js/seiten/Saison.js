@@ -34,7 +34,7 @@ async function ansitzeMitZahlen() {
 class SaisonKalender extends macheK(DCLogic) {}
 dcSeite(VK, SaisonKalender, async () => {
   const jahr = new Date().getFullYear();
-  const { liste } = await ansitzeMitZahlen();
+  const { liste, seen } = await ansitzeMitZahlen();
   const echt = liste.filter(x => new Date(x.s.startTs).getFullYear() === jahr || new Date(x.s.endTs || x.s.startTs).getFullYear() === jahr)
     .sort((a, b) => a.s.startTs - b.s.startTs)
     .map(({ s, z, see, karpfen }) => {
@@ -50,7 +50,7 @@ dcSeite(VK, SaisonKalender, async () => {
     const bestT = best.fische ? (n === 1 ? ' – mit ' : ' – der beste mit ') + best.fische + (best.karpfen ? ' Karpfen' : best.fische === 1 ? ' Fisch' : ' Fischen') + '.' : ' – noch ohne Fisch.';
     return anfang + bestT;
   };
-  return { jahr, D: { echt }, krisiu, zurueck: zurueckZu('SaisonKalender', '#/Main') };
+  return { jahr, D: { echt }, krisiu, seen: seen.map(l => l.short), zurueck: zurueckZu('SaisonKalender', '#/Main') };   // seen: die Gewässer zur Wahl (vorher fest ACW und VSA)
 }, { auch: ['saison', 'saisonkalender'] });
 
 /* ---------- Schneider-Analyse ---------- */

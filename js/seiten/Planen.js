@@ -9,7 +9,7 @@ import { tagSymbole } from '../ui/symbole.js';
 import { seeFoto } from '../ui/seefoto.js';   // Wetter-Hintergrund (wetterArt, bild) aus dem Entwurf
 import { dcSeite } from './basis.js';
 import { DCLogic } from '../dc/laufzeit.js';
-import { isNum } from '../core/util.js';
+import { isNum, aufzaehlen } from '../core/util.js';
 import { go, toast, zahl, zurueckZu } from '../ui/app.js';
 import { alleSeen } from '../ui/daten.js';
 import { beissfenster, STERNE_WORT } from '../ui/analyse.js';
@@ -111,6 +111,10 @@ class Planen extends macheP(DCLogic) {
 dcSeite(VP, Planen, async () => ({ seen: (await alleSeen()).filter(l => isNum(l.lat)) }), { auch: ['planen'] });
 
 /* ---------- Deine Chancen ---------- */
+/** Zwei Gewässer sind an einem Tag gleich gut, wenn ihre Wertung praktisch dieselbe ist – so bei zwei Weihern im selben Wetter (ACW und Erle).
+ *  Dann nennt die Seite beide statt nur das erste der Liste. */
+const gleichGut = (a, b) => Math.abs(a.b.roh - b.b.roh) < 0.05;
+
 class PlanErgebnis extends DCLogic {
   async componentDidMount() {
     const d = this.props.daten; if (!d) return go('Planen');
@@ -122,7 +126,7 @@ class PlanErgebnis extends DCLogic {
     const d = this.props.daten; if (!d) return {};
     const st = this.state || {}, tage = d.tage;
     const titel = tage.length === 1 ? wt(tage[0]) + ' ' + dm(tage[0]) : tage[0].getDate() + '.–' + dm(tage[tage.length - 1]);
-    const unter = d.seen.map(l => l.short).join(' und ') + ' · Tag und Nacht · ' + (tage.length <= 10 ? WORT[tage.length] : tage.length) + (tage.length === 1 ? ' Tag' : ' Tage') + ' geprüft';
+    const unter = aufzaehlen(d.seen.map(l => l.short)) + ' · Tag und Nacht · ' + (tage.length <= 10 ? WORT[tage.length] : tage.length) + (tage.length === 1 ? ' Tag' : ' Tage') + ' geprüft';
     const basis = Object.assign({ titel, unter, zeilen: [], mitBest: false, bestSterne: [], bestSterneAria: '', bestWort: '', mitLegende: false });
     if (!st.erg) return Object.assign(basis, { bestTitel: 'Einen Moment …', lage: 'Die Vorhersage wird geholt.', beruht: '' });
     const alle = st.erg.flatMap(r => r.tage.filter(x => x.b).map(x => Object.assign({ lake: r.lake }, x)));
@@ -148,10 +152,11 @@ class PlanErgebnis extends DCLogic {
     const zeilen = tage.map(tag => {
       const jeSee = st.erg.map(r => Object.assign({ lake: r.lake }, r.tage.find(x => x.tag.getTime() === tag.getTime())));
       const gut = jeSee.filter(x => x.b).sort((a, b) => b.b.roh - a.b.roh)[0];
+      const gleich = gut ? jeSee.filter(x => x.b && gleichGut(x, gut)) : [];   // gleich gute Gewässer stehen alle da
       if (!gut) return { link: '#/PlanErgebnis/' + d.param, see: d.seen[0].short, titel: wt(tag) + ' · ' + dm(tag), wort: '–', sterne: sterneListe(0), aria: 'keine Vorhersage', info: 'noch keine Vorhersage', symbole: tagSymbole(null, tag.getTime()) };
       const t = gut.t;
       return {
-        link: '#/PlanTag/' + gut.lake.id + '~' + iso(tag), see: gut.lake.short, titel: wt(tag) + ' · ' + dm(tag),
+        link: '#/PlanTag/' + gut.lake.id + '~' + iso(tag), see: gleich.map(x => x.lake.short).join(' · '), titel: wt(tag) + ' · ' + dm(tag),
         wort: STERNE_WORT[gut.b.sterne] + (gut.tendenz ? ' · Tendenz' : ''), sterne: sterneListe(gut.b.sterne), aria: gut.b.sterne + ' von 5 Sternen',
         symbole: tagSymbole(t, tag.getTime()),   // Wetter, Mond der Nacht, starker Wind
         info: [isNum(t.nachtMin) ? 'Nacht ' + minus(zahl(t.nachtMin, 0)) + ' °C' : null, isNum(t.tagMax) && t.tagMax < 0 ? 'Dauerfrost' : isNum(t.wolken) ? (t.wolken >= 70 ? 'bedeckt' : t.wolken <= 25 ? 'klar' : null) : null,
@@ -159,7 +164,7 @@ class PlanErgebnis extends DCLogic {
       };
     });
     return Object.assign(basis, {
-      bestTitel: lang(best.tag) + ' · ' + best.lake.short, mitBest: true,
+      bestTitel: lang(best.tag) + ' · ' + alle.filter(x => x.tag.getTime() === best.tag.getTime() && gleichGut(x, best)).map(x => x.lake.short).join(' · '), mitBest: true,
       bestSterne: sterneListe(best.b.sterne), bestSterneAria: best.b.sterne + ' von 5 Sternen', bestWort: best.b.sterne + ' von 5 · ' + STERNE_WORT[best.b.sterne] + (best.tendenz ? ' · nur Tendenz' : ''),
       lage: satz.join(' '),
       beruht: 'Beruht auf: Vorhersage ' + quelleText(quellen[0]) + ' vom ' + dm(new Date()) + ' und deinen Faustregeln' + (tendenz ? ' · ab dem 7. Tag nur Tendenz' : ''),

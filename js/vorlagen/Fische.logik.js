@@ -1,7 +1,7 @@
 // Logik aus dem Design-Entwurf (unverändert) – als Grundlage für js/seiten/Fische.js.
 export default function (DCLogic) {
 class Component extends DCLogic {
-gruppen() { return {"g0": {"multi": false, "init": [0], "an": ["height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; background-color: #00FF5E; cursor: pointer"], "aus": ["height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #444444; color: #ece8dc; font: 600 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; background: #141414; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer"]}}; }
+gruppen() { return {"g0": {"multi": false, "init": [0], "an": ["height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; background-color: #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #00FF5E; color: #000000; font: 700 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; background-color: #00FF5E; cursor: pointer"], "aus": ["height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #444444; color: #ece8dc; font: 600 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; background: #141414; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #444444; color: #ece8dc; font: 600 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; background: #141414; cursor: pointer", "height: 48px; padding: 0 15px; border-radius: 999px; border: 1px solid #444444; background: #141414; color: #ece8dc; font: 600 17px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer"]}}; }
 renderVals() {
 const st = this.state || {};
 const G = this.gruppen();
@@ -48,7 +48,8 @@ this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
 componentWillUnmount() { clearTimeout(this._t); }
 extra(st) {
 const i = this.aktuell('g0')[0];
-return { zeigListe: i !== 1, leer: i === 1 };
+return { zeigListe: i === 0, leer: i !== 0, leerText: 'Vom ' + ['ACW', 'ERLE', 'VSA'][i] + ' gibt es noch keinen Fisch mit Foto.',
+hinweis: i === 0 ? 'Die 14 Karpfen vom 11.–12.11. haben kein Foto und kein Gewicht. Für die gibt\'s leider keinen Steckbrief.' : null };
 }
 }
 return Component;

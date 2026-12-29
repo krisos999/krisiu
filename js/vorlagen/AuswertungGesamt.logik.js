@@ -5,7 +5,7 @@ const AN = "height: 44px; padding: 0 16px; border-radius: 999px; border: 1px sol
 class Component extends DCLogic {
   // Beispielwerte nur im Entwurf – die App rechnet werte() aus deinen Einträgen.
   werte(st) { return { hat: false, leer: true, leerText: '', zahlen: [], faktoren: [], stundenN: [], listen: [], ansitze: [] }; }   // Beispiel nur im Entwurf
-  seenNamen() { return ['Alle', 'ACW', 'VSA']; }
+  seenNamen() { return ['Alle', 'ACW', 'ERLE', 'VSA']; }
   renderVals() {
     const st = this.state || {};
     const w = this.werte(st), see = st.see || 0, zeit = st.zeit || 0;

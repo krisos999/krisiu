@@ -55,3 +55,6 @@ export function distanceM(lat1, lon1, lat2, lon2) {
 }
 
 export const clone = o => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+
+/** Aufzählung im Satz: „ACW“, „ACW und VSA“, „ACW, ERLE und VSA“. */
+export const aufzaehlen = liste => (liste.length > 1 ? liste.slice(0, -1).join(', ') + ' und ' + liste[liste.length - 1] : liste.join(''));

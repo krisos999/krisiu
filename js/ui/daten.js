@@ -6,6 +6,7 @@ import { fetchPoint, loadHours } from '../core/weather.js';
 import { sunTimes, moonAt } from '../core/astro.js';
 import { tagesWerte, tagesSterne, beissfenster } from './analyse.js';
 import { toLocalIso, parseLocal, isNum, DAY, HOUR, compass } from '../core/util.js';
+import { seeOrdnung } from '../core/seen.js';
 
 export const jetzt = () => toLocalIso(new Date());
 /** Zeitpunkt aus einer gewählten Uhrzeit ("HH:MM"). Ohne Uhrzeit: jetzt. Liegt die Uhrzeit heute noch in der Zukunft
@@ -20,7 +21,7 @@ export function zeitpunkt(hhmm) {
 }
 
 export async function alleSeen() {
-  return (await lakes.list()).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return (await lakes.list()).sort(seeOrdnung);
 }
 export async function laufenderAnsitz() {
   const s = (await sessions.list()).filter(x => x.endTs == null).sort((a, b) => b.startTs - a.startTs);

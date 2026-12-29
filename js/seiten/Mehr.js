@@ -18,6 +18,7 @@ import { kartePrivat, istEingebaut, seeInhalt, seeLoeschen } from '../core/seen.
 import { halten, OHNE } from '../ui/halten.js';
 import { APP_NAME, APP_VERSION } from '../core/version.js';
 import { go, toast, sicher, zurueckZu } from '../ui/app.js';
+import { aufzaehlen } from '../core/util.js';
 import { jetzt, alleSeen, laufenderAnsitz } from '../ui/daten.js';
 import * as M from '../core/mitteilungen.js';
 import { auswahl } from './Fang.js';
@@ -81,7 +82,7 @@ class Mehr extends macheM(DCLogic) {
       zurueckLink: zurueckZu('Mehr', '#/Main'),
       seen: d.seen.map(l => Object.assign({ kurz: l.short, name: l.name, info: [ART[l.art], l.lat != null ? 'Wetter ✓' : 'ohne Lage – kein Wetter', l.karte ? 'Karte ✓' : 'ohne Karte', l.spots ? l.spots + ' Spots' : null].filter(Boolean).join(' · ') }, istEingebaut(l) ? OHNE : halten(this, 'see:' + l.id, () => this.seeWeg(l)))),
       hatLoeschbar: d.seen.some(l => !istEingebaut(l)),
-      startTitel: mit.length ? 'Eingelesen ✓ – Spots und Tiefen für ' + mit.map(l => l.short).join(' und ') : 'Noch nicht eingelesen',
+      startTitel: mit.length ? 'Eingelesen ✓ – Spots und Tiefen für ' + aufzaehlen(mit.map(l => l.short)) : 'Noch nicht eingelesen',
       startRand: mit.length ? '#00FF5E' : '#444444', startKnopf: mit.length ? S.grau : S.rot,
       einlesen: halt(() => dateiEinlesen(t => this.neu(t))),
       sichern: halt(async () => { const b = await sicher(() => exportData({ photos: true })); if (!b) return; const wie = await sicher(() => handOut('krisiu-sicherung-' + jetzt().slice(0, 10) + '.json', JSON.stringify(b), 'application/json'));

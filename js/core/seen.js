@@ -9,10 +9,15 @@ import { plaene } from './plaene.js';
 export const EINGEBAUT = [
   { short: 'ACW', name: 'ACW Großer Weiher', lat: 50.294, lon: 9.247, art: 'weiher' },
   { short: 'VSA', name: 'VSA Angelsee', lat: 50.568, lon: 8.623, art: 'baggersee' },
-  { short: 'ERLE', name: 'Erle ACW', lat: 50.289, lon: 9.254, art: 'weiher', ab: 2 }   // 0.62.0: zweites Gewässer des ACW; Name vom Angler gewählt
+  { short: 'ERLE', name: 'ACW Erle', lat: 50.289, lon: 9.254, art: 'weiher', ab: 2 }   // 0.62.0: zweites Gewässer des ACW; hieß bis 0.62.1 „Erle ACW“, vom Angler am 29.12. umbenannt
 ];
-/** Stand der eingebauten Gewässer. Erhöhen, wenn ein Gewässer dazukommt (und ihm dieses `ab` geben). */
-export const SEEN_STAND = 2;
+/** Umbenannte eingebaute Gewässer: [Kürzel, alter Name, neuer Name, ab Stand]. Gilt nur, wenn das Gewässer noch den alten eingebauten Namen trägt –
+ *  hat der Angler es selbst anders genannt, bleibt sein Name. */
+const UMBENANNT = [['ERLE', 'Erle ACW', 'ACW Erle', 3]];
+/** Reihenfolge der Gewässer in allen Listen: nach dem Kürzel (ACW · ERLE · VSA), bei gleichem Kürzel nach dem Namen. */
+export const seeOrdnung = (a, b) => String(a.short || a.name || '').localeCompare(String(b.short || b.name || ''), 'de') || String(a.name || '').localeCompare(String(b.name || ''), 'de');
+/** Stand der eingebauten Gewässer. Erhöhen, wenn ein Gewässer dazukommt (und ihm dieses `ab` geben) oder eines umbenannt wird. */
+export const SEEN_STAND = 3;
 
 /** Einmal je Gerät und Stand: neu dazugekommene Gewässer anlegen. Ein Gerät, das schon einen älteren Stand hat,
  *  bekommt nur die Gewässer danach – später Gelöschtes kommt nicht von selbst zurück. */
@@ -26,6 +31,11 @@ export async function seenEinbauen() {
     if (da.some(l => l.short === L.short || l.name.toLowerCase() === L.name.toLowerCase())) continue;
     const { ab, ...see } = L;
     await lakes.save(see); neu++;
+  }
+  for (const [short, alt, name, ab] of UMBENANNT) {
+    if (ab <= stand) continue;
+    const l = da.find(x => x.short === short && x.name === alt);
+    if (l) await lakes.save(Object.assign({}, l, { name }));
   }
   await settings.set('seen-eingebaut', SEEN_STAND);
   return neu;
