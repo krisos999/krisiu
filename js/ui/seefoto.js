@@ -1,6 +1,8 @@
 // Fotos je Gewässer (Wunsch 30.11.): Am VSA nur VSA-Bilder, am ACW nur ACW-Bilder.
 // Die Seiten tragen die Bilder als CSS (aus dem Entwurf): Grundbild = VSA, html[data-see="ACW"] = ACW,
 // html[data-see="andere"] = kein Bild. Hier wird nur festgelegt, welches Gewässer gerade „im Blick“ ist.
+// Seit 0.64.0 steht daneben das Kürzel selbst (html[data-see-kurz="ERLE"]): der Kopf im Ansitz zeigt an der Erle ihr Luftbild
+// (Wahl des Anglers vom 29.12., bis er eigene Fotos schickt). Alle anderen Seiten bleiben an der Erle ohne Bild.
 import { lakes } from '../core/repo.js';
 import { laufenderAnsitz, beendeteAnsitze } from './daten.js';
 import { isNum } from '../core/util.js';
@@ -18,7 +20,7 @@ const art = short => (short === 'VSA' || short === 'ACW' ? short : 'andere');
 let imBlick = null, zug = 0, fest = false;
 function setze(short) {
   const h = document.documentElement;
-  if (short) h.dataset.see = art(short); else delete h.dataset.see;
+  if (short) { h.dataset.see = art(short); h.dataset.seeKurz = short; } else { delete h.dataset.see; delete h.dataset.seeKurz; }
 }
 
 /** Kurzname des Gewässers im Blick (nur lokale Daten, kein Netz). */

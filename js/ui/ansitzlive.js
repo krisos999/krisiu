@@ -90,7 +90,7 @@ function alBanner(z) {
 }
 /** Der ganze Kopf als HTML. Neu zeichnen bei neuen Daten und einmal je Minute – jede Sekunde reicht ansitzTakt(). */
 export function ansitzKopf(z) {
-  return '<div class="al-foto"></div>' + alHimmel(z) + '<div class="al-dunkel"></div><div class="al-see">' + alEsc(z.see) + '</div><div class="al-mitte">' + alRing(z) + alZaehler(z) + '</div>' + alWetter(z) + alBanner(z);
+  return '<div class="al-foto"></div>' + alHimmel(z) + '<div class="al-dunkel"></div><div class="al-see">' + alEsc(z.see) + '</div><div class="al-quelle">Luftbild © HVBG Hessen</div><div class="al-mitte">' + alRing(z) + alZaehler(z) + '</div>' + alWetter(z) + alBanner(z);
 }
 /** Jede Sekunde: nur Ziffern, Bogen und der Punkt „jetzt“ – ohne den Kopf neu zu bauen, damit die Bewegungen weiterlaufen. */
 export function ansitzTakt(el, z) {
